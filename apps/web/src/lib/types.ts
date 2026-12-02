@@ -1,0 +1,67 @@
+export type Status = "RECEIVED" | "QUOTE_SENT" | "NEGOTIATING" | "IN_REPAIR" | "RETURN_READY" | "READY" | "DELIVERED" | "RECYCLED";
+
+export interface OrderSummary {
+  id: string;
+  code: string;
+  status: Status;
+  deviceType: string;
+  brand: string | null;
+  model: string | null;
+  fault: string;
+  customerName: string;
+  customerPhone: string;
+  depositAmount: number | null;
+  depositPaid: boolean;
+  finalPrice: number | null;
+  receivedAt: string;
+  finishedAt: string | null;
+}
+
+export interface OrderDetail {
+  id: string;
+  code: string;
+  status: Status;
+  deviceType: string;
+  brand: string | null;
+  model: string | null;
+  fault: string;
+  accessories: string | null;
+  receivedAt: string;
+  finishedAt: string | null;
+  deliveredAt: string | null;
+  recycledAt: string | null;
+  returnReason: string | null;
+  deliveredByName: string | null;
+  deliveredByPhone: string | null;
+  depositAmount: number | null;
+  depositPaid: boolean;
+  finalPrice: number | null;
+  payNow: boolean | null;
+  customer: { fullName: string; phone: string };
+  quotes: { id: string; version: number; laborCost: number; partsCost: number; total: number; notes: string | null; status: string; clientNote: string | null; sentAt: string }[];
+  events: { id: string; type: string; fromStatus: Status | null; toStatus: Status | null; note: string | null; at: string }[];
+  payments: { id: string; kind: "DEPOSIT" | "BALANCE"; amount: number; paidAt: string }[];
+}
+
+export interface Dashboard {
+  range: { from: string; to: string };
+  income: { total: number; deposits: number; balances: number };
+  expenses: { total: number; byCategory: { category: string; total: number }[] };
+  profit: number;
+  repaired: { count: number; byType: { type: string; count: number }[] };
+  returned: { count: number };
+  delivered: { count: number };
+  received: { count: number };
+  averageRepairDays: number | null;
+  current: { byStatus: Record<string, number>; awaitingPickup: number; pendingDepositsAmount: number; pendingDepositsCount: number };
+  daily: { day: string; income: number; expenses: number }[];
+}
+
+export interface Expense {
+  id: string;
+  concept: string;
+  category: string | null;
+  amount: number;
+  spentAt: string;
+  orderId: string | null;
+}

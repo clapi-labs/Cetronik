@@ -5,3 +5,6 @@ dist/
 .next/
 graphify-out/cache/
 graphify-out/.graphify_*
+apps/web/AGENTS.md
+apps/web/next-env.d.ts
+*.tsbuildinfo
