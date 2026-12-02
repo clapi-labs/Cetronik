@@ -1,6 +1,7 @@
 import type { Order, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
 import { quoteMessage } from "../messages/templates.js";
+import { NotFoundError } from "../errors.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
 import { DomainError, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
 
@@ -26,7 +27,7 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
 
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new DomainError("Orden no encontrada");
+    if (!order) throw new NotFoundError("Orden no encontrada");
 
     const previous = await tx.quote.findFirst({ where: { orderId }, orderBy: { version: "desc" } });
     if (previous && (previous.status === "SENT")) {
@@ -71,7 +72,7 @@ export type QuoteAnswer =
 export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new DomainError("Orden no encontrada");
+    if (!order) throw new NotFoundError("Orden no encontrada");
     if (!isAwaitingQuoteAnswer(order.status)) throw new DomainError(`La orden ${order.code} no tiene una cotización pendiente`);
     const quote = await tx.quote.findFirst({ where: { orderId }, orderBy: { version: "desc" } });
     if (!quote) throw new DomainError("La orden no tiene cotización");

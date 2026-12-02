@@ -30,9 +30,9 @@
     "semantic_hash": "e730abb29ee81ade132a11c85a5ab8fa"
   },
   "apps/api/src/domain/reminders.ts": {
-    "mtime": 1796243532.090519,
-    "ast_hash": "0c3036b21ea5124a852332d1b50beb11",
-    "semantic_hash": "0c3036b21ea5124a852332d1b50beb11"
+    "mtime": 1796253239.3533134,
+    "ast_hash": "8f193368a7794ff6872a250da675db6f",
+    "semantic_hash": "8f193368a7794ff6872a250da675db6f"
   },
   "apps/api/tsconfig.json": {
     "mtime": 1796243042.8802202,
@@ -45,9 +45,9 @@
     "semantic_hash": "d14d49b36847553adf24f9bf84c5c6a0"
   },
   "README.md": {
-    "mtime": 1796249246.8802586,
-    "ast_hash": "90dfe269f57ea45594c15486e711a25a",
-    "semantic_hash": "90dfe269f57ea45594c15486e711a25a"
+    "mtime": 1796254337.0397685,
+    "ast_hash": "01e2158379ee8170f015c35297f6ca71",
+    "semantic_hash": "01e2158379ee8170f015c35297f6ca71"
   },
   "docker-compose.yml": {
     "mtime": 1796243039.9288163,
@@ -70,14 +70,14 @@
     "semantic_hash": "bcaf40c151d0263b2d03cd9bb7135314"
   },
   "apps/api/src/services/orders.ts": {
-    "mtime": 1796252025.9582136,
-    "ast_hash": "16924f5c09feb2b3d70fd6c9e0497f91",
-    "semantic_hash": "16924f5c09feb2b3d70fd6c9e0497f91"
+    "mtime": 1796253552.1919212,
+    "ast_hash": "f530aebdbcddd77ee5c1d676e004d868",
+    "semantic_hash": "f530aebdbcddd77ee5c1d676e004d868"
   },
   "apps/api/src/services/quotes.ts": {
-    "mtime": 1796250455.7164874,
-    "ast_hash": "153cd3ccba9b4916b5aa0736a63d6577",
-    "semantic_hash": "153cd3ccba9b4916b5aa0736a63d6577"
+    "mtime": 1796253552.1919212,
+    "ast_hash": "2f8badc478517fd46b630b9d16ae0659",
+    "semantic_hash": "2f8badc478517fd46b630b9d16ae0659"
   },
   "apps/api/src/services/services.test.ts": {
     "mtime": 1796252060.5036535,
@@ -90,9 +90,9 @@
     "semantic_hash": "6d4a429dbf4ef952123d567cf8555f26"
   },
   "apps/api/src/app.ts": {
-    "mtime": 1796252040.8589463,
-    "ast_hash": "72555fcf343a772df33293fd7423ea05",
-    "semantic_hash": "72555fcf343a772df33293fd7423ea05"
+    "mtime": 1796253552.1929235,
+    "ast_hash": "f0e659aea381e09500cdc50f94420ba9",
+    "semantic_hash": "f0e659aea381e09500cdc50f94420ba9"
   },
   "apps/api/src/auth/password.ts": {
     "mtime": 1796246854.185079,
@@ -120,14 +120,14 @@
     "semantic_hash": "a71375d98523e0370d078b35119d0748"
   },
   "apps/api/src/services/dashboard.ts": {
-    "mtime": 1796246872.85649,
-    "ast_hash": "c540431d2a7466ab67609ba4cfd440af",
-    "semantic_hash": "c540431d2a7466ab67609ba4cfd440af"
+    "mtime": 1796253434.7785015,
+    "ast_hash": "b74a6553c992936a9c726e0b5c9e8798",
+    "semantic_hash": "b74a6553c992936a9c726e0b5c9e8798"
   },
   "apps/web/next.config.mjs": {
-    "mtime": 1796247326.6873243,
-    "ast_hash": "6ff884d1c1bb695d8e0f831b11556087",
-    "semantic_hash": "6ff884d1c1bb695d8e0f831b11556087"
+    "mtime": 1796254260.3941736,
+    "ast_hash": "23f6e304498f665a4a18b677623d9d1e",
+    "semantic_hash": "23f6e304498f665a4a18b677623d9d1e"
   },
   "apps/web/package.json": {
     "mtime": 1796248803.1819208,
@@ -215,9 +215,9 @@
     "semantic_hash": "e5d420c64500b6066a8eed63ab08b5c7"
   },
   "apps/api/src/errors.ts": {
-    "mtime": 1796248701.7540045,
-    "ast_hash": "d634cf545549926e548afdb9a0b8b802",
-    "semantic_hash": "d634cf545549926e548afdb9a0b8b802"
+    "mtime": 1796253545.536767,
+    "ast_hash": "1443b110958bcf31f4acb381998b7893",
+    "semantic_hash": "1443b110958bcf31f4acb381998b7893"
   },
   "apps/api/src/messages/templates.ts": {
     "mtime": 1796251800.9926147,
@@ -225,14 +225,14 @@
     "semantic_hash": "1adc4311276d46650c1d4ac5d7b09d89"
   },
   "apps/api/src/services/conversations.test.ts": {
-    "mtime": 1796251701.6029513,
-    "ast_hash": "6d5401f1b61a9ffb0f86e3529242670d",
-    "semantic_hash": "6d5401f1b61a9ffb0f86e3529242670d"
+    "mtime": 1796253575.3905048,
+    "ast_hash": "4b8995efcfb937739290de6d14d0684d",
+    "semantic_hash": "4b8995efcfb937739290de6d14d0684d"
   },
   "apps/api/src/services/conversations.ts": {
-    "mtime": 1796248702.0140698,
-    "ast_hash": "3091c50c61e819f34ade5879b69c18bd",
-    "semantic_hash": "3091c50c61e819f34ade5879b69c18bd"
+    "mtime": 1796253552.1919212,
+    "ast_hash": "1a814de835f7874bfb9add1f2c8f17c1",
+    "semantic_hash": "1a814de835f7874bfb9add1f2c8f17c1"
   },
   "apps/web/src/app/(app)/conversaciones/page.tsx": {
     "mtime": 1796249121.127282,
@@ -263,5 +263,30 @@
     "mtime": 1796252025.5380447,
     "ast_hash": "34f9a2a701986fe3b8f93a1e0cb06755",
     "semantic_hash": "34f9a2a701986fe3b8f93a1e0cb06755"
+  },
+  "apps/api/src/domain/rules.exhaustive.test.ts": {
+    "mtime": 1796253239.3533134,
+    "ast_hash": "bc3941e062dad48a978d4f89ba36d774",
+    "semantic_hash": "bc3941e062dad48a978d4f89ba36d774"
+  },
+  "apps/api/src/http.flows.test.ts": {
+    "mtime": 1796253558.667387,
+    "ast_hash": "61d724224f68e8f5c4a5e05ea4ef47bc",
+    "semantic_hash": "61d724224f68e8f5c4a5e05ea4ef47bc"
+  },
+  "apps/api/src/services/flows.test.ts": {
+    "mtime": 1796253434.7795012,
+    "ast_hash": "e375677eebdcf79bdcdc3423098c401c",
+    "semantic_hash": "e375677eebdcf79bdcdc3423098c401c"
+  },
+  "docs/e2e-check.py": {
+    "mtime": 1796254337.0397685,
+    "ast_hash": "71012f05582a8b65880614e0e48a7532",
+    "semantic_hash": "71012f05582a8b65880614e0e48a7532"
+  },
+  "docs/responsive-check.py": {
+    "mtime": 1796252912.3837533,
+    "ast_hash": "5435cd23a7808eca12ad08be075bf138",
+    "semantic_hash": "5435cd23a7808eca12ad08be075bf138"
   }
 }

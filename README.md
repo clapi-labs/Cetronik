@@ -25,3 +25,9 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 - **Chats** (`/conversaciones`): seguimiento de los mensajes de WhatsApp. Filtros *Todos / Piden ayuda / Atiendes tú*; desde un chat se puede **intervenir**, escribir y **devolver al sistema**. Mientras el proveedor de WhatsApp no esté conectado, los avisos quedan «En cola» y las respuestas del portal solo se registran.
 - **Marca**: predominan el azul (#0049AF), el negro y el gris de Cetronik; CLAPI firma como **CLAPI SOLUTIONS** (logotipo en la cabecera, el riel y el login).
 - Datos de demostración: `npm run seed -- --demo --reset-demo` (usuario `demo`; solo toca el negocio demo).
+
+## Pruebas
+
+- `npm test` (API, ~450 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
+- `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
+- `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.

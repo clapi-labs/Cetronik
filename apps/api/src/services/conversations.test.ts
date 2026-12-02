@@ -5,7 +5,8 @@ import { hashPassword } from "../auth/password.js";
 import { isWithinBusinessHours } from "../domain/businessHours.js";
 import { changeStatus, createOrder } from "./orders.js";
 import { answerQuote, sendQuote } from "./quotes.js";
-import { listConversations, recordMessage, sendAgentMessage, updateConversation } from "./conversations.js";
+import { listConversations, queueCustomerNotice, recordMessage, sendAgentMessage, updateConversation } from "./conversations.js";
+import { quoteReminderMessage } from "../messages/templates.js";
 
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
@@ -93,14 +94,29 @@ describe("conversación y atención humana", () => {
     const t = (await prisma.tenant.create({ data: { name: `pause-${suffix}` } })).id;
     const o = await createOrder(prisma, { tenantId: t, customer, device: { type: "Licuadora", fault: "x" } });
     const conv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: t } });
+    const cust = await prisma.customer.findFirstOrThrow({ where: { tenantId: t } });
     await updateConversation(prisma, t, conv.id, "pause");
 
-    await sendQuote(prisma, o.id, { laborCost: 30000, partsCost: 0 });
-    const held = await prisma.message.findMany({ where: { orderId: o.id, template: "quote" } });
+    await queueCustomerNotice(prisma, { tenantId: t, customerId: cust.id, phone: cust.phone, orderId: o.id, message: quoteReminderMessage({ customerName: cust.fullName, code: o.code, deviceType: "Licuadora" }), automatic: true });
+    const held = await prisma.message.findMany({ where: { orderId: o.id, template: "quote_reminder" } });
     expect(held[0]!.status).toBe("HELD");
 
     await updateConversation(prisma, t, conv.id, "resume");
     expect((await prisma.message.findUniqueOrThrow({ where: { id: held[0]!.id } })).status).toBe("QUEUED");
+  });
+
+  it("los avisos de etapa que provoca Daniel salen aunque esté atendiendo el chat", async () => {
+    const t = (await prisma.tenant.create({ data: { name: `stage-${suffix}` } })).id;
+    const o = await createOrder(prisma, { tenantId: t, customer, device: { type: "Licuadora", fault: "x" } });
+    const conv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: t } });
+    await updateConversation(prisma, t, conv.id, "pause");
+
+    await sendQuote(prisma, o.id, { laborCost: 30000, partsCost: 0 });
+    await answerQuote(prisma, o.id, { kind: "APPROVE" });
+    await changeStatus(prisma, o.id, "READY");
+    const out = await prisma.message.findMany({ where: { orderId: o.id, direction: "OUT" } });
+    expect(out.map((m) => m.template).sort()).toEqual(["quote", "ready", "reception"]);
+    expect(out.every((m) => m.status === "QUEUED")).toBe(true);
   });
 
   it("la bandeja pone primero los chats que piden ayuda", async () => {
@@ -131,8 +147,8 @@ describe("API de conversaciones", () => {
     expect((await app.inject({ method: "GET", url: "/conversations" })).statusCode).toBe(401);
     expect((await app.inject({ method: "GET", url: "/conversations", headers: { cookie: a.cookie } })).json()).toHaveLength(1);
     expect((await app.inject({ method: "GET", url: "/conversations", headers: { cookie: b.cookie } })).json()).toHaveLength(0);
-    expect((await app.inject({ method: "GET", url: `/conversations/${conv.id}`, headers: { cookie: b.cookie } })).statusCode).toBe(400);
-    expect((await app.inject({ method: "POST", url: `/conversations/${conv.id}/messages`, headers: { cookie: b.cookie }, payload: { text: "intruso" } })).statusCode).toBe(400);
+    expect((await app.inject({ method: "GET", url: `/conversations/${conv.id}`, headers: { cookie: b.cookie } })).statusCode).toBe(404);
+    expect((await app.inject({ method: "POST", url: `/conversations/${conv.id}/messages`, headers: { cookie: b.cookie }, payload: { text: "intruso" } })).statusCode).toBe(404);
 
     const sent = await app.inject({ method: "POST", url: `/conversations/${conv.id}/messages`, headers: { cookie: a.cookie }, payload: { text: "Hola, con gusto" } });
     expect(sent.statusCode).toBe(201);

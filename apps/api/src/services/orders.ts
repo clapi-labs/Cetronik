@@ -3,7 +3,7 @@ import { nextAvailableCode } from "../domain/orderCode.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
 import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
-import { DomainError } from "../errors.js";
+import { DomainError, NotFoundError } from "../errors.js";
 import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from "../messages/templates.js";
 import { validateNeededBy } from "../domain/urgency.js";
 import { bogotaDay } from "./dashboard.js";
@@ -107,6 +107,7 @@ export async function setDeposit(
 ): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await getOrThrow(tx, orderId);
+    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada; el abono no se puede cambiar`);
     const amount = change.amount ?? order.depositAmount;
     if (amount === null || amount === undefined) {
       throw new DomainError("Esta orden no tiene un abono registrado; indica el monto");
@@ -121,8 +122,14 @@ export async function setDeposit(
         depositPaidAt: paid ? (order.depositPaid ? order.depositPaidAt : new Date()) : null,
       },
     });
+    // El dinero registrado debe coincidir siempre con el abono: se crea al recibirlo,
+    // se corrige si cambia el monto y se retira si vuelve a quedar pendiente.
     if (paid && !order.depositPaid) {
       await tx.payment.create({ data: { orderId, kind: "DEPOSIT", amount } });
+    } else if (paid && order.depositPaid && amount !== order.depositAmount) {
+      await tx.payment.updateMany({ where: { orderId, kind: "DEPOSIT" }, data: { amount } });
+    } else if (!paid && order.depositPaid) {
+      await tx.payment.deleteMany({ where: { orderId, kind: "DEPOSIT" } });
     }
     await tx.orderEvent.create({
       data: { orderId, type: "DEPOSIT_CHANGE", note: `Abono ${amount} COP: ${paid ? "recibido" : "pendiente"}` },
@@ -139,7 +146,7 @@ export async function setNeededBy(prisma: PrismaClient, orderId: string, day: st
   }
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new DomainError("Orden no encontrada");
+    if (!order) throw new NotFoundError("Orden no encontrada");
     if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
     const updated = await tx.order.update({ where: { id: orderId }, data: { neededBy: day ? new Date(`${day}T00:00:00Z`) : null } });
     await tx.orderEvent.create({
@@ -169,7 +176,7 @@ export async function changeStatus(
 
 async function getOrThrow(tx: Tx, orderId: string): Promise<Order> {
   const order = await tx.order.findUnique({ where: { id: orderId } });
-  if (!order) throw new DomainError("Orden no encontrada");
+  if (!order) throw new NotFoundError("Orden no encontrada");
   return order;
 }
 

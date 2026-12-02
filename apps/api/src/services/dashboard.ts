@@ -46,7 +46,7 @@ export async function getDashboard(prisma: PrismaClient, tenantId: string, range
     prisma.expense.findMany({ where: { tenantId, spentAt: { gte: start, lt: end } }, select: { amount: true, category: true, spentAt: true } }),
     prisma.order.findMany({
       where: { tenantId, finishedAt: { gte: start, lt: end } },
-      select: { deviceType: true, returnReason: true, receivedAt: true, finishedAt: true, status: true },
+      select: { id: true, deviceType: true, receivedAt: true, finishedAt: true },
     }),
     prisma.order.count({ where: { tenantId, receivedAt: { gte: start, lt: end } } }),
     prisma.order.count({ where: { tenantId, deliveredAt: { gte: start, lt: end } } }),
@@ -64,8 +64,13 @@ export async function getDashboard(prisma: PrismaClient, tenantId: string, range
   for (const e of expenses) byCategory.set(e.category ?? "Sin categoría", (byCategory.get(e.category ?? "Sin categoría") ?? 0) + e.amount);
 
   // "Reparado" = terminó con arreglo; "devuelto" = se devolvió sin reparar (rechazo o sin solución).
-  const repairedOrders = finished.filter((o) => o.returnReason === null && o.status !== "RETURN_READY");
-  const returnedOrders = finished.filter((o) => o.returnReason !== null || o.status === "RETURN_READY");
+  // Se decide por el historial (pasó por RETURN_READY), no por el estado actual: un equipo devuelto
+  // que ya fue entregado, con o sin motivo escrito, sigue siendo "devuelto".
+  const wasReturned = new Set(
+    (await prisma.orderEvent.findMany({ where: { orderId: { in: finished.map((o) => o.id) }, toStatus: "RETURN_READY" }, select: { orderId: true } })).map((e) => e.orderId),
+  );
+  const repairedOrders = finished.filter((o) => !wasReturned.has(o.id));
+  const returnedOrders = finished.filter((o) => wasReturned.has(o.id));
   const byType = new Map<string, number>();
   for (const o of repairedOrders) byType.set(o.deviceType, (byType.get(o.deviceType) ?? 0) + 1);
 

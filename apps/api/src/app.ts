@@ -11,7 +11,7 @@ import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
 import { setNeededBy } from "./services/orders.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
-import { DomainError } from "./errors.js";
+import { DomainError, NotFoundError } from "./errors.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
 declare module "fastify" {
@@ -39,6 +39,7 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
   });
 
   app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
+    if (err instanceof NotFoundError) return reply.code(404).send({ error: err.message });
     if (err instanceof DomainError) return reply.code(400).send({ error: err.message });
     if (err instanceof z.ZodError) return reply.code(400).send({ error: err.issues.map((i) => i.message).join("; ") });
     if (err.statusCode && err.statusCode < 500) return reply.code(err.statusCode).send({ error: err.message });
@@ -130,7 +131,8 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
       where.OR = [
         ...(code ? [{ code }] : []),
         { customer: { fullName: { contains: term, mode: "insensitive" as const } } },
-        { customer: { phone: { contains: term.replace(/[^\d+]/g, "") || "—" } } },
+        // Por celular solo si lo escrito parece un número (3+ dígitos, sin letras): así "A-02" no trae equipos por terminar en "02".
+        ...(/^[\d\s+().-]+$/.test(term) && term.replace(/\D/g, "").length >= 3 ? [{ customer: { phone: { contains: term.replace(/\D/g, "") } } }] : []),
         { deviceType: { contains: term, mode: "insensitive" as const } },
         { brand: { contains: term, mode: "insensitive" as const } },
       ];

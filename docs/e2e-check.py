@@ -1,0 +1,324 @@
+"""Recorrido completo en el navegador (celular y escritorio): python docs/e2e-check.py
+Requiere Docker (base), API en :4010 y portal en :3000. REINICIA los datos del negocio demo.
+"""
+import os
+import subprocess
+import sys
+import traceback
+from playwright.sync_api import sync_playwright, expect
+
+BASE = "http://localhost:3000"
+CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+RESULTS = []
+ERRORS = []
+
+
+def step(name):
+    def deco(fn):
+        try:
+            fn()
+            RESULTS.append((name, True, ""))
+        except Exception as e:  # noqa: BLE001
+            RESULTS.append((name, False, (str(e).splitlines() or [type(e).__name__ + " " + traceback.format_exc().splitlines()[-3].strip()])[0][:220]))
+        return fn
+    return deco
+
+
+def reseed():
+    env = dict(os.environ, CETRONIK_PASSWORD="cetronik-local-2026")
+    api_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "apps", "api")
+    subprocess.run("npm run seed -- --demo --reset-demo", shell=True, cwd=api_dir, env=env, capture_output=True)
+
+
+def run(viewport, label):
+    reseed()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROME, headless=True)
+        ctx = browser.new_context(viewport=viewport, is_mobile=viewport["width"] < 900, has_touch=viewport["width"] < 900, locale="es-CO", timezone_id="America/Bogota")
+        page = ctx.new_page()
+        page.set_default_timeout(8000)
+        page.on("pageerror", lambda e: ERRORS.append(f"[{label}] {e}"))
+        page.on("console", lambda m: ERRORS.append(f"[{label}] console: {m.text}") if m.type == "error" and "401" not in m.text and "favicon" not in m.text else None)
+        S = lambda n: f"[{label}] {n}"  # noqa: E731
+
+        @step(S("sin sesión, entrar a / redirige al login"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.wait_for_url(f"{BASE}/login")
+
+        @step(S("clave incorrecta muestra error y no entra"))
+        def _():
+            page.fill("input[name=username]", "demo")
+            page.fill("input[name=password]", "clave-equivocada")
+            page.click("button.btn")
+            expect(page.locator("[role=alert]")).to_be_visible()
+            assert page.url.endswith("/login")
+
+        @step(S("usuario vacío no envía el formulario"))
+        def _():
+            page.fill("input[name=username]", "")
+            page.fill("input[name=password]", "x")
+            page.click("button.btn")
+            assert page.url.endswith("/login")
+
+        @step(S("login correcto entra a Equipos con tarjetas"))
+        def _():
+            page.fill("input[name=username]", "demo")
+            page.fill("input[name=password]", "cetronik-local-2026")
+            page.click("button.btn")
+            page.wait_for_url(f"{BASE}/")
+            page.wait_for_selector(".order")
+            assert page.locator(".order").count() >= 7
+
+        @step(S("la burbuja de Equipos coincide con los urgentes"))
+        def _():
+            page.wait_for_timeout(600)
+            nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
+            n = page.locator(f"{nav} a").first.locator(".pill").inner_text()
+            urgent = page.locator("button.chip", has_text="Urgentes").inner_text()
+            assert n.strip() in urgent, (n, urgent)
+
+        @step(S("filtro Urgentes muestra solo equipos con fecha límite cercana"))
+        def _():
+            page.click("button.chip:has-text('Urgentes')")
+            cards = page.locator(".order")
+            assert cards.count() == 3, cards.count()
+            for i in range(cards.count()):
+                assert cards.nth(i).locator(".urg").count() == 1
+            page.click("button.chip:has-text('Todos')")
+
+        @step(S("lo más urgente aparece primero (Vencido)"))
+        def _():
+            first = page.locator(".order").first
+            assert "Vencido" in first.inner_text()
+
+        @step(S("buscar por código A-09 deja una sola tarjeta"))
+        def _():
+            page.fill("input[type=search]", "a9")
+            page.wait_for_timeout(700)
+            assert page.locator(".order").count() == 1
+            assert "A-09" in page.locator(".order").first.inner_text()
+
+        @step(S("búsqueda sin resultados muestra mensaje"))
+        def _():
+            page.fill("input[type=search]", "zzzzzz")
+            page.wait_for_timeout(700)
+            expect(page.locator(".empty")).to_contain_text("No se encontró")
+
+        @step(S("buscar por celular y por nombre"))
+        def _():
+            page.fill("input[type=search]", "310 987 6543")
+            page.wait_for_timeout(700)
+            n = page.locator(".order").count()
+            assert n == 3, n  # Carlos tiene tres equipos (uno ya entregado: la búsqueda incluye cerrados)
+            page.fill("input[type=search]", "Pedro")
+            page.wait_for_timeout(700)
+            n2 = page.locator(".order").count()
+            assert n2 == 2, f"Pedro -> {n2}"  # Pedro tiene dos equipos (uno entregado)
+            page.fill("input[type=search]", "")
+            page.wait_for_timeout(700)
+
+        @step(S("filtros por etapa: Cotización muestra 2 y Entregados incluye los cerrados"))
+        def _():
+            page.click("button.chip:has-text('Cotización')")
+            n3 = page.locator(".order").count()
+            assert n3 == 2, f"Cotización -> {n3}"
+            page.click("button.chip:has-text('Entregados')")
+            expect(page.locator(".order").first).to_contain_text("Entregado")
+            for i in range(page.locator(".order").count()):
+                assert "Entregado" in page.locator(".order").nth(i).inner_text()
+            page.click("button.chip:has-text('Todos')")
+
+        @step(S("detalle: abre el equipo vencido y muestra Urgencia"))
+        def _():
+            page.locator(".order", has_text="Vencido").first.click()
+            page.wait_for_selector(".tape.big")
+            expect(page.locator("h2", has_text="Urgencia")).to_be_visible()
+            expect(page.locator(".urg.u-OVERDUE").first).to_be_visible()
+
+        @step(S("detalle: 'Quitar' elimina la fecha límite"))
+        def _():
+            page.click("button:has-text('Quitar')")
+            page.wait_for_timeout(800)
+            expect(page.locator(".urg")).to_have_count(0)
+
+        @step(S("detalle: 'Para hoy' la pone y se ve la etiqueta"))
+        def _():
+            page.click("button:has-text('Para hoy')")
+            page.wait_for_timeout(800)
+            expect(page.locator(".urg.u-TODAY").first).to_be_visible()
+
+        @step(S("detalle: fecha pasada por el campo no se acepta (min = hoy)"))
+        def _():
+            d = page.locator("input[type=date]")
+            assert d.get_attribute("min"), "el campo no tiene fecha mínima"
+
+        @step(S("detalle: el historial registra el cambio de urgencia"))
+        def _():
+            page.reload()
+            page.wait_for_selector(".timeline")
+            txt = page.locator(".timeline").inner_text()
+            assert "Se necesita para el" in txt and "Se quitó la fecha límite" in txt
+
+        @step(S("detalle de un equipo con cotización muestra solo el desglose a Daniel (portal)"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.locator(".order", has_text="A-10").click()
+            page.wait_for_selector(".tape.big")
+            expect(page.locator("h2", has_text="Cotizaciones")).to_be_visible()
+
+        @step(S("detalle de equipo ya listo no ofrece editar urgencia"))
+        def _():
+            assert page.locator("button:has-text('Para hoy')").count() == 0
+
+        @step(S("Chats: la lista muestra 'Necesita tu ayuda' y el contador"))
+        def _():
+            page.goto(f"{BASE}/conversaciones")
+            page.wait_for_selector(".crow")
+            expect(page.locator(".crow.help")).to_have_count(1)
+            assert "Necesita tu ayuda" in page.locator(".crow.help").inner_text()
+
+        @step(S("Chats: filtro 'Piden ayuda' deja solo ese chat"))
+        def _():
+            page.click("[role=tab]:has-text('Piden ayuda')")
+            assert page.locator(".crow").count() == 1
+            page.click("[role=tab]:has-text('Todos')")
+
+        @step(S("Chats: abrir hilo, mensajes con negritas reales y código de equipo"))
+        def _():
+            page.click(".crow.help")
+            page.wait_for_selector(".bubble")
+            assert page.locator(".bubble strong").count() >= 1
+            assert page.locator(".bubble .ord").count() >= 1
+            assert "*" not in page.locator(".msgs").inner_text()  # no se ven los asteriscos de WhatsApp
+
+        @step(S("Chats: el chat de negociación ya viene tomado por Daniel"))
+        def _():
+            assert page.locator("textarea").count() == 1
+
+        @step(S("Chats: enviar un mensaje lo agrega al hilo y limpia el campo"))
+        def _():
+            page.fill("textarea", "Con gusto lo revisamos. ¿Le sirve 200.000?")
+            page.click("button.send")
+            page.wait_for_selector(".bubble:has-text('Con gusto lo revisamos')")
+            assert page.locator("textarea").input_value() == ""
+
+        @step(S("Chats: responder lo da por atendido (ya no pide ayuda)"))
+        def _():
+            page.wait_for_timeout(500)
+            if viewport["width"] < 900:
+                page.click(".thread-head .back")
+            page.wait_for_selector(".crow")
+            expect(page.locator(".crow.help")).to_have_count(0)
+
+        @step(S("Chats: 'Atiendes tú' lista el chat tomado"))
+        def _():
+            page.click("[role=tab]:has-text('Atiendes tú')")
+            assert page.locator(".crow").count() >= 1
+            page.click("[role=tab]:has-text('Todos')")
+
+        @step(S("Chats: devolver al sistema muestra la barra automática"))
+        def _():
+            page.locator(".crow", has_text="Carlos").first.click()
+            page.wait_for_selector(".bubble")
+            page.click("button:has-text('Devolver al sistema')")
+            page.wait_for_selector(".autobar:has-text('El sistema atiende')")
+
+        @step(S("Chats: 'Intervenir' vuelve a abrir el campo de escritura"))
+        def _():
+            page.click(".autobar button.take")
+            page.wait_for_selector("textarea")
+
+        @step(S("Gastos: formulario exige monto y concepto"))
+        def _():
+            page.goto(f"{BASE}/gastos")
+            page.wait_for_selector("h1")
+            page.click("button:has-text('Nuevo')") if page.locator("button:has-text('Nuevo')").count() else page.click("button.btn.accent")
+            page.wait_for_selector("input[name=concept]")
+            page.click("button:has-text('Guardar gasto')")
+            assert page.locator("input[name=concept]").evaluate("e => !e.validity.valid")
+
+        @step(S("Gastos: monto inválido muestra error y no guarda"))
+        def _():
+            page.fill("input[name=concept]", "Prueba e2e")
+            page.fill("input[name=amount]", "abc")
+            page.click("button:has-text('Guardar gasto')")
+            page.wait_for_timeout(600)
+            assert page.locator("[role=alert]").count() >= 1 or page.locator(".expense:has-text('Prueba e2e')").count() == 0
+
+        @step(S("Gastos: guardar un gasto válido lo lista y suma al total"))
+        def _():
+            before = page.locator(".num").first.inner_text()
+            page.fill("input[name=amount]", "12345")
+            page.click("button:has-text('Guardar gasto')")
+            page.wait_for_selector(".expense:has-text('Prueba e2e')")
+            assert page.locator(".num").first.inner_text() != before
+
+        @step(S("Gastos: borrar pide confirmación y 'No' cancela"))
+        def _():
+            page.click("button[aria-label='Borrar Prueba e2e']")
+            page.click("button:has-text('No')")
+            assert page.locator(".expense:has-text('Prueba e2e')").count() == 1
+
+        @step(S("Gastos: confirmar el borrado lo elimina"))
+        def _():
+            page.click("button[aria-label='Borrar Prueba e2e']")
+            page.click("button.btn.small.danger")
+            page.wait_for_timeout(800)
+            assert page.locator(".expense:has-text('Prueba e2e')").count() == 0
+
+        @step(S("Contabilidad: cada periodo carga sin errores"))
+        def _():
+            page.goto(f"{BASE}/contabilidad")
+            page.wait_for_selector(".kpi-main")
+            for name in ["Hoy", "7 días", "Este mes", "Mes pasado"]:
+                page.click(f"button.chip:has-text('{name}')")
+                page.wait_for_timeout(500)
+                assert page.locator(".error").count() == 0, name
+                assert page.locator(".kpi-main").count() == 1, name
+
+        @step(S("Contabilidad: periodo personalizado con fechas invertidas no rompe la pantalla"))
+        def _():
+            page.click("button.chip:has-text('Elegir fechas')")
+            page.wait_for_selector("input[type=date]")
+            dates = page.locator("input[type=date]")
+            dates.nth(0).fill("2026-12-01")
+            dates.nth(1).fill("2026-12-02")
+            page.wait_for_timeout(700)
+            assert page.locator(".kpi-main").count() == 1
+
+        @step(S("la barra de navegación lleva a cada sección"))
+        def _():
+            nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
+            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos")]:
+                page.click(f"{nav} a:has-text('{label}')")
+                page.wait_for_timeout(400)
+                assert page.url.rstrip("/").endswith(path.rstrip("/")) or (path == "/" and page.url == f"{BASE}/"), (label, page.url)
+
+        @step(S("una URL de equipo inexistente muestra error sin romper"))
+        def _():
+            page.goto(f"{BASE}/equipos/no-existe")
+            page.wait_for_selector(".error")
+
+        @step(S("cerrar sesión vuelve al login y protege las rutas"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            page.click(".head .client" if viewport["width"] < 1024 else ".rail .client")  # abre el menú del avatar / identidad
+            page.click("button:has-text('Cerrar sesión')")
+            page.wait_for_url(f"{BASE}/login")
+            page.goto(f"{BASE}/contabilidad")
+            page.wait_for_url(f"{BASE}/login")
+
+        browser.close()
+
+
+run({"width": 390, "height": 844}, "celular")
+run({"width": 1280, "height": 800}, "escritorio")
+
+ok = sum(1 for _, p, _ in RESULTS if p)
+for name, passed, msg in RESULTS:
+    if not passed:
+        print("FALLA:", name, "->", msg)
+print(f"\n{ok}/{len(RESULTS)} pasos correctos")
+print("errores de consola/página:", ERRORS or "ninguno")

@@ -1,7 +1,7 @@
 import type { Conversation, Message, MessageRole, Prisma, PrismaClient } from "@prisma/client";
 import { nextBusinessWindow } from "../domain/businessHours.js";
 import type { BuiltMessage } from "../messages/templates.js";
-import { DomainError } from "../errors.js";
+import { DomainError, NotFoundError } from "../errors.js";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -63,15 +63,21 @@ export async function recordMessage(db: Db, input: RecordMessageInput): Promise<
 }
 
 /**
- * Aviso automático al cliente: queda en cola para el momento en que se puede enviar
- * (lunes a viernes, 9:30 a. m. a 6:00 p. m.). Si una persona está atendiendo el chat, no se envía solo.
+ * Aviso al cliente: queda en cola para el momento en que se puede enviar
+ * (lunes a viernes, 9:30 a. m. a 6:00 p. m.).
+ *
+ * Dos tipos:
+ * - Aviso de etapa (recibido, cotización, listo, devuelto, entregado): lo provoca Daniel al registrar o
+ *   cambiar algo, así que SIEMPRE sale, aunque él esté atendiendo el chat.
+ * - Aviso automático (`automatic: true`, p. ej. los recordatorios diarios o de retiro): si una persona está
+ *   atendiendo el chat se retiene (HELD) para no pisar la conversación, y sale al devolver el chat al sistema.
  */
 export async function queueCustomerNotice(
   db: Db,
-  args: { tenantId: string; customerId: string; phone: string; orderId: string; message: BuiltMessage; at?: Date },
+  args: { tenantId: string; customerId: string; phone: string; orderId: string; message: BuiltMessage; at?: Date; automatic?: boolean },
 ): Promise<Message | null> {
   const existing = await db.conversation.findUnique({ where: { tenantId_phone: { tenantId: args.tenantId, phone: args.phone } } });
-  const paused = existing?.botPaused ?? false;
+  const paused = (args.automatic ?? false) && (existing?.botPaused ?? false);
   return recordMessage(db, {
     tenantId: args.tenantId,
     phone: args.phone,
@@ -80,7 +86,7 @@ export async function queueCustomerNotice(
     body: args.message.body,
     template: args.message.template,
     orderId: args.orderId,
-    // Con una persona atendiendo, el aviso queda registrado pero retenido para revisión.
+    // Un aviso automático con una persona atendiendo queda registrado pero retenido.
     status: paused ? "HELD" : "QUEUED",
     scheduledAt: nextBusinessWindow(args.at ?? new Date()),
   });
@@ -134,7 +140,7 @@ export const THREAD_PAGE = 60;
 
 export async function getThread(prisma: PrismaClient, tenantId: string, conversationId: string, before?: Date) {
   const conversation = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
-  if (!conversation) throw new DomainError("Conversación no encontrada");
+  if (!conversation) throw new NotFoundError("Conversación no encontrada");
   const rows = await prisma.message.findMany({
     where: { conversationId, ...(before ? { createdAt: { lt: before } } : {}) },
     orderBy: { createdAt: "desc" },
@@ -163,7 +169,7 @@ export async function updateConversation(
   action: "pause" | "resume" | "resolve",
 ): Promise<Conversation> {
   const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
-  if (!c) throw new DomainError("Conversación no encontrada");
+  if (!c) throw new NotFoundError("Conversación no encontrada");
   if (action === "pause") return prisma.conversation.update({ where: { id: c.id }, data: { botPaused: true } });
   if (action === "resume") {
     // Al volver al sistema se liberan los avisos que quedaron retenidos mientras tanto.
@@ -182,6 +188,6 @@ export async function sendAgentMessage(prisma: PrismaClient, tenantId: string, c
   if (!body) throw new DomainError("Escribe un mensaje");
   if (body.length > 4000) throw new DomainError("El mensaje es demasiado largo");
   const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
-  if (!c) throw new DomainError("Conversación no encontrada");
+  if (!c) throw new NotFoundError("Conversación no encontrada");
   return recordMessage(prisma, { tenantId, phone: c.phone, customerId: c.customerId, role: "AGENT", body });
 }
