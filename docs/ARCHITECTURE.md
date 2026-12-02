@@ -40,7 +40,7 @@ WhatsApp (clientes) ◄─► Proveedor ◄──┤
 ```
 
 - `apps/api`: API, bot de Telegram y trabajos programados (TypeScript).
-- `apps/web`: portal (Next.js), mobile-first. Pendiente.
+- `apps/web`: portal (Next.js), mobile-first e instalable como PWA. Hecho: login, equipos con búsqueda y filtros por etapa, detalle, contabilidad y gastos. Es de consulta: Daniel opera desde Telegram.
 - El proveedor de WhatsApp queda detrás de una interfaz, para cambiar entre API oficial de Meta y otra opción sin tocar la lógica.
 - `apps/api/src/domain`: reglas de negocio puras (códigos, estados, horarios, recordatorios) con pruebas.
 
@@ -50,8 +50,8 @@ Ingresos (abonos y saldos), gastos, utilidad, equipos reparados por tipo, devolu
 
 ## Fases
 
-1. **Base (en curso):** dominio, modelo de datos, bot de Telegram (recepción, búsqueda, etapas, abono).
+1. **Base (en curso; falta el bot de Telegram y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (recepción, búsqueda, etapas, abono).
 2. **WhatsApp:** avisos por etapa, cotización con aprobación y regateo, recordatorios.
-3. **Portal móvil:** login, tablero, clientes, equipos, historial.
-4. **Panel contable.**
+3. **Portal móvil (hecho):** login, equipos, detalle e historial.
+4. **Panel contable (hecho):** ingresos, gastos, utilidad, reparados por tipo.
 5. **Pulido:** backups, reportes, despliegue.
