@@ -45,10 +45,7 @@ export function receptionMessage(c: MessageContext): BuiltMessage {
 export function quoteMessage(c: MessageContext, q: { laborCost: number; partsCost: number; total: number; version: number }): BuiltMessage {
   const lines = [
     `${hello(c)}, ya revisamos tu ${device(c)} (*${c.code}*).`,
-    q.version > 1 ? `Esta es la cotización actualizada:` : `Esta es la cotización:`,
-    `• Mano de obra: ${money(q.laborCost)}`,
-    `• Repuestos: ${money(q.partsCost)}`,
-    `*Total: ${money(q.total)}*`,
+    q.version > 1 ? `El valor actualizado de la reparación es *${money(q.total)}*.` : `El valor de la reparación es *${money(q.total)}*.`,
     ``,
     `¿Deseas aprobarla? Responde *Aprobar* o *Rechazar*. Si la apruebas, cuéntanos si prefieres pagar ahora o al recoger tu equipo. Si tienes dudas, escríbenos y te atendemos.`,
   ];

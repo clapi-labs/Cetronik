@@ -37,7 +37,8 @@ describe("avisos automáticos al cliente", () => {
     expect(msgs.map((m) => m.template)).toEqual(["reception", "quote", "ready", "delivered"]);
     expect(msgs[0]!.body).toContain(o.code);
     expect(msgs[0]!.body).toContain("Hola Daniela");
-    expect(msgs[1]!.body).toMatch(/Total: .*100\.000/);
+    expect(msgs[1]!.body).toMatch(/100.000/);
+    expect(msgs[1]!.body).not.toMatch(/Mano de obra|Repuestos/); // solo el precio total
     expect(msgs[2]!.body).toMatch(/Saldo por pagar: .*80\.000/); // 100.000 menos el abono de 20.000
     expect(msgs[3]!.body).toContain("Gracias");
   });
