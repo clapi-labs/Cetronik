@@ -1,0 +1,181 @@
+import type { Order, OrderStatus as DbStatus, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
+import { nextAvailableCode } from "../domain/orderCode.js";
+import { normalizeColombianMobile } from "../domain/phone.js";
+import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
+import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
+
+export class DomainError extends Error {}
+
+type Tx = Prisma.TransactionClient;
+
+export interface CreateOrderInput {
+  tenantId: string;
+  customer: { fullName: string; phone: string };
+  device: { type: string; brand?: string; model?: string; fault: string; accessories?: string };
+  deliveredBy?: { name: string; phone?: string };
+  /** Abono: monto en COP y si ya se recibió. */
+  deposit?: { amount: number; paid: boolean };
+}
+
+/** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
+export async function createOrder(prisma: PrismaClient, input: CreateOrderInput): Promise<Order> {
+  const phone = normalizeColombianMobile(input.customer.phone);
+  if (!phone) throw new DomainError("Celular inválido: debe ser un celular colombiano de 10 dígitos");
+  const fullName = input.customer.fullName.trim().replace(/\s+/g, " ");
+  if (fullName.split(" ").length < 2) throw new DomainError("Se necesita el nombre completo del cliente");
+  if (!input.device.type.trim() || !input.device.fault.trim()) {
+    throw new DomainError("El tipo de equipo y la falla son obligatorios");
+  }
+  if (input.deposit && (!Number.isInteger(input.deposit.amount) || input.deposit.amount <= 0)) {
+    throw new DomainError("El abono debe ser un monto entero mayor a cero (COP)");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    // Un solo registro a la vez por negocio: evita que dos órdenes tomen el mismo código.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.tenantId}))`;
+
+    const customer =
+      (await tx.customer.findFirst({ where: { tenantId: input.tenantId, phone, fullName } })) ??
+      (await tx.customer.create({ data: { tenantId: input.tenantId, phone, fullName } }));
+
+    const last = await tx.order.findFirst({
+      where: { tenantId: input.tenantId },
+      orderBy: { receivedAt: "desc" },
+      select: { code: true },
+    });
+    const active = await tx.order.findMany({
+      where: { tenantId: input.tenantId, status: { notIn: ["DELIVERED", "RECYCLED"] } },
+      select: { code: true },
+    });
+    const busy = new Set(active.map((o) => o.code));
+    const code = nextAvailableCode(last?.code ?? null, (c) => busy.has(c));
+
+    const order = await tx.order.create({
+      data: {
+        tenantId: input.tenantId,
+        code,
+        customerId: customer.id,
+        deviceType: input.device.type.trim(),
+        brand: input.device.brand?.trim() || null,
+        model: input.device.model?.trim() || null,
+        fault: input.device.fault.trim(),
+        accessories: input.device.accessories?.trim() || null,
+        deliveredByName: input.deliveredBy?.name.trim() || null,
+        deliveredByPhone: input.deliveredBy?.phone
+          ? (normalizeColombianMobile(input.deliveredBy.phone) ?? input.deliveredBy.phone)
+          : null,
+        depositAmount: input.deposit?.amount ?? null,
+        depositPaid: input.deposit?.paid ?? false,
+        depositPaidAt: input.deposit?.paid ? new Date() : null,
+      },
+    });
+    await tx.orderEvent.create({
+      data: { orderId: order.id, type: "CREATED", toStatus: "RECEIVED", note: `Equipo registrado con código ${code}` },
+    });
+    if (input.deposit?.paid) {
+      await tx.payment.create({ data: { orderId: order.id, kind: "DEPOSIT", amount: input.deposit.amount } });
+    }
+    return order;
+  });
+}
+
+/** Marca el abono como recibido o pendiente, o cambia su monto, en cualquier etapa. */
+export async function setDeposit(
+  prisma: PrismaClient,
+  orderId: string,
+  change: { amount?: number; paid?: boolean },
+): Promise<Order> {
+  return prisma.$transaction(async (tx) => {
+    const order = await getOrThrow(tx, orderId);
+    const amount = change.amount ?? order.depositAmount;
+    if (amount === null || amount === undefined) {
+      throw new DomainError("Esta orden no tiene un abono registrado; indica el monto");
+    }
+    if (!Number.isInteger(amount) || amount <= 0) throw new DomainError("El abono debe ser un monto entero mayor a cero (COP)");
+    const paid = change.paid ?? order.depositPaid;
+    const updated = await tx.order.update({
+      where: { id: orderId },
+      data: {
+        depositAmount: amount,
+        depositPaid: paid,
+        depositPaidAt: paid ? (order.depositPaid ? order.depositPaidAt : new Date()) : null,
+      },
+    });
+    if (paid && !order.depositPaid) {
+      await tx.payment.create({ data: { orderId, kind: "DEPOSIT", amount } });
+    }
+    await tx.orderEvent.create({
+      data: { orderId, type: "DEPOSIT_CHANGE", note: `Abono ${amount} COP: ${paid ? "recibido" : "pendiente"}` },
+    });
+    return updated;
+  });
+}
+
+export interface ChangeStatusOptions {
+  note?: string;
+  returnReason?: string;
+  at?: Date;
+}
+
+/** Cambia el estado validando la máquina de estados y gestiona los recordatorios asociados. */
+export async function changeStatus(
+  prisma: PrismaClient,
+  orderId: string,
+  to: OrderStatus,
+  opts: ChangeStatusOptions = {},
+): Promise<Order> {
+  return prisma.$transaction((tx) => transition(tx, orderId, to, opts));
+}
+
+async function getOrThrow(tx: Tx, orderId: string): Promise<Order> {
+  const order = await tx.order.findUnique({ where: { id: orderId } });
+  if (!order) throw new DomainError("Orden no encontrada");
+  return order;
+}
+
+export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts: ChangeStatusOptions = {}): Promise<Order> {
+  const order = await getOrThrow(tx, orderId);
+  const from = order.status as OrderStatus;
+  if (!canTransition(from, to)) {
+    throw new DomainError(`No se puede pasar la orden ${order.code} de ${from} a ${to}`);
+  }
+  const now = opts.at ?? new Date();
+  const data: Prisma.OrderUpdateInput = { status: to as DbStatus };
+
+  if (isAwaitingPickup(to)) {
+    data.finishedAt = now;
+    if (to === "RETURN_READY") data.returnReason = opts.returnReason ?? order.returnReason ?? null;
+  }
+  if (to === "DELIVERED") data.deliveredAt = now;
+  if (to === "RECYCLED") data.recycledAt = now;
+
+  const updated = await tx.order.update({ where: { id: orderId }, data });
+  await tx.orderEvent.create({
+    data: { orderId, type: "STATUS_CHANGE", fromStatus: from as DbStatus, toStatus: to as DbStatus, note: opts.note ?? null },
+  });
+
+  // Al salir de la espera de cotización se cancelan sus recordatorios; lo mismo con los de retiro al cerrar.
+  if (from === "QUOTE_SENT" || from === "NEGOTIATING") await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
+  if (isAwaitingPickup(to)) {
+    await tx.reminder.createMany({
+      data: pickupReminders(now).map((r) => ({ orderId, kind: r.kind, dueAt: r.at })),
+    });
+  }
+  if (!isActive(to) || !isAwaitingPickup(to)) {
+    if (isAwaitingPickup(from)) await cancelReminders(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
+  }
+  return updated;
+}
+
+export async function cancelReminders(tx: Tx, orderId: string, kinds: ReminderKind[]) {
+  await tx.reminder.updateMany({
+    where: { orderId, kind: { in: kinds }, sentAt: null, cancelledAt: null },
+    data: { cancelledAt: new Date() },
+  });
+}
+
+export async function scheduleQuoteReminders(tx: Tx, orderId: string, sentAt: Date) {
+  await tx.reminder.createMany({
+    data: quoteReminderTimes(sentAt).map((dueAt) => ({ orderId, kind: "QUOTE_DAILY" as const, dueAt })),
+  });
+}
