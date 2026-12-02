@@ -81,15 +81,19 @@ describe("abono", () => {
   });
 });
 
-describe("cotización y regateo", () => {
-  it("regatea, recotiza y aprueba: pasa solo a reparación", async () => {
+describe("cotización y cliente que quiere negociar", () => {
+  it("si quiere negociar avisa al portal, Daniel recotiza y aprueba: pasa solo a reparación", async () => {
     const o = await createOrder(prisma, { tenantId, customer, device });
     const q1 = await sendQuote(prisma, o.id, { laborCost: 80000, partsCost: 70000 });
     expect(q1.total).toBe(150000);
     expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "QUOTE_DAILY", cancelledAt: null } })).toBe(5);
 
-    const negotiating = await answerQuote(prisma, o.id, { kind: "COUNTER", message: "Me parece muy caro" });
-    expect(negotiating.status).toBe("NEGOTIATING");
+    const waiting = await answerQuote(prisma, o.id, { kind: "WANTS_TO_TALK", message: "Me parece muy caro" });
+    expect(waiting.status).toBe("QUOTE_SENT"); // el bot no regatea: la orden sigue en cotización
+    const chat = await prisma.conversation.findFirstOrThrow({ where: { tenantId, phone: "+573001234567" } });
+    expect(chat.needsHelp).toBe(true);
+    expect(chat.botPaused).toBe(true);
+    expect(chat.escalationReason).toBe("Quiere negociar el precio");
 
     const q2 = await sendQuote(prisma, o.id, { laborCost: 60000, partsCost: 70000 });
     expect(q2.version).toBe(2);

@@ -1,4 +1,4 @@
-export type Status = "RECEIVED" | "QUOTE_SENT" | "NEGOTIATING" | "IN_REPAIR" | "RETURN_READY" | "READY" | "DELIVERED" | "RECYCLED";
+export type Status = "RECEIVED" | "QUOTE_SENT" | "IN_REPAIR" | "RETURN_READY" | "READY" | "DELIVERED" | "RECYCLED";
 
 export interface OrderSummary {
   id: string;

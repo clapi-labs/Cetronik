@@ -8,8 +8,8 @@ export const BRAND = {
     name: "Cetronik",
     tagline: "Tech Company",
     initials: "CT",
-    /** Azul del logo de Cetronik. */
-    primary: "#0049AF",
+    /** Azul de Cetronik (el del logo, algo más oscuro para la interfaz). */
+    primary: "#003A8C",
     logo: "/brand/cetronik.png",
   },
 };

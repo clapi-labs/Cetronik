@@ -53,7 +53,7 @@ describe("avisos automáticos al cliente", () => {
   it("la cotización actualizada y el rechazo usan su propio texto", async () => {
     const o = await createOrder(prisma, { tenantId, customer, device: { type: "Nevera", fault: "No enfría" } });
     await sendQuote(prisma, o.id, { laborCost: 90000, partsCost: 60000 });
-    await answerQuote(prisma, o.id, { kind: "COUNTER", message: "Muy caro" });
+    await answerQuote(prisma, o.id, { kind: "WANTS_TO_TALK", message: "Muy caro" });
     await sendQuote(prisma, o.id, { laborCost: 70000, partsCost: 60000 });
     await answerQuote(prisma, o.id, { kind: "REJECT" });
     expect((await outbound(o.id)).map((m) => m.template)).toEqual(["reception", "quote", "quote_updated", "return_rejected"]);

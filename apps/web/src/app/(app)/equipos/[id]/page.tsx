@@ -10,7 +10,6 @@ const QUOTE_STATUS: Record<string, string> = {
   SENT: "Enviada",
   APPROVED: "Aprobada",
   REJECTED: "Rechazada",
-  COUNTERED: "El cliente pidió ajustar el precio",
   SUPERSEDED: "Reemplazada por una nueva",
 };
 

@@ -3,7 +3,6 @@
  *
  *  Etapa 1  RECEIVED       Recepción; el equipo queda en revisión hasta cotizar.
  *  Etapa 2  QUOTE_SENT     Cotización enviada, esperando respuesta del cliente.
- *           NEGOTIATING    El cliente regatea o no está de acuerdo; Daniel ajusta la cotización.
  *  Etapa 3a IN_REPAIR      Automático al aprobar. Sin avisos ni acciones en Telegram.
  *  Etapa 3b RETURN_READY   Devolución sin reparar (rechazo o sin solución). Listo para retirar.
  *  Etapa 4  READY          Reparado, listo para retirar.
@@ -13,7 +12,6 @@
 export const ORDER_STATUSES = [
   "RECEIVED",
   "QUOTE_SENT",
-  "NEGOTIATING",
   "IN_REPAIR",
   "RETURN_READY",
   "READY",
@@ -24,8 +22,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 const TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   RECEIVED: ["QUOTE_SENT", "RETURN_READY"],
-  QUOTE_SENT: ["NEGOTIATING", "IN_REPAIR", "RETURN_READY"],
-  NEGOTIATING: ["QUOTE_SENT", "IN_REPAIR", "RETURN_READY"],
+  QUOTE_SENT: ["IN_REPAIR", "RETURN_READY"],
   // QUOTE_SENT desde IN_REPAIR: el costo cambió y se pide nueva aprobación.
   IN_REPAIR: ["READY", "RETURN_READY", "QUOTE_SENT"],
   RETURN_READY: ["DELIVERED", "RECYCLED"],
@@ -54,5 +51,5 @@ export function isAwaitingPickup(status: OrderStatus): boolean {
 
 /** Hay una cotización pendiente de respuesta del cliente. */
 export function isAwaitingQuoteAnswer(status: OrderStatus): boolean {
-  return status === "QUOTE_SENT" || status === "NEGOTIATING";
+  return status === "QUOTE_SENT";
 }

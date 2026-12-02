@@ -50,7 +50,7 @@ export function quoteMessage(c: MessageContext, q: { laborCost: number; partsCos
     `• Repuestos: ${money(q.partsCost)}`,
     `*Total: ${money(q.total)}*`,
     ``,
-    `¿Deseas aprobarla? Responde *Aprobar*, *Rechazar* o *Negociar* si quieres hablar del precio. Si la apruebas, cuéntanos si prefieres pagar ahora o al recoger tu equipo.`,
+    `¿Deseas aprobarla? Responde *Aprobar* o *Rechazar*. Si la apruebas, cuéntanos si prefieres pagar ahora o al recoger tu equipo. Si tienes dudas, escríbenos y te atendemos.`,
   ];
   return { template: q.version > 1 ? "quote_updated" : "quote", body: lines.join("\n") };
 }
@@ -60,7 +60,7 @@ export function quoteReminderMessage(c: MessageContext): BuiltMessage {
     template: "quote_reminder",
     body:
       `${hello(c)}, te recordamos que tienes pendiente la cotización de tu ${device(c)} (*${c.code}*). ` +
-      `Responde *Aprobar*, *Rechazar* o *Negociar* para continuar.`,
+      `Responde *Aprobar* o *Rechazar* para continuar.`,
   };
 }
 

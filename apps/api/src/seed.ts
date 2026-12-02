@@ -87,7 +87,7 @@ async function demoData(tenantId: string) {
   await sendQuote(prisma, q1.id, { laborCost: 40000, partsCost: 25000 });
   const q2 = await make(7);
   await sendQuote(prisma, q2.id, { laborCost: 130000, partsCost: 90000 });
-  await answerQuote(prisma, q2.id, { kind: "COUNTER", message: "Me parece muy caro, ¿me lo deja en 180 mil?" });
+  await answerQuote(prisma, q2.id, { kind: "WANTS_TO_TALK", message: "Me parece muy caro, ¿me lo deja en 180 mil?" });
   // Recién recibidos, uno con abono pendiente
   await make(3, { amount: 20000, paid: false });
   const rec = await make(1);
@@ -114,7 +114,6 @@ async function demoData(tenantId: string) {
     const o = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { customer: true } });
     return recordMessage(prisma, { tenantId, phone: o.customer.phone, customerId: o.customerId, role: "CUSTOMER", body: text, orderId, needsHelp: opts.needsHelp, escalationReason: opts.reason });
   };
-  await chat(q2.id, "Me parece muy caro, ¿me lo deja en 180 mil?", { reason: "Quiere negociar el precio" });
   await chat(q1.id, "Gracias, lo reviso y les confirmo hoy mismo.", { needsHelp: false });
   await chat(ready.id, "Buenas tardes, ¿hasta qué hora atienden hoy?");
   const readyChat = await prisma.conversation.findFirstOrThrow({ where: { tenantId, customerId: (await prisma.order.findUniqueOrThrow({ where: { id: ready.id } })).customerId } });

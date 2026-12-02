@@ -34,7 +34,6 @@ export function addDays(day: string, n: number): string {
 export const STATUS_LABEL: Record<Status, string> = {
   RECEIVED: "En revisión",
   QUOTE_SENT: "Cotización enviada",
-  NEGOTIATING: "Negociando precio",
   IN_REPAIR: "En reparación",
   RETURN_READY: "Devolución sin reparar",
   READY: "Listo para retirar",
@@ -45,7 +44,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 export type Stage = "review" | "quote" | "repair" | "pickup";
 export const STAGES: { id: Stage; label: string; statuses: Status[] }[] = [
   { id: "review", label: "Revisión", statuses: ["RECEIVED"] },
-  { id: "quote", label: "Cotización", statuses: ["QUOTE_SENT", "NEGOTIATING"] },
+  { id: "quote", label: "Cotización", statuses: ["QUOTE_SENT"] },
   { id: "repair", label: "Reparación", statuses: ["IN_REPAIR"] },
   { id: "pickup", label: "Para retirar", statuses: ["READY", "RETURN_READY"] },
 ];

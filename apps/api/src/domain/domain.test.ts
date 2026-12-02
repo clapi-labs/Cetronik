@@ -49,8 +49,8 @@ describe("máquina de estados", () => {
     expect(canTransition("QUOTE_SENT", "IN_REPAIR")).toBe(true);
   });
   it("permite negociar y recotizar", () => {
-    expect(canTransition("QUOTE_SENT", "NEGOTIATING")).toBe(true);
-    expect(canTransition("NEGOTIATING", "QUOTE_SENT")).toBe(true);
+    expect(canTransition("QUOTE_SENT", "IN_REPAIR")).toBe(true);
+    expect(canTransition("QUOTE_SENT", "RETURN_READY")).toBe(true);
   });
   it("no se puede entregar un equipo que no está listo", () => {
     expect(canTransition("RECEIVED", "DELIVERED")).toBe(false);

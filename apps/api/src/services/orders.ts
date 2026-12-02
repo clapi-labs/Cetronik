@@ -188,7 +188,7 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
   }
 
   // Al salir de la espera de cotización se cancelan sus recordatorios; lo mismo con los de retiro al cerrar.
-  if (from === "QUOTE_SENT" || from === "NEGOTIATING") await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
+  if (from === "QUOTE_SENT") await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
   if (isAwaitingPickup(to)) {
     await tx.reminder.createMany({
       data: pickupReminders(now).map((r) => ({ orderId, kind: r.kind, dueAt: r.at })),

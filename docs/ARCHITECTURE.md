@@ -4,12 +4,17 @@ Sistema de gestión de reparaciones para el taller de Daniel Moncada. Daniel tra
 **Telegram**; los clientes reciben avisos por **WhatsApp**; el dueño consulta todo en un
 **portal web pensado primero para celular** (PWA instalable).
 
+## Telegram y portal: quién hace qué
+
+- **Telegram** (Daniel) se usa solo para **registrar equipos** y **pasar las etapas**.
+- **Negociar no existe como opción del cliente.** Si por WhatsApp el cliente quiere negociar o escribe algo que el sistema no entiende, el chat se marca **«Necesita tu ayuda»** (contador en la pestaña Chats del portal) y los avisos automáticos de ese cliente quedan retenidos hasta que Daniel lo atienda, escriba y lo devuelva al sistema.
+
 ## Flujo
 
 | Etapa | Estado | Daniel (Telegram) | Cliente (WhatsApp) |
 |---|---|---|---|
 | 1. Recepción | `RECEIVED` | Registra cliente (nombre y celular), equipo, falla, quién entrega y abono. Recibe el código de orden para escribirlo en la cinta. | Confirmación con el código |
-| 2. Revisión / cotización | `QUOTE_SENT`, `NEGOTIATING` | Envía cotización y pregunta si paga ahora o después. Ajusta el precio si el cliente regatea. | Cotización con Aprobar / Rechazar / Negociar. Recordatorio diario por 5 días. |
+| 2. Revisión / cotización | `QUOTE_SENT` | Envía la cotización. Si el cliente quiere negociar, Daniel lo atiende desde el portal (Chats) y, al acordar, vuelve a cotizar. | Cotización con Aprobar / Rechazar. Recordatorio diario por 5 días. |
 | 3a. Reparación | `IN_REPAIR` | **Nada.** Pasa solo al aprobarse. | **Nada.** |
 | 3b. Devolución | `RETURN_READY` | Registra el motivo (rechazo o sin solución). | Aviso de devolución |
 | 4. Terminado | `READY` | Marca terminado. | "Tu equipo está listo" |

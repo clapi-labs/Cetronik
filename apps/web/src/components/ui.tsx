@@ -9,7 +9,6 @@ export function Tape({ code, big }: { code: string; big?: boolean }) {
 const BADGE: Record<Status, string> = {
   RECEIVED: "b-review",
   QUOTE_SENT: "b-quote",
-  NEGOTIATING: "b-quote",
   IN_REPAIR: "b-repair",
   READY: "b-pickup",
   RETURN_READY: "b-return",

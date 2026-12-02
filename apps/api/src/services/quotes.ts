@@ -1,7 +1,7 @@
 import type { Order, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
 import { quoteMessage } from "../messages/templates.js";
-import { queueCustomerNotice } from "./conversations.js";
+import { queueCustomerNotice, recordMessage } from "./conversations.js";
 import { DomainError, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
 
 export interface SendQuoteInput {
@@ -15,7 +15,7 @@ function assertMoney(value: number, label: string) {
 }
 
 /**
- * Daniel envía una cotización, o una nueva versión tras el regateo.
+ * Daniel envía una cotización, o una nueva versión si habló con el cliente desde el portal.
  * La revisión no se cobra: solo se cotiza mano de obra y repuestos.
  */
 export async function sendQuote(prisma: PrismaClient, orderId: string, input: SendQuoteInput): Promise<Quote> {
@@ -29,7 +29,7 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
     if (!order) throw new DomainError("Orden no encontrada");
 
     const previous = await tx.quote.findFirst({ where: { orderId }, orderBy: { version: "desc" } });
-    if (previous && (previous.status === "SENT" || previous.status === "COUNTERED")) {
+    if (previous && (previous.status === "SENT")) {
       await tx.quote.update({ where: { id: previous.id }, data: { status: "SUPERSEDED" } });
     }
     const quote = await tx.quote.create({
@@ -64,9 +64,10 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
 export type QuoteAnswer =
   | { kind: "APPROVE"; payNow?: boolean }
   | { kind: "REJECT"; reason?: string }
-  | { kind: "COUNTER"; message: string };
+  /** El cliente quiere hablar del precio: no se negocia por el bot, se avisa al portal para que Daniel intervenga. */
+  | { kind: "WANTS_TO_TALK"; message: string };
 
-/** Respuesta del cliente (por WhatsApp, o registrada por Daniel). Atiende aprobar, rechazar o regatear. */
+/** Respuesta del cliente (por WhatsApp, o registrada por Daniel). Atiende aprobar, rechazar o pedir hablar con Daniel. */
 export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
@@ -89,8 +90,20 @@ export async function answerQuote(prisma: PrismaClient, orderId: string, answer:
         rejected: true,
       });
     }
-    await tx.quote.update({ where: { id: quote.id }, data: { status: "COUNTERED", answeredAt, clientNote: answer.message } });
-    if (order.status === "NEGOTIATING") return order;
-    return transition(tx, orderId, "NEGOTIATING", { note: `El cliente no está de acuerdo con el precio: ${answer.message}` });
+    // El bot no regatea: la cotización sigue vigente, el chat pasa a Daniel y el portal lo avisa.
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
+    await recordMessage(tx, {
+      tenantId: order.tenantId,
+      phone: customer.phone,
+      customerId: customer.id,
+      role: "CUSTOMER",
+      body: answer.message,
+      orderId,
+      needsHelp: true,
+      escalationReason: "Quiere negociar el precio",
+    });
+    await tx.conversation.update({ where: { tenantId_phone: { tenantId: order.tenantId, phone: customer.phone } }, data: { botPaused: true } });
+    await tx.orderEvent.create({ data: { orderId, type: "NOTE", note: `El cliente quiere hablar del precio de la cotización v${quote.version}` } });
+    return order;
   });
 }
