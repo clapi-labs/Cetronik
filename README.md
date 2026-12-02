@@ -19,3 +19,9 @@ npm run dev -w @cetronik/web    # Portal en http://localhost:3000
 El usuario del portal es `cetronik`. Con `--demo` se crea además un negocio de demostración aparte (usuario `demo`, misma contraseña) para ver el portal con datos sin mezclarlos con los reales.
 
 Pruebas: `npm test` (necesita la base de datos levantada).
+
+## Portal: Chats y marca
+
+- **Chats** (`/conversaciones`): seguimiento de los mensajes de WhatsApp. Filtros *Todos / Piden ayuda / Atiendes tú*; desde un chat se puede **intervenir**, escribir y **devolver al sistema**. Mientras el proveedor de WhatsApp no esté conectado, los avisos quedan «En cola» y las respuestas del portal solo se registran.
+- **Marca**: predominan el azul (#0049AF), el negro y el gris de Cetronik; CLAPI firma como **CLAPI SOLUTIONS** (logotipo en la cabecera, el riel y el login).
+- Datos de demostración: `npm run seed -- --demo --reset-demo` (usuario `demo`; solo toca el negocio demo).

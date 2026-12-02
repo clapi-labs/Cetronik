@@ -18,6 +18,7 @@ model Tenant {
   orders           Order[]
   users            User[]
   expenses         Expense[]
+  conversations    Conversation[]
 }
 
 // Usuario único del portal: "cetronik", maneja toda la empresa.
@@ -39,6 +40,7 @@ model Customer {
   phone     String   // E.164, ej. +573001234567
   createdAt DateTime @default(now())
   orders    Order[]
+  conversations Conversation[]
 
   @@unique([tenantId, phone, fullName])
   @@index([tenantId, phone])
@@ -180,18 +182,51 @@ enum MessageDirection {
   OUT
 }
 
+enum MessageRole {
+  CUSTOMER // lo que escribe el cliente
+  BOT      // avisos automáticos del sistema
+  AGENT    // lo que escribe una persona del taller desde el portal
+}
+
+// Una conversación de WhatsApp por cliente (por número). Es lo que se ve en la pestaña Chats del portal.
+model Conversation {
+  id               String      @id @default(cuid())
+  tenantId         String
+  tenant           Tenant      @relation(fields: [tenantId], references: [id])
+  customerId       String?
+  customer         Customer?   @relation(fields: [customerId], references: [id])
+  phone            String      // E.164
+  lastMessageAt    DateTime    @default(now())
+  lastText         String      @default("")
+  lastRole         MessageRole @default(BOT)
+  needsHelp        Boolean     @default(false) // el cliente escribió algo que el sistema no resuelve solo
+  escalationReason String?
+  botPaused        Boolean     @default(false) // una persona atiende: se pausan los avisos automáticos
+  createdAt        DateTime    @default(now())
+  messages         Message[]
+
+  @@unique([tenantId, phone])
+  @@index([tenantId, lastMessageAt])
+}
+
 model Message {
-  id         String           @id @default(cuid())
-  orderId    String?
-  order      Order?           @relation(fields: [orderId], references: [id])
-  channel    MessageChannel
-  direction  MessageDirection
-  template   String?
-  body       String
-  status     String           @default("QUEUED") // QUEUED, SENT, DELIVERED, FAILED
-  scheduledAt DateTime        @default(now())
-  sentAt     DateTime?
-  createdAt  DateTime         @default(now())
+  id             String           @id @default(cuid())
+  orderId        String?
+  order          Order?           @relation(fields: [orderId], references: [id])
+  conversationId String?
+  conversation   Conversation?    @relation(fields: [conversationId], references: [id])
+  channel        MessageChannel
+  direction      MessageDirection
+  role           MessageRole      @default(BOT)
+  template       String?
+  body           String
+  status         String           @default("QUEUED") // QUEUED, SENT, DELIVERED, READ, FAILED
+  scheduledAt    DateTime         @default(now())
+  sentAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([status, scheduledAt])
 }
 
 enum ReminderKind {

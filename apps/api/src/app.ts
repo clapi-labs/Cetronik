@@ -9,7 +9,8 @@ import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type S
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES } from "./domain/orderStatus.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
-import { DomainError } from "./services/orders.js";
+import { DomainError } from "./errors.js";
+import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -146,6 +147,45 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
     });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
     return order;
+  });
+
+  // ---------- Conversaciones de WhatsApp ----------
+  app.get("/conversations", async (req) => {
+    const s = requireAuth(req);
+    return listConversations(prisma, s.tid);
+  });
+
+  // Cuántos chats piden ayuda: lo consulta el portal cada pocos segundos para la burbuja de la barra.
+  app.get("/conversations/needs-help", async (req) => {
+    const s = requireAuth(req);
+    return { count: await prisma.conversation.count({ where: { tenantId: s.tid, needsHelp: true } }) };
+  });
+
+  app.get("/conversations/:id", async (req) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const q = z.object({ before: z.string().datetime().optional() }).parse(req.query);
+    const [thread, conversation] = await Promise.all([
+      getThread(prisma, s.tid, id, q.before ? new Date(q.before) : undefined),
+      prisma.conversation.findFirst({ where: { id, tenantId: s.tid }, select: { id: true, phone: true, needsHelp: true, botPaused: true, escalationReason: true, customer: { select: { fullName: true } } } }),
+    ]);
+    return { conversation, ...thread };
+  });
+
+  app.post("/conversations/:id", async (req) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { action } = z.object({ action: z.enum(["pause", "resume", "resolve"]) }).parse(req.body);
+    const c = await updateConversation(prisma, s.tid, id, action);
+    return { id: c.id, needsHelp: c.needsHelp, botPaused: c.botPaused };
+  });
+
+  app.post("/conversations/:id/messages", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { text } = z.object({ text: z.string().max(4000) }).parse(req.body);
+    const m = await sendAgentMessage(prisma, s.tid, id, text);
+    return reply.code(201).send({ id: m.id, status: m.status });
   });
 
   // ---------- Panel contable ----------

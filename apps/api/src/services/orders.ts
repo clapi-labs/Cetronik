@@ -3,8 +3,11 @@ import { nextAvailableCode } from "../domain/orderCode.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
 import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
+import { DomainError } from "../errors.js";
+import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from "../messages/templates.js";
+import { queueCustomerNotice } from "./conversations.js";
 
-export class DomainError extends Error {}
+export { DomainError };
 
 type Tx = Prisma.TransactionClient;
 
@@ -75,6 +78,13 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput)
     if (input.deposit?.paid) {
       await tx.payment.create({ data: { orderId: order.id, kind: "DEPOSIT", amount: input.deposit.amount } });
     }
+    await queueCustomerNotice(tx, {
+      tenantId: input.tenantId,
+      customerId: customer.id,
+      phone,
+      orderId: order.id,
+      message: receptionMessage({ customerName: fullName, code, deviceType: order.deviceType, brand: order.brand }),
+    });
     return order;
   });
 }
@@ -114,6 +124,8 @@ export async function setDeposit(
 export interface ChangeStatusOptions {
   note?: string;
   returnReason?: string;
+  /** La devolución es porque el cliente rechazó la cotización (cambia el texto del aviso). */
+  rejected?: boolean;
   at?: Date;
 }
 
@@ -160,6 +172,19 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
     const paid = await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } });
     const balance = order.finalPrice - (paid._sum.amount ?? 0);
     if (balance > 0) await tx.payment.create({ data: { orderId, kind: "BALANCE", amount: balance, paidAt: now } });
+  }
+
+  // Avisos al cliente. La reparación (IN_REPAIR) no genera ninguno.
+  if (to === "RETURN_READY" || to === "READY" || to === "DELIVERED") {
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
+    const ctx = { customerName: customer.fullName, code: order.code, deviceType: order.deviceType, brand: order.brand };
+    let message;
+    if (to === "RETURN_READY") message = returnMessage(ctx, opts.rejected ?? false, data.returnReason as string | null | undefined);
+    else if (to === "READY") {
+      const paid = await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } });
+      message = readyMessage(ctx, Math.max(0, (order.finalPrice ?? 0) - (paid._sum.amount ?? 0)));
+    } else message = deliveredMessage(ctx);
+    await queueCustomerNotice(tx, { tenantId: order.tenantId, customerId: customer.id, phone: customer.phone, orderId, message, at: now });
   }
 
   // Al salir de la espera de cotización se cancelan sus recordatorios; lo mismo con los de retiro al cerrar.

@@ -65,3 +65,35 @@ export interface Expense {
   spentAt: string;
   orderId: string | null;
 }
+
+export type MessageRole = "CUSTOMER" | "BOT" | "AGENT";
+
+export interface ConversationItem {
+  id: string;
+  phone: string;
+  name: string | null;
+  lastText: string;
+  lastRole: MessageRole;
+  lastMessageAt: string;
+  needsHelp: boolean;
+  botPaused: boolean;
+  escalationReason: string | null;
+  orderCodes: string[];
+}
+
+export interface ChatMessage {
+  id: string;
+  role: MessageRole;
+  text: string;
+  status: string;
+  template: string | null;
+  orderCode: string | null;
+  createdAt: string;
+  scheduledAt: string;
+}
+
+export interface ThreadResponse {
+  conversation: { id: string; phone: string; needsHelp: boolean; botPaused: boolean; escalationReason: string | null; customer: { fullName: string } | null } | null;
+  messages: ChatMessage[];
+  hasOlder: boolean;
+}

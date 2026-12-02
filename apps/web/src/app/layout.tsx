@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { Sora } from "next/font/google";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
+// La tipografía de la guía de marca de CLAPI. next/font la descarga al compilar y la sirve desde el mismo dominio.
+const sora = Sora({ subsets: ["latin"], display: "swap", variable: "--font-sora" });
+
 export const metadata: Metadata = {
-  title: "Cetronik",
-  description: "Gestión de reparaciones de electrodomésticos",
+  title: `${BRAND.client.name} · ${BRAND.platform.name} ${BRAND.platform.product}`,
+  description: `Gestión de reparaciones de ${BRAND.client.name} — tecnología ${BRAND.platform.name}`,
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, title: "Cetronik", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: BRAND.client.name, statusBarStyle: "black-translucent" },
   robots: { index: false, follow: false }, // portal privado
 };
 
@@ -14,12 +19,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#1B2A3A",
+  themeColor: "#0049af",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-CO">
+    <html lang="es-CO" className={sora.variable}>
       <body>{children}</body>
     </html>
   );

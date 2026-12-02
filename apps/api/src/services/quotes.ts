@@ -1,5 +1,7 @@
 import type { Order, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
+import { quoteMessage } from "../messages/templates.js";
+import { queueCustomerNotice } from "./conversations.js";
 import { DomainError, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
 
 export interface SendQuoteInput {
@@ -44,6 +46,17 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
     // Los recordatorios diarios parten de cero con cada versión enviada.
     await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
     await scheduleQuoteReminders(tx, orderId, quote.sentAt);
+    const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
+    await queueCustomerNotice(tx, {
+      tenantId: order.tenantId,
+      customerId: customer.id,
+      phone: customer.phone,
+      orderId,
+      message: quoteMessage(
+        { customerName: customer.fullName, code: order.code, deviceType: order.deviceType, brand: order.brand },
+        { laborCost: input.laborCost, partsCost: input.partsCost, total, version: quote.version },
+      ),
+    });
     return quote;
   });
 }
@@ -73,6 +86,7 @@ export async function answerQuote(prisma: PrismaClient, orderId: string, answer:
       return transition(tx, orderId, "RETURN_READY", {
         note: `Cotización v${quote.version} rechazada`,
         returnReason: answer.reason ?? "El cliente rechazó la cotización",
+        rejected: true,
       });
     }
     await tx.quote.update({ where: { id: quote.id }, data: { status: "COUNTERED", answeredAt, clientNote: answer.message } });

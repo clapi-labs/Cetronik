@@ -1,8 +1,10 @@
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import logotipo from "@/assets/logotipo-clapi.svg";
 import { api } from "@/lib/api";
-import { Tape } from "@/components/ui";
+import { BRAND } from "@/lib/brand";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,29 +23,33 @@ export default function LoginPage() {
       });
       router.replace("/");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo iniciar sesión");
+      setError(err instanceof Error ? err.message : "No se pudo conectar. Intenta de nuevo.");
       setBusy(false);
     }
   }
 
   return (
     <main className="login">
-      <div className="brand">
-        <Tape code="C-01" big />
-        <h1>Cetronik</h1>
-        <p>Ingresa para ver los equipos, las cotizaciones y las cuentas del taller.</p>
-      </div>
-      <form className="stack" onSubmit={submit}>
-        {error && <div className="error" role="alert">{error}</div>}
+      <form onSubmit={submit}>
+        <div className="client-mark">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={BRAND.client.logo} alt={`${BRAND.client.name} ${BRAND.client.tagline}`} />
+        </div>
         <label className="field">
           Usuario
-          <input className="input" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" required />
+          <input className="input" name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required autoFocus />
         </label>
         <label className="field">
           Contraseña
           <input className="input" name="password" type="password" autoComplete="current-password" required />
         </label>
-        <button className="btn accent" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button className="btn" disabled={busy}>{busy ? "Entrando…" : "Entrar"}</button>
+        <div className="by">
+          <p>Tecnología de</p>
+          <Image src={logotipo} alt={BRAND.platform.name} loading="eager" priority />
+          <p>{BRAND.platform.product}</p>
+        </div>
       </form>
     </main>
   );

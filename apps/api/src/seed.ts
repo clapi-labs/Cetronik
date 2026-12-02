@@ -1,6 +1,7 @@
 /**
  * Carga inicial.
  *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api            -> negocio real + usuario "cetronik"
+ *   ... -- --demo --reset-demo                                       -> borra y vuelve a cargar SOLO la demostración
  *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api -- --demo  -> además, un negocio DE DEMOSTRACIÓN
  *                                                                      aparte (usuario "demo", misma contraseña)
  * Los datos de demostración viven en otro negocio y nunca se mezclan con los reales.
@@ -9,6 +10,7 @@ import { PrismaClient } from "@prisma/client";
 import { hashPassword } from "./auth/password.js";
 import { changeStatus, createOrder, setDeposit } from "./services/orders.js";
 import { answerQuote, sendQuote } from "./services/quotes.js";
+import { recordMessage, sendAgentMessage } from "./services/conversations.js";
 
 const prisma = new PrismaClient();
 const password = process.env.CETRONIK_PASSWORD;
@@ -103,15 +105,44 @@ async function demoData(tenantId: string) {
     ["Arriendo del local", "Local", 400000, 5],
     ["Servicios públicos", "Local", 95000, 3],
   ] as const) {
-    await prisma.expense.create({ data: { tenantId, concept, category, amount, spentAt: new Date(Date.now() - days * 86_400_000) } });
+    // Se acercan al día de hoy para que "este mes" tenga datos aunque estemos a comienzos de mes.
+    const daysAgo = Math.min(days, Math.max(0, new Date(Date.now() - 5 * 3_600_000).getUTCDate() - 1));
+    await prisma.expense.create({ data: { tenantId, concept, category, amount, spentAt: new Date(Date.now() - daysAgo * 86_400_000) } });
   }
+  // Conversaciones: lo que los clientes escriben por WhatsApp además de los avisos automáticos.
+  const chat = async (orderId: string, text: string, opts: { needsHelp?: boolean; reason?: string } = {}) => {
+    const o = await prisma.order.findUniqueOrThrow({ where: { id: orderId }, include: { customer: true } });
+    return recordMessage(prisma, { tenantId, phone: o.customer.phone, customerId: o.customerId, role: "CUSTOMER", body: text, orderId, needsHelp: opts.needsHelp, escalationReason: opts.reason });
+  };
+  await chat(q2.id, "Me parece muy caro, ¿me lo deja en 180 mil?", { reason: "Quiere negociar el precio" });
+  await chat(q1.id, "Gracias, lo reviso y les confirmo hoy mismo.", { needsHelp: false });
+  await chat(ready.id, "Buenas tardes, ¿hasta qué hora atienden hoy?");
+  const readyChat = await prisma.conversation.findFirstOrThrow({ where: { tenantId, customerId: (await prisma.order.findUniqueOrThrow({ where: { id: ready.id } })).customerId } });
+  await sendAgentMessage(prisma, tenantId, readyChat.id, "Hola, atendemos hasta las 6:00 p. m. Lo esperamos.");
   console.log("Datos de demostración cargados.");
+}
+
+/** Borra SOLO los datos del negocio de demostración (nunca del real). */
+async function resetDemo(tenantId: string) {
+  const orders = { order: { tenantId } };
+  await prisma.reminder.deleteMany({ where: orders });
+  await prisma.attachment.deleteMany({ where: orders });
+  await prisma.payment.deleteMany({ where: orders });
+  await prisma.quote.deleteMany({ where: orders });
+  await prisma.orderEvent.deleteMany({ where: orders });
+  await prisma.message.deleteMany({ where: { OR: [orders, { conversation: { tenantId } }] } });
+  await prisma.conversation.deleteMany({ where: { tenantId } });
+  await prisma.expense.deleteMany({ where: { tenantId } });
+  await prisma.order.deleteMany({ where: { tenantId } });
+  await prisma.customer.deleteMany({ where: { tenantId } });
+  console.log("Negocio de demostración reiniciado.");
 }
 
 const real = await ensureTenant("Cetronik", "cetronik");
 console.log(`Negocio "${real.name}" listo. Usuario: cetronik`);
 if (process.argv.includes("--demo")) {
   const demo = await ensureTenant("Cetronik (demostración)", "demo");
+  if (process.argv.includes("--reset-demo")) await resetDemo(demo.id);
   await demoData(demo.id);
   console.log("Usuario de demostración: demo");
 }

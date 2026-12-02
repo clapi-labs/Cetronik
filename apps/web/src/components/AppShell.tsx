@@ -1,47 +1,108 @@
 "use client";
+import { BarChart3, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import logotipo from "@/assets/logotipo-clapi.svg";
 import { api, ApiError } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 import { Spinner } from "./ui";
 
-const TABS = [
-  {
-    href: "/",
-    label: "Equipos",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="4" y="3" width="16" height="18" rx="2.5" />
-        <circle cx="12" cy="13" r="4" />
-        <path d="M8 7h.01M11 7h5" />
-      </svg>
-    ),
-  },
-  {
-    href: "/contabilidad",
-    label: "Contabilidad",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
-      </svg>
-    ),
-  },
-  {
-    href: "/gastos",
-    label: "Gastos",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
-        <path d="M9 8h6M9 12h6" />
-      </svg>
-    ),
-  },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const NAV: NavItem[] = [
+  { href: "/", label: "Equipos", icon: LayoutGrid },
+  { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
+  { href: "/contabilidad", label: "Contabilidad", icon: BarChart3 },
+  { href: "/gastos", label: "Gastos", icon: Receipt },
 ];
+
+const isActive = (href: string, pathname: string) =>
+  href === "/" ? pathname === "/" || pathname.startsWith("/equipos") : pathname.startsWith(href);
+
+/** La firma de CLAPI: su logotipo oficial (blanco con el punto amarillo) y "SOLUTIONS" debajo. */
+function Signature({ intro }: { intro?: string }) {
+  return (
+    <div className="signature">
+      {intro && <small>{intro}</small>}
+      <Image src={logotipo} alt={BRAND.platform.name} loading="eager" priority />
+      <p>{BRAND.platform.product}</p>
+    </div>
+  );
+}
+
+function ClientLogo() {
+  // PNG pequeño servido tal cual, igual que en CLAPI Dispatch.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={BRAND.client.logo} alt={BRAND.client.name} />;
+}
+
+function LiveStatus({ online }: { online: boolean }) {
+  return (
+    <span role="status" className={`live${online ? "" : " off"}`}>
+      {online ? "En vivo" : "Sin conexión"}
+      <i />
+    </span>
+  );
+}
+
+/** La identidad de Cetronik. Al tocarla aparece "Cerrar sesión". */
+function ClientMenu() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  async function logout() {
+    await api("/auth/logout", { method: "POST" }).catch(() => null);
+    router.replace("/login");
+  }
+
+  return (
+    <div ref={box} className="menu-wrap">
+      <button type="button" className="client" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="ident">
+          <ClientLogo />
+          <span>
+            <b>{BRAND.client.name}</b>
+            <span>{BRAND.client.tagline}</span>
+          </span>
+        </span>
+      </button>
+      {open && (
+        <div className="menu down" role="menu">
+          <p>{BRAND.client.name}</p>
+          <button type="button" role="menuitem" className="out" onClick={logout}>
+            <LogOut size={16} /> Cerrar sesión
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [needsHelp, setNeedsHelp] = useState(0);
 
   useEffect(() => {
     api<{ username: string }>("/auth/me")
@@ -52,23 +113,81 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       });
   }, [router]);
 
+  // Cada pocos segundos: cuántos chats piden ayuda y si el servidor responde.
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    const tick = () =>
+      api<{ count: number }>("/conversations/needs-help")
+        .then((r) => alive && (setNeedsHelp(r.count), setOnline(true)))
+        .catch((e) => {
+          if (!alive) return;
+          if (e instanceof ApiError && e.status === 401) router.replace("/login");
+          else setOnline(false);
+        });
+    void tick();
+    const id = setInterval(tick, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [ready, router]);
+
   if (!ready) return <Spinner />;
 
-  const current = (href: string) => (href === "/" ? pathname === "/" || pathname.startsWith("/equipos") : pathname.startsWith(href));
+  const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
+  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : 0);
 
   return (
-    <>
-      <div className="shell">{children}</div>
-      <nav className="nav" aria-label="Principal">
-        <div className="nav-inner">
-          {TABS.map((t) => (
-            <Link key={t.href} href={t.href} aria-current={current(t.href) ? "page" : undefined}>
-              {t.icon}
-              {t.label}
+    <div className="app">
+      {/* Escritorio: riel lateral con el azul de Cetronik. */}
+      <aside className="rail">
+        <div className="logo">
+          <ClientMenu />
+        </div>
+        <nav aria-label="Principal">
+          {NAV.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className="navlink" aria-current={isActive(href, pathname) ? "page" : undefined}>
+              <Icon size={18} />
+              {label}
+              {badge(href) > 0 && <span className="pill">{badge(href)}</span>}
             </Link>
           ))}
+        </nav>
+        <div className="foot">
+          <LiveStatus online={online} />
+          <Signature intro="Tecnología de" />
         </div>
-      </nav>
-    </>
+      </aside>
+
+      <div className="mainwrap">
+        {/* Celular y tablet: cabecera azul con Cetronik a la izquierda y la firma de CLAPI SOLUTIONS a la derecha. */}
+        <header className="head">
+          <ClientMenu />
+          <div className="row" style={{ gap: 12 }}>
+            <LiveStatus online={online} />
+            <Signature />
+          </div>
+        </header>
+
+        <main className={`main no-scrollbar${flush ? " flush" : ""}`}>{flush ? children : <div className="shell">{children}</div>}</main>
+
+        {/* Celular y tablet: barra inferior, al alcance del pulgar. La sección activa va en su cápsula violeta. */}
+        <nav className="tabbar" aria-label="Principal">
+          {NAV.map(({ href, label, icon: Icon }) => {
+            const active = isActive(href, pathname);
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}>
+                <span className="cap">
+                  <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+                  {badge(href) > 0 && <span className="pill">{badge(href)}</span>}
+                </span>
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
   );
 }

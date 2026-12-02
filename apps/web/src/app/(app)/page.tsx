@@ -79,7 +79,7 @@ export default function EquiposPage() {
 
         {visible.map((o) => (
           <Link key={o.id} href={`/equipos/${o.id}`} className="card order">
-            <div className="head">
+            <div className="head2">
               <Tape code={o.code} />
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="title">
@@ -91,7 +91,7 @@ export default function EquiposPage() {
                 </div>
               </div>
             </div>
-            <div className="foot">
+            <div className="foot2">
               <StatusBadge status={o.status} />
               <span>Recibido {daysLabel(daysSince(o.receivedAt))}</span>
               {o.depositAmount ? (
