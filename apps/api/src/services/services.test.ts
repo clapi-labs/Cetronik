@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
-import { changeStatus, createOrder, DomainError, setDeposit } from "./orders.js";
+import { changeStatus, createOrder, setNeededBy, DomainError, setDeposit } from "./orders.js";
+import { bogotaDay } from "./dashboard.js";
 import { answerQuote, sendQuote } from "./quotes.js";
 
 // Requiere la base de datos local (docker compose up -d db) con las migraciones aplicadas.
@@ -178,5 +179,35 @@ describe("cierre del equipo", () => {
     });
     const next = await createOrder(prisma, { tenantId: t.id, customer, device });
     expect(next.code).toBe("A-00");
+  });
+});
+
+describe("urgencia del equipo", () => {
+  const today = bogotaDay(new Date());
+  const tomorrow = bogotaDay(new Date(Date.now() + 86_400_000));
+
+  it("se registra con fecha límite y 'para hoy' es válido", async () => {
+    const o = await createOrder(prisma, { tenantId, customer, device, neededBy: today });
+    expect(o.neededBy?.toISOString().slice(0, 10)).toBe(today);
+  });
+
+  it("rechaza una fecha límite pasada", async () => {
+    const yesterday = bogotaDay(new Date(Date.now() - 86_400_000));
+    await expect(createOrder(prisma, { tenantId, customer, device, neededBy: yesterday })).rejects.toThrow(/anterior a hoy/);
+  });
+
+  it("se puede poner, cambiar y quitar; deja huella en el historial", async () => {
+    const o = await createOrder(prisma, { tenantId, customer, device });
+    expect(o.neededBy).toBeNull();
+    expect((await setNeededBy(prisma, o.id, tomorrow)).neededBy?.toISOString().slice(0, 10)).toBe(tomorrow);
+    expect((await setNeededBy(prisma, o.id, null)).neededBy).toBeNull();
+    expect(await prisma.orderEvent.count({ where: { orderId: o.id, type: "URGENCY_CHANGE" } })).toBe(2);
+  });
+
+  it("no se puede cambiar en una orden cerrada", async () => {
+    const o = await createOrder(prisma, { tenantId, customer, device });
+    await changeStatus(prisma, o.id, "RETURN_READY", { returnReason: "Sin solución" });
+    await changeStatus(prisma, o.id, "DELIVERED");
+    await expect(setNeededBy(prisma, o.id, tomorrow)).rejects.toThrow(/cerrada/);
   });
 });

@@ -1,4 +1,4 @@
-import type { Status } from "./types";
+import type { Status, Urgency } from "./types";
 
 const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 export const money = (n: number) => cop.format(n);
@@ -51,3 +51,15 @@ export const STAGES: { id: Stage; label: string; statuses: Status[] }[] = [
 
 export const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
 export const phoneLabel = (p: string) => p.replace(/^\+57(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
+
+/** "vie 5 dic" para un día AAAA-MM-DD. */
+export const dayLabel = (day: string) =>
+  new Intl.DateTimeFormat("es-CO", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(`${day}T12:00:00Z`)).replace(".", "");
+
+/** Texto de la etiqueta de urgencia: "Para hoy", "Para mañana", "Vencido · era para el lun 1 dic". */
+export function urgencyText(neededBy: string, urgency: Urgency): string {
+  if (urgency === "OVERDUE") return `Vencido · era para el ${dayLabel(neededBy)}`;
+  if (urgency === "TODAY") return "Para hoy";
+  if (neededBy === addDays(todayBogota(), 1)) return "Para mañana";
+  return `Para el ${dayLabel(neededBy)}`;
+}

@@ -1,53 +1,53 @@
 # Graph Report - .  (2026-12-02)
 
 ## Corpus Check
-- Corpus is ~27,961 words - fits in a single context window. You may not need a graph.
+- Corpus is ~29,698 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 371 nodes · 711 edges · 18 communities (17 shown, 1 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.82)
+- 388 nodes · 777 edges · 18 communities (16 shown, 2 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- API Fastify y rutas
+- Servicios y pruebas de órdenes
 - Pantallas del portal
-- Servicios de órdenes y estados
+- API Fastify y rutas
 - Paquete de la API
+- Pestaña Chats y marca del portal
 - Configuración TypeScript del portal
 - Paquete del portal
-- Layout y marca del portal
 - Horario y recordatorios
-- Pestaña Chats
 - Arquitectura y reglas del negocio
 - Plantillas de mensajes
 - Configuración TypeScript de la API
 - Esquema de base de datos
 - Workspace raíz
 - Migración de conversaciones
+- Migración: urgencia (neededBy)
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 16 edges
-2. `buildApp()` - 15 edges
+1. `buildApp()` - 18 edges
+2. `compilerOptions` - 16 edges
 3. `transition()` - 15 edges
-4. `sendQuote()` - 13 edges
-5. `nextBusinessWindow()` - 12 edges
-6. `createOrder()` - 12 edges
-7. `money()` - 11 edges
-8. `hello()` - 10 edges
-9. `answerQuote()` - 10 edges
-10. `compilerOptions` - 10 edges
+4. `createOrder()` - 14 edges
+5. `sendQuote()` - 13 edges
+6. `nextBusinessWindow()` - 12 edges
+7. `EquipoPage()` - 11 edges
+8. `money()` - 11 edges
+9. `hello()` - 10 edges
+10. `bogotaDay()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Código de orden A-00 … Z-99` --references--> `normalizeCode()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
-- `Flujo de 5 etapas de reparación` --implements--> `canTransition()`  [INFERRED]
-  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
-- `Recordatorios de retiro a 30 y 60 días` --references--> `isAwaitingPickup()`  [INFERRED]
-  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 - `Cetronik (gestión de reparaciones)` --references--> `normalizeColombianMobile()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/phone.ts
 - `Recordatorios diarios de cotización (5 días)` --implements--> `quoteReminderTimes()`  [EXTRACTED]
   docs/ARCHITECTURE.md → apps/api/src/domain/reminders.ts
+- `Código de orden A-00 … Z-99` --implements--> `nextAvailableCode()`  [EXTRACTED]
+  docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
+- `Regateo de la cotización` --references--> `TRANSITIONS`  [INFERRED]
+  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 
 ## Import Cycles
 - None detected.
@@ -55,83 +55,79 @@
 ## Hyperedges (group relationships)
 - **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, auto_recycle_rule, business_hours_rule [EXTRACTED 1.00]
 
-## Communities (18 total, 1 thin omitted)
+## Communities (18 total, 2 thin omitted)
 
-### Community 0 - "API Fastify y rutas"
+### Community 0 - "Servicios y pruebas de órdenes"
 Cohesion: 0.07
-Nodes (39): buildApp(), day, fastify, FastifyRequest, customer, prisma, SECRET, suffix (+31 more)
+Nodes (48): @prisma/client, customer, prisma, SECRET, suffix, today, hashPassword(), scrypt (+40 more)
 
 ### Community 1 - "Pantallas del portal"
-Cohesion: 0.12
-Nodes (39): ContabilidadPage(), Preset, presetRange(), EquipoPage(), QUOTE_STATUS, CATEGORIES, GastosPage(), EquiposPage() (+31 more)
+Cohesion: 0.10
+Nodes (46): ContabilidadPage(), Preset, presetRange(), EquipoPage(), QUOTE_STATUS, CATEGORIES, GastosPage(), EquiposPage() (+38 more)
 
-### Community 2 - "Servicios de órdenes y estados"
-Cohesion: 0.11
-Nodes (33): @prisma/client, canTransition(), isActive(), isAwaitingPickup(), isAwaitingQuoteAnswer(), ORDER_STATUSES, OrderStatus, normalizeColombianMobile() (+25 more)
+### Community 2 - "API Fastify y rutas"
+Cohesion: 0.10
+Nodes (32): buildApp(), day, fastify, FastifyRequest, b64(), createSession(), readSession(), SessionPayload (+24 more)
 
 ### Community 3 - "Paquete de la API"
 Cohesion: 0.05
 Nodes (37): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy, pg-boss, zod, devDependencies (+29 more)
 
-### Community 4 - "Configuración TypeScript del portal"
+### Community 4 - "Pestaña Chats y marca del portal"
+Cohesion: 0.08
+Nodes (22): Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab(), messageTime(), nameOf(), sameDay() (+14 more)
+
+### Community 5 - "Configuración TypeScript del portal"
 Cohesion: 0.07
 Nodes (27): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+19 more)
 
-### Community 5 - "Paquete del portal"
+### Community 6 - "Paquete del portal"
 Cohesion: 0.07
 Nodes (26): dependencies, lucide-react, next, react, react-dom, devDependencies, @types/node, @types/react (+18 more)
 
-### Community 6 - "Layout y marca del portal"
-Cohesion: 0.12
-Nodes (10): metadata, sora, viewport, AppShell(), isActive(), NAV, NavItem, api() (+2 more)
-
 ### Community 7 - "Horario y recordatorios"
-Cohesion: 0.20
-Nodes (16): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+8 more)
-
-### Community 8 - "Pestaña Chats"
 Cohesion: 0.19
-Nodes (15): Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab(), messageTime(), nameOf(), sameDay() (+7 more)
+Nodes (17): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+9 more)
 
-### Community 9 - "Arquitectura y reglas del negocio"
-Cohesion: 0.16
-Nodes (16): Panel contable, TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose), Cetronik: flujo y arquitectura (+8 more)
+### Community 8 - "Arquitectura y reglas del negocio"
+Cohesion: 0.15
+Nodes (17): Panel contable, canTransition(), TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose) (+9 more)
 
-### Community 10 - "Plantillas de mensajes"
-Cohesion: 0.28
-Nodes (15): BuiltMessage, cop, deliveredMessage(), device(), firstName(), hello(), MessageContext, money() (+7 more)
+### Community 9 - "Plantillas de mensajes"
+Cohesion: 0.31
+Nodes (14): cop, deliveredMessage(), device(), firstName(), hello(), MessageContext, money(), pickupFinalMessage() (+6 more)
 
-### Community 11 - "Configuración TypeScript de la API"
+### Community 10 - "Configuración TypeScript de la API"
 Cohesion: 0.15
 Nodes (12): compilerOptions, esModuleInterop, module, moduleResolution, noUncheckedIndexedAccess, outDir, rootDir, skipLibCheck (+4 more)
 
-### Community 12 - "Esquema de base de datos"
+### Community 11 - "Esquema de base de datos"
 Cohesion: 0.33
 Nodes (11): "Attachment", "Customer", "Expense", "Message", "Order", "OrderEvent", "Payment", "Quote" (+3 more)
 
-### Community 13 - "Workspace raíz"
+### Community 12 - "Workspace raíz"
 Cohesion: 0.22
 Nodes (8): name, private, scripts, dev:api, test, typecheck, workspaces, apps/*
 
 ## Knowledge Gaps
-- **126 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+121 more)
+- **127 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+122 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `dependencies` connect `Paquete de la API` to `Servicios de órdenes y estados`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
-- **Why does `@prisma/client` connect `Servicios de órdenes y estados` to `API Fastify y rutas`, `Paquete de la API`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
-- **Why does `createOrder()` connect `Servicios de órdenes y estados` to `API Fastify y rutas`, `Plantillas de mensajes`, `Horario y recordatorios`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `@prisma/client` connect `Servicios y pruebas de órdenes` to `API Fastify y rutas`, `Paquete de la API`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `dependencies` connect `Paquete de la API` to `Servicios y pruebas de órdenes`?**
+  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+- **Why does `createOrder()` connect `Servicios y pruebas de órdenes` to `Plantillas de mensajes`, `API Fastify y rutas`, `Horario y recordatorios`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _126 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `API Fastify y rutas` be split into smaller, more focused modules?**
-  _Cohesion score 0.07402031930333818 - nodes in this community are weakly interconnected._
+  _127 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Servicios y pruebas de órdenes` be split into smaller, more focused modules?**
+  _Cohesion score 0.0745637228979376 - nodes in this community are weakly interconnected._
 - **Should `Pantallas del portal` be split into smaller, more focused modules?**
-  _Cohesion score 0.11702127659574468 - nodes in this community are weakly interconnected._
-- **Should `Servicios de órdenes y estados` be split into smaller, more focused modules?**
-  _Cohesion score 0.11463414634146342 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10235690235690235 - nodes in this community are weakly interconnected._
+- **Should `API Fastify y rutas` be split into smaller, more focused modules?**
+  _Cohesion score 0.09639953542392567 - nodes in this community are weakly interconnected._

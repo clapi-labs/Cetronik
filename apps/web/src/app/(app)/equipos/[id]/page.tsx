@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useState } from "react";
+import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { dateOnly, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, waLink } from "@/lib/format";
+import { addDays, dateOnly, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
-import { ErrorBox, Spinner, StatusBadge, Tape } from "@/components/ui";
+import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
 
 const QUOTE_STATUS: Record<string, string> = {
   SENT: "Enviada",
@@ -16,6 +18,24 @@ const QUOTE_STATUS: Record<string, string> = {
 export default function EquipoPage() {
   const { id } = useParams<{ id: string }>();
   const { data: o, error, loading, reload } = useApi<OrderDetail>(`/orders/${id}`);
+  const [day, setDay] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [urgencyError, setUrgencyError] = useState<string | null>(null);
+
+  async function saveNeededBy(value: string | null) {
+    setSaving(true);
+    setUrgencyError(null);
+    try {
+      await api(`/orders/${id}/needed-by`, { method: "PATCH", body: JSON.stringify({ neededBy: value }) });
+      setDay("");
+      reload();
+    } catch (e) {
+      setUrgencyError(e instanceof Error ? e.message : "No se pudo guardar");
+    } finally {
+      setSaving(false);
+    }
+  }
+  const open = o ? ["RECEIVED", "QUOTE_SENT", "IN_REPAIR"].includes(o.status) : false;
 
   return (
     <>
@@ -29,7 +49,10 @@ export default function EquipoPage() {
           <div className="row" style={{ gap: 14 }}>
             <Tape code={o.code} big />
             <div>
-              <StatusBadge status={o.status} />
+              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                <StatusBadge status={o.status} />
+                <UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} />
+              </div>
               <p className="muted" style={{ fontSize: "0.85rem", marginTop: 4 }}>
                 Recibido {daysLabel(daysSince(o.receivedAt))}
               </p>
@@ -51,6 +74,29 @@ export default function EquipoPage() {
               </p>
             )}
           </section>
+
+          {(open || o.neededBy) && (
+            <section className="card">
+              <h2>Urgencia</h2>
+              <p style={{ fontWeight: 650 }}>
+                {o.neededBy ? <UrgencyBadge neededBy={o.neededBy} urgency={o.urgency ?? "SCHEDULED"} /> : <span className="muted">Sin fecha límite</span>}
+              </p>
+              {open && (
+                <>
+                  <div className="urgency-form">
+                    <button className="btn small ghost" disabled={saving} onClick={() => saveNeededBy(todayBogota())}>Para hoy</button>
+                    <button className="btn small ghost" disabled={saving} onClick={() => saveNeededBy(addDays(todayBogota(), 1))}>Para mañana</button>
+                  </div>
+                  <div className="urgency-form">
+                    <input className="input" type="date" min={todayBogota()} value={day} onChange={(e) => setDay(e.target.value)} aria-label="Fecha límite" />
+                    <button className="btn small" disabled={saving || !day} onClick={() => saveNeededBy(day)}>Guardar fecha</button>
+                    {o.neededBy && <button className="btn small ghost" disabled={saving} onClick={() => saveNeededBy(null)}>Quitar</button>}
+                  </div>
+                  {urgencyError && <p className="error" role="alert" style={{ marginTop: 8 }}>{urgencyError}</p>}
+                </>
+              )}
+            </section>
+          )}
 
           <section className="card">
             <h2>Equipo</h2>

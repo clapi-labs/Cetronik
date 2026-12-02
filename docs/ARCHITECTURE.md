@@ -24,6 +24,7 @@ Reglas transversales:
 
 - **Código de orden** `A-00`, `A-01` … `A-99`, `B-00` … `Z-99`; luego vuelve a `A-00` saltando los que siguen en uso. Se envía a Daniel por Telegram al registrar el equipo.
 - **Un equipo = una orden = un código.** Si un cliente trae varios, se registran uno por uno.
+- **Urgencia**: al registrar el equipo se puede indicar el día límite en que el cliente lo necesita ("para hoy", "para el viernes"). El portal lo marca (Vencido / Para hoy / Para mañana), pone esos equipos primero, los cuenta en la pestaña Equipos y permite filtrarlos con «Urgentes». Pendiente al construir el bot: avisar a Daniel por Telegram al registrar un urgente y un resumen cada mañana. El cliente no recibe nada sobre esto.
 - **Abono**: monto y si ya se recibió o no. Se puede cambiar en cualquier etapa desde Telegram.
 - **La revisión no se cobra.**
 - **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado, sea reparado o devuelto sin reparar: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje. Pasadas esas 24 horas el sistema lo marca como reciclado solo; Daniel no confirma nada.

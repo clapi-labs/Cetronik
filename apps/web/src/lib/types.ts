@@ -1,5 +1,7 @@
 export type Status = "RECEIVED" | "QUOTE_SENT" | "IN_REPAIR" | "RETURN_READY" | "READY" | "DELIVERED" | "RECYCLED";
 
+export type Urgency = "OVERDUE" | "TODAY" | "SOON" | "SCHEDULED";
+
 export interface OrderSummary {
   id: string;
   code: string;
@@ -15,6 +17,9 @@ export interface OrderSummary {
   finalPrice: number | null;
   receivedAt: string;
   finishedAt: string | null;
+  /** Día límite "AAAA-MM-DD" en que el cliente necesita el equipo. */
+  neededBy: string | null;
+  urgency: Urgency | null;
 }
 
 export interface OrderDetail {
@@ -27,6 +32,8 @@ export interface OrderDetail {
   fault: string;
   accessories: string | null;
   receivedAt: string;
+  neededBy: string | null;
+  urgency: Urgency | null;
   finishedAt: string | null;
   deliveredAt: string | null;
   recycledAt: string | null;

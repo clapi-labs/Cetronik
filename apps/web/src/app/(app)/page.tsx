@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
 import { daysLabel, daysSince, money, phoneLabel, STAGES, type Stage } from "@/lib/format";
 import type { OrderSummary } from "@/lib/types";
-import { ErrorBox, Spinner, StatusBadge, Tape } from "@/components/ui";
+import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
 
-type Filter = "all" | Stage | "closed";
+type Filter = "all" | "urgent" | Stage | "closed";
 
 export default function EquiposPage() {
   const [text, setText] = useState("");
@@ -25,6 +25,7 @@ export default function EquiposPage() {
   const visible = useMemo(() => {
     if (!data) return [];
     if (query || filter === "all" || filter === "closed") return data;
+    if (filter === "urgent") return data.filter((o) => o.urgency && o.urgency !== "SCHEDULED");
     const stage = STAGES.find((s) => s.id === filter)!;
     return data.filter((o) => stage.statuses.includes(o.status));
   }, [data, filter, query]);
@@ -37,6 +38,8 @@ export default function EquiposPage() {
     }
     return c;
   }, [data, filter, query]);
+
+  const urgentCount = useMemo(() => (query || filter === "closed" ? 0 : (data ?? []).filter((o) => o.urgency && o.urgency !== "SCHEDULED").length), [data, query, filter]);
 
   return (
     <>
@@ -60,6 +63,11 @@ export default function EquiposPage() {
           <button className="chip" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
             Todos{!query && filter !== "closed" && data ? <span className="count">{data.length}</span> : null}
           </button>
+          {urgentCount > 0 && (
+            <button className="chip" aria-pressed={filter === "urgent"} onClick={() => setFilter("urgent")}>
+              Urgentes<span className="count">{urgentCount}</span>
+            </button>
+          )}
           {STAGES.map((s) => (
             <button key={s.id} className="chip" aria-pressed={filter === s.id} onClick={() => setFilter(s.id)}>
               {s.label}
@@ -78,7 +86,7 @@ export default function EquiposPage() {
         )}
 
         {visible.map((o) => (
-          <Link key={o.id} href={`/equipos/${o.id}`} className="card order">
+          <Link key={o.id} href={`/equipos/${o.id}`} className={`card order${o.urgency === "OVERDUE" || o.urgency === "TODAY" ? " hot" : o.urgency === "SOON" ? " soon" : ""}`}>
             <div className="head2">
               <Tape code={o.code} />
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -93,6 +101,7 @@ export default function EquiposPage() {
             </div>
             <div className="foot2">
               <StatusBadge status={o.status} />
+              <UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} />
               <span>Recibido {daysLabel(daysSince(o.receivedAt))}</span>
               {o.depositAmount ? (
                 <span className={`dep ${o.depositPaid ? "ok" : "pending"}`}>

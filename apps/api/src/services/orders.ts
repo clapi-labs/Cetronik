@@ -5,6 +5,8 @@ import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../
 import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
 import { DomainError } from "../errors.js";
 import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from "../messages/templates.js";
+import { validateNeededBy } from "../domain/urgency.js";
+import { bogotaDay } from "./dashboard.js";
 import { queueCustomerNotice } from "./conversations.js";
 
 export { DomainError };
@@ -18,6 +20,8 @@ export interface CreateOrderInput {
   deliveredBy?: { name: string; phone?: string };
   /** Abono: monto en COP y si ya se recibió. */
   deposit?: { amount: number; paid: boolean };
+  /** Urgencia: día límite (AAAA-MM-DD, hora de Colombia). "Para hoy" = la fecha de hoy. */
+  neededBy?: string | null;
 }
 
 /** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
@@ -31,6 +35,11 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput)
   }
   if (input.deposit && (!Number.isInteger(input.deposit.amount) || input.deposit.amount <= 0)) {
     throw new DomainError("El abono debe ser un monto entero mayor a cero (COP)");
+  }
+
+  if (input.neededBy) {
+    const bad = validateNeededBy(input.neededBy, bogotaDay(new Date()));
+    if (bad) throw new DomainError(bad);
   }
 
   return prisma.$transaction(async (tx) => {
@@ -67,6 +76,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput)
         deliveredByPhone: input.deliveredBy?.phone
           ? (normalizeColombianMobile(input.deliveredBy.phone) ?? input.deliveredBy.phone)
           : null,
+        neededBy: input.neededBy ? new Date(`${input.neededBy}T00:00:00Z`) : null,
         depositAmount: input.deposit?.amount ?? null,
         depositPaid: input.deposit?.paid ?? false,
         depositPaidAt: input.deposit?.paid ? new Date() : null,
@@ -116,6 +126,24 @@ export async function setDeposit(
     }
     await tx.orderEvent.create({
       data: { orderId, type: "DEPOSIT_CHANGE", note: `Abono ${amount} COP: ${paid ? "recibido" : "pendiente"}` },
+    });
+    return updated;
+  });
+}
+
+/** Pone, cambia o quita la fecha límite de un equipo. `null` = ya no es urgente. */
+export async function setNeededBy(prisma: PrismaClient, orderId: string, day: string | null): Promise<Order> {
+  if (day) {
+    const bad = validateNeededBy(day, bogotaDay(new Date()));
+    if (bad) throw new DomainError(bad);
+  }
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order) throw new DomainError("Orden no encontrada");
+    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
+    const updated = await tx.order.update({ where: { id: orderId }, data: { neededBy: day ? new Date(`${day}T00:00:00Z`) : null } });
+    await tx.orderEvent.create({
+      data: { orderId, type: "URGENCY_CHANGE", note: day ? `Se necesita para el ${day}` : "Se quitó la fecha límite" },
     });
     return updated;
   });

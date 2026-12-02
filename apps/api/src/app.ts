@@ -7,7 +7,9 @@ import type { Config } from "./config.js";
 import { hashPassword, verifyPassword } from "./auth/password.js";
 import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type SessionPayload } from "./auth/session.js";
 import { normalizeCode } from "./domain/orderCode.js";
-import { ORDER_STATUSES } from "./domain/orderStatus.js";
+import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
+import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
+import { setNeededBy } from "./services/orders.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
 import { DomainError } from "./errors.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
@@ -88,6 +90,31 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
   });
 
   // ---------- Órdenes ----------
+  /** Fecha límite como "AAAA-MM-DD" y su urgencia calculada con el día de hoy en Colombia. */
+  const urgencyFields = (o: { neededBy: Date | null; status: string }) => {
+    const neededBy = o.neededBy ? o.neededBy.toISOString().slice(0, 10) : null;
+    return { neededBy, urgency: urgencyOf(neededBy, o.status as OrderStatus, bogotaDay(new Date())) };
+  };
+
+  // Cuántos equipos urgentes hay (vencidos, para hoy o para dentro de uno o dos días): burbuja de la pestaña Equipos.
+  app.get("/orders/urgent", async (req) => {
+    const s = requireAuth(req);
+    const rows = await prisma.order.findMany({
+      where: { tenantId: s.tid, neededBy: { not: null }, status: { in: ["RECEIVED", "QUOTE_SENT", "IN_REPAIR"] } },
+      select: { neededBy: true, status: true },
+    });
+    const levels = rows.map(urgencyFields).map((r) => r.urgency);
+    return { count: levels.filter(isPressing).length, today: levels.filter((u) => u === "TODAY" || u === "OVERDUE").length };
+  });
+
+  app.patch("/orders/:id/needed-by", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { neededBy } = z.object({ neededBy: day.nullable() }).parse(req.body);
+    const order = await prisma.order.findFirst({ where: { id, tenantId: s.tid }, select: { id: true } });
+    if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
+    return urgencyFields(await setNeededBy(prisma, id, neededBy));
+  });
   app.get("/orders", async (req) => {
     const s = requireAuth(req);
     const q = z
@@ -115,7 +142,7 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
       take: q.limit,
       include: { customer: { select: { fullName: true, phone: true } } },
     });
-    return orders.map((o) => ({
+    const rows = orders.map((o) => ({
       id: o.id,
       code: o.code,
       status: o.status,
@@ -130,7 +157,11 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
       finalPrice: o.finalPrice,
       receivedAt: o.receivedAt,
       finishedAt: o.finishedAt,
+      ...urgencyFields(o),
     }));
+    // Lo urgente primero (vencido, hoy, pronto); dentro de cada grupo, lo más reciente.
+    const rank = (r: { urgency: Urgency | null }) => (r.urgency ? URGENCY_RANK[r.urgency] : 9);
+    return rows.sort((a, b) => rank(a) - rank(b) || +new Date(b.receivedAt) - +new Date(a.receivedAt));
   });
 
   app.get("/orders/:id", async (req, reply) => {
@@ -146,7 +177,7 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
       },
     });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    return order;
+    return { ...order, ...urgencyFields(order) };
   });
 
   // ---------- Conversaciones de WhatsApp ----------

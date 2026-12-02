@@ -103,6 +103,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [online, setOnline] = useState(true);
   const [needsHelp, setNeedsHelp] = useState(0);
+  const [urgent, setUrgent] = useState(0);
 
   useEffect(() => {
     api<{ username: string }>("/auth/me")
@@ -118,8 +119,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     let alive = true;
     const tick = () =>
-      api<{ count: number }>("/conversations/needs-help")
-        .then((r) => alive && (setNeedsHelp(r.count), setOnline(true)))
+      Promise.all([api<{ count: number }>("/conversations/needs-help"), api<{ count: number }>("/orders/urgent")])
+        .then(([chats, orders]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setOnline(true)))
         .catch((e) => {
           if (!alive) return;
           if (e instanceof ApiError && e.status === 401) router.replace("/login");
@@ -136,7 +137,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!ready) return <Spinner />;
 
   const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
-  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : 0);
+  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : href === "/" ? urgent : 0);
 
   return (
     <div className="app">

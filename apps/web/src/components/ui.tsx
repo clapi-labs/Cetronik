@@ -1,5 +1,6 @@
-import type { Status } from "@/lib/types";
-import { STATUS_LABEL } from "@/lib/format";
+import { Clock } from "lucide-react";
+import type { Status, Urgency } from "@/lib/types";
+import { STATUS_LABEL, urgencyText } from "@/lib/format";
 
 /** El código de orden, dibujado como la cinta de enmascarar que Daniel pega en el equipo. */
 export function Tape({ code, big }: { code: string; big?: boolean }) {
@@ -35,5 +36,15 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
         </>
       )}
     </div>
+  );
+}
+
+/** Fecha límite del equipo. El color orienta (rojo = hoy o vencido), pero siempre va con texto. */
+export function UrgencyBadge({ neededBy, urgency }: { neededBy: string | null; urgency: Urgency | null }) {
+  if (!neededBy || !urgency) return null;
+  return (
+    <span className={`urg u-${urgency}`}>
+      <Clock size={12} /> {urgencyText(neededBy, urgency)}
+    </span>
   );
 }

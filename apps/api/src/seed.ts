@@ -11,6 +11,7 @@ import { hashPassword } from "./auth/password.js";
 import { changeStatus, createOrder, setDeposit } from "./services/orders.js";
 import { answerQuote, sendQuote } from "./services/quotes.js";
 import { recordMessage, sendAgentMessage } from "./services/conversations.js";
+import { bogotaDay } from "./services/dashboard.js";
 
 const prisma = new PrismaClient();
 const password = process.env.CETRONIK_PASSWORD;
@@ -54,10 +55,10 @@ async function demoData(tenantId: string) {
     ["Nevera", "Mabe", "Hace mucho ruido"],
   ] as const;
 
-  const make = async (i: number, deposit?: { amount: number; paid: boolean }) => {
+  const make = async (i: number, deposit?: { amount: number; paid: boolean }, neededBy?: string) => {
     const [name, phone] = people[i % people.length]!;
     const [type, brand, fault] = devices[i % devices.length]!;
-    return createOrder(prisma, { tenantId, customer: { fullName: name, phone }, device: { type, brand, fault }, deposit });
+    return createOrder(prisma, { tenantId, customer: { fullName: name, phone }, device: { type, brand, fault }, deposit, neededBy });
   };
   const back = async (orderId: string, days: number) => {
     const d = new Date(Date.now() - days * 86_400_000);
@@ -80,17 +81,19 @@ async function demoData(tenantId: string) {
   await changeStatus(prisma, ret.id, "RETURN_READY", { returnReason: "No hay repuesto disponible" });
   // En reparación
   const rep = await make(4, { amount: 30000, paid: true });
+  // Vencido: se necesitaba ayer (no se puede crear con fecha pasada, así que se retrasa después).
+  await prisma.order.update({ where: { id: rep.id }, data: { neededBy: new Date(`${bogotaDay(new Date(Date.now() - 86_400_000))}T00:00:00Z`) } });
   await sendQuote(prisma, rep.id, { laborCost: 50000, partsCost: 45000 });
   await answerQuote(prisma, rep.id, { kind: "APPROVE", payNow: false });
   // Esperando respuesta y negociando
-  const q1 = await make(6);
+  const q1 = await make(6, undefined, bogotaDay(new Date(Date.now() + 86_400_000)));  // lo necesita mañana
   await sendQuote(prisma, q1.id, { laborCost: 40000, partsCost: 25000 });
   const q2 = await make(7);
   await sendQuote(prisma, q2.id, { laborCost: 130000, partsCost: 90000 });
   await answerQuote(prisma, q2.id, { kind: "WANTS_TO_TALK", message: "Me parece muy caro, ¿me lo deja en 180 mil?" });
   // Recién recibidos, uno con abono pendiente
-  await make(3, { amount: 20000, paid: false });
-  const rec = await make(1);
+  await make(3, { amount: 20000, paid: false }, bogotaDay(new Date(Date.now() + 5 * 86_400_000))); // dentro de 5 días
+  const rec = await make(1, undefined, bogotaDay(new Date())); // lo necesita para hoy
   await setDeposit(prisma, rec.id, { amount: 25000, paid: true });
   // Listo para retirar
   const ready = await make(5);

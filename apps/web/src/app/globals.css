@@ -176,6 +176,14 @@ label.field { display: grid; gap: 6px; font-size: 0.84rem; font-weight: 500; col
 .order .title { font-weight: 650; line-height: 1.2; }
 .order .meta { color: var(--ink-2); font-size: 0.86rem; }
 .order .foot2 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--ink-3); font-size: 0.78rem; }
+.urg { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; background: var(--sunken); color: var(--ink-2); }
+.urg.u-OVERDUE { background: var(--danger); color: #fff; }
+.urg.u-TODAY { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 35%, transparent); }
+.urg.u-SOON { background: var(--warn-soft); color: var(--warn); }
+.order.hot { box-shadow: inset 4px 0 0 var(--danger), 0 1px 2px rgb(10 10 10 / 0.04); }
+.order.soon { box-shadow: inset 4px 0 0 var(--warn), 0 1px 2px rgb(10 10 10 / 0.04); }
+.urgency-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.urgency-form .input { width: auto; min-width: 0; flex: 1 1 150px; }
 .dep { font-weight: 600; }
 .dep.ok { color: var(--ok); }
 .dep.pending { color: var(--warn); }

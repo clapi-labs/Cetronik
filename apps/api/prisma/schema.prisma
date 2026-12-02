@@ -73,6 +73,7 @@ model Order {
   fault         String      // falla reportada
   accessories   String?
   receivedAt    DateTime    @default(now())
+  neededBy      DateTime?   @db.Date // urgencia: día límite en que el cliente lo necesita ("para hoy", "antes del viernes")
 
   // Quién lo entrega (puede ser distinto del dueño)
   deliveredByName  String?
