@@ -38,7 +38,7 @@ export function receptionMessage(c: MessageContext): BuiltMessage {
     template: "reception",
     body:
       `${hello(c)}, recibimos tu ${device(c)} en Cetronik. Tu código de orden es *${c.code}*.\n` +
-      `Lo revisaremos y te enviaremos la cotización por este medio. La revisión no tiene costo.`,
+      `Lo revisaremos y te enviaremos la cotización por este medio.`,
   };
 }
 
@@ -67,7 +67,7 @@ export function returnMessage(c: MessageContext, rejectedByCustomer: boolean, re
     : `Lamentablemente no fue posible repararlo${reason ? `: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}` : ""}.`;
   return {
     template: rejectedByCustomer ? "return_rejected" : "return_unrepairable",
-    body: `${hello(c)}, sobre tu ${device(c)} (*${c.code}*): ${why}\nPuedes pasar a recogerlo ${SCHEDULE_TEXT} La revisión no tiene costo.`,
+    body: `${hello(c)}, sobre tu ${device(c)} (*${c.code}*): ${why}\nPuedes pasar a recogerlo ${SCHEDULE_TEXT}`,
   };
 }
 
