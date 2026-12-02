@@ -19,7 +19,7 @@ const dayLabel = (d: string) => {
 export default function DailyChart({ data }: { data: Point[] }) {
   const W = 600;
   const H = 190;
-  const padL = 44;
+  const padL = 58;
   const padB = 22;
   const padT = 8;
   const max = Math.max(1, ...data.flatMap((p) => [p.income, p.expenses]));
@@ -43,8 +43,8 @@ export default function DailyChart({ data }: { data: Point[] }) {
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Ingresos ${money(totalIncome)} y gastos ${money(totalExpenses)} por día`}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={padL} x2={W - 4} y1={y(t)} y2={y(t)} stroke="#e1d9c6" strokeDasharray={t === 0 ? undefined : "3 4"} />
-            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#7b8794">{moneyShort(t)}</text>
+            <line x1={padL} x2={W - 4} y1={y(t)} y2={y(t)} stroke="#e3e6eb" strokeDasharray={t === 0 ? undefined : "3 4"} />
+            <text x={padL - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6b7280">{moneyShort(t)}</text>
           </g>
         ))}
         {data.map((p, i) => {
@@ -58,7 +58,7 @@ export default function DailyChart({ data }: { data: Point[] }) {
           );
         })}
         {labelIdx.map((i) => (
-          <text key={i} x={padL + slot * i + slot / 2} y={H - 5} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="#7b8794">
+          <text key={i} x={padL + slot * i + slot / 2} y={H - 5} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="#6b7280">
             {dayLabel(data[i]!.day)}
           </text>
         ))}

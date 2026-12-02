@@ -1,10 +1,10 @@
 # Graph Report - .  (2026-12-02)
 
 ## Corpus Check
-- Corpus is ~29,698 words - fits in a single context window. You may not need a graph.
+- Corpus is ~29,759 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 388 nodes · 777 edges · 18 communities (16 shown, 2 thin omitted)
+- 388 nodes · 778 edges · 18 communities (16 shown, 2 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
@@ -75,7 +75,7 @@ Nodes (37): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy,
 
 ### Community 4 - "Pestaña Chats y marca del portal"
 Cohesion: 0.08
-Nodes (22): Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab(), messageTime(), nameOf(), sameDay() (+14 more)
+Nodes (23): Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab(), messageTime(), nameOf(), sameDay() (+15 more)
 
 ### Community 5 - "Configuración TypeScript del portal"
 Cohesion: 0.07

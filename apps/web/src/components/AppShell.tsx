@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,9 +26,9 @@ const isActive = (href: string, pathname: string) =>
   href === "/" ? pathname === "/" || pathname.startsWith("/equipos") : pathname.startsWith(href);
 
 /** La firma de CLAPI: su logotipo oficial (blanco con el punto amarillo) y "SOLUTIONS" debajo. */
-function Signature({ intro }: { intro?: string }) {
+function Signature({ intro, left }: { intro?: string; left?: boolean }) {
   return (
-    <div className="signature">
+    <div className={`signature${left ? " left" : ""}`}>
       {intro && <small>{intro}</small>}
       <Image src={logotipo} alt={BRAND.platform.name} loading="eager" priority />
       <p>{BRAND.platform.product}</p>
@@ -44,15 +44,15 @@ function ClientLogo() {
 
 function LiveStatus({ online }: { online: boolean }) {
   return (
-    <span role="status" className={`live${online ? "" : " off"}`}>
-      {online ? "En vivo" : "Sin conexión"}
+    <span role="status" aria-label={online ? "En vivo" : "Sin conexión"} className={`live${online ? "" : " off"}`}>
+      <span className="t">{online ? "En vivo" : "Sin conexión"}</span>
       <i />
     </span>
   );
 }
 
 /** La identidad de Cetronik. Al tocarla aparece "Cerrar sesión". */
-function ClientMenu() {
+function ClientMenu({ compact }: { compact?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -76,17 +76,19 @@ function ClientMenu() {
 
   return (
     <div ref={box} className="menu-wrap">
-      <button type="button" className="client" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className={`client${compact ? " avatar" : ""}`} aria-label={BRAND.client.name} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="ident">
           <ClientLogo />
-          <span>
-            <b>{BRAND.client.name}</b>
-            <span>{BRAND.client.tagline}</span>
-          </span>
+          {!compact && (
+            <span>
+              <b>{BRAND.client.name}</b>
+              <span>{BRAND.client.tagline}</span>
+            </span>
+          )}
         </span>
       </button>
       {open && (
-        <div className="menu down" role="menu">
+        <div className={`menu down${compact ? " end" : ""}`} role="menu">
           <p>{BRAND.client.name}</p>
           <button type="button" role="menuitem" className="out" onClick={logout}>
             <LogOut size={16} /> Cerrar sesión
@@ -164,10 +166,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mainwrap">
         {/* Celular y tablet: cabecera azul con Cetronik a la izquierda y la firma de CLAPI SOLUTIONS a la derecha. */}
         <header className="head">
-          <ClientMenu />
-          <div className="row" style={{ gap: 12 }}>
+          <Signature left />
+          <div className="head-right">
             <LiveStatus online={online} />
-            <Signature />
+            <Link href="/conversaciones" className="hbtn" aria-label={needsHelp > 0 ? `Notificaciones: ${needsHelp} chat(s) piden ayuda` : "Notificaciones"}>
+              <Bell size={19} />
+              {needsHelp > 0 && <span className="pill">{needsHelp}</span>}
+            </Link>
+            <ClientMenu compact />
           </div>
         </header>
 

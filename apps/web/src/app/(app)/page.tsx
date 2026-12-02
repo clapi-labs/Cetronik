@@ -95,7 +95,7 @@ export default function EquiposPage() {
                   {o.brand ? ` · ${o.brand}` : ""}
                 </div>
                 <div className="meta">
-                  {o.customerName} · {phoneLabel(o.customerPhone)}
+                  {o.customerName} · <span className="nowrap">{phoneLabel(o.customerPhone)}</span>
                 </div>
               </div>
             </div>

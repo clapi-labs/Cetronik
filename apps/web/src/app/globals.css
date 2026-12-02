@@ -308,3 +308,90 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* ---------- Ajustes por tamaño de pantalla ---------- */
+.tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabbar a { min-width: 0; padding: 0 2px; }
+.order .meta .nowrap { white-space: nowrap; }
+.login .by { flex-wrap: wrap; row-gap: 8px; }
+
+/* Tablet y pantallas medianas: los filtros se acomodan en filas en vez de cortarse a media pastilla. */
+@media (min-width: 640px) {
+  .chips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0 6px; }
+}
+
+/* Celulares angostos (≤ 380 px): cabecera compacta. */
+@media (max-width: 380px) {
+  .head { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .ident { gap: 8px; }
+  .ident img { width: 34px; height: 34px; }
+  .client { min-height: 44px; }
+  .ident b { font-size: 0.95rem; }
+  .ident span span { display: none; } /* "TECH COMPANY" se oculta; el logo ya lo dice */
+  .live { height: 30px; padding: 0 10px; }
+  .live .t { display: none; } /* queda el punto: verde = en vivo, rojo = sin conexión */
+  .signature img { height: 14px; }
+  .signature p { font-size: 0.46rem; letter-spacing: 0.16em; }
+  .shell { padding-left: 12px; padding-right: 12px; }
+  .chips { margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+  .tabbar a { font-size: 0.64rem; }
+  .tabbar .cap { width: 48px; }
+  .login { padding: 24px 12px; }
+  .login form { padding: 20px 16px; }
+  .login .client-mark img { width: 140px; }
+}
+
+/* Plegables cerrados y pantallas mínimas (≤ 320 px). */
+@media (max-width: 320px) {
+  .head { gap: 6px; }
+  .ident img { width: 30px; height: 30px; }
+  .ident b { font-size: 0.85rem; letter-spacing: 0; }
+  .tabbar a { font-size: 0.58rem; }
+  .tabbar .cap { width: 40px; }
+  .card { padding: 14px; }
+  .thread-head { gap: 6px; padding: 8px; }
+  .kpi-main .value { font-size: 1.7rem; }
+}
+
+/* ---------- Cabecera de celular y tablet (misma distribución que CLAPI Dispatch) ----------
+   Izquierda: logotipo CLAPI con "SOLUTIONS" debajo. Derecha: estado, notificaciones y el avatar de Cetronik. */
+.head { padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: 10px; }
+.signature.left { align-items: flex-start; }
+.signature.left img { height: 24px; }
+.signature.left p { margin-top: 5px; font-size: 0.6rem; letter-spacing: 0.32em; padding-left: 2px; }
+.head-right { display: flex; align-items: center; gap: 8px; }
+.head .live { height: 44px; padding: 0 14px; border-radius: 14px; background: rgb(255 255 255 / 0.14); font-size: 0.8rem; font-weight: 700; }
+.head .live.off { background: var(--danger); }
+.hbtn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: rgb(255 255 255 / 0.14); color: #fff; }
+.hbtn .pill { position: absolute; top: -5px; right: -5px; min-width: 18px; padding: 0 5px; font-size: 0.62rem; line-height: 18px; }
+.head .client.avatar { min-height: 44px; }
+.head .client.avatar .ident img { width: 44px; height: 44px; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.25); }
+.menu.down.end { left: auto; right: 0; }
+
+@media (max-width: 380px) {
+  .head .live .t { display: none; }
+  .head .live { width: 40px; padding: 0; justify-content: center; }
+  .hbtn { width: 40px; height: 40px; }
+  .head .client.avatar .ident img { width: 40px; height: 40px; }
+  .head-right { gap: 6px; }
+  .signature.left img { height: 21px; }
+  .signature.left p { font-size: 0.54rem; letter-spacing: 0.26em; }
+}
+@media (max-width: 320px) {
+  .signature.left img { height: 18px; }
+  .signature.left p { font-size: 0.48rem; letter-spacing: 0.2em; }
+  .hbtn { width: 36px; height: 36px; }
+  .head .live { width: 36px; height: 36px; }
+  .head .client.avatar .ident img { width: 36px; height: 36px; }
+}
+
+/* Celular acostado (poco alto): se gana espacio quitando la cabecera y compactando la barra inferior. */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --tab-h: 52px; }
+  .head { display: none; }
+  .tabbar a { flex-direction: row; justify-content: center; gap: 8px; font-size: 0.75rem; }
+  .tabbar .cap { width: 28px; height: 28px; background: transparent !important; }
+  .banner { padding: 3px 12px; }
+  .composer { padding: 6px 12px; }
+  .autobar { padding: 4px 12px; }
+}

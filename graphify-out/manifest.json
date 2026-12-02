@@ -155,9 +155,9 @@
     "semantic_hash": "39a4ed42bc393893f04fd870067785a6"
   },
   "apps/web/src/app/(app)/page.tsx": {
-    "mtime": 1796252124.5635915,
-    "ast_hash": "a91c4e53d85cdd83967eaaaa0767758e",
-    "semantic_hash": "a91c4e53d85cdd83967eaaaa0767758e"
+    "mtime": 1796252527.760272,
+    "ast_hash": "d549d87164e4d3fb2d2756d18719ccca",
+    "semantic_hash": "d549d87164e4d3fb2d2756d18719ccca"
   },
   "apps/web/src/app/layout.tsx": {
     "mtime": 1796250455.7024891,
@@ -170,14 +170,14 @@
     "semantic_hash": "15b52fae64e06928de4db50a1f818ad7"
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1796252124.5635915,
-    "ast_hash": "7677f916243baa0d648d8fd6c6d770d6",
-    "semantic_hash": "7677f916243baa0d648d8fd6c6d770d6"
+    "mtime": 1796252702.3465302,
+    "ast_hash": "4ecff5727149ebf6138d306c16d3496f",
+    "semantic_hash": "4ecff5727149ebf6138d306c16d3496f"
   },
   "apps/web/src/components/DailyChart.tsx": {
-    "mtime": 1796247256.3926375,
-    "ast_hash": "06eccad8d8a346688caf585aa56d18b5",
-    "semantic_hash": "06eccad8d8a346688caf585aa56d18b5"
+    "mtime": 1796252794.9674675,
+    "ast_hash": "1a84692ebc66f53db40cf5985029f12f",
+    "semantic_hash": "1a84692ebc66f53db40cf5985029f12f"
   },
   "apps/web/src/components/ui.tsx": {
     "mtime": 1796252124.5625913,
