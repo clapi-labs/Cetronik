@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Un solo negocio por ahora (Cetronik), pero el modelo ya trae tenant para poder replicarlo.
+model Tenant {
+  id               String     @id @default(cuid())
+  name             String
+  telegramChatIds  String[]   // chats de Telegram autorizados (Daniel)
+  whatsappNumberId String?    // número de WhatsApp asignado desde el portal
+  createdAt        DateTime   @default(now())
+  customers        Customer[]
+  orders           Order[]
+  users            User[]
+  expenses         Expense[]
+}
+
+// Usuario único del portal: "cetronik", maneja toda la empresa.
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+// El cliente se registra solo con nombre completo y celular.
+model Customer {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  fullName  String
+  phone     String   // E.164, ej. +573001234567
+  createdAt DateTime @default(now())
+  orders    Order[]
+
+  @@unique([tenantId, phone, fullName])
+  @@index([tenantId, phone])
+}
+
+enum OrderStatus {
+  RECEIVED
+  QUOTE_SENT
+  NEGOTIATING
+  IN_REPAIR
+  RETURN_READY
+  READY
+  DELIVERED
+  RECYCLED
+}
+
+// Cada equipo es una orden con su propio código (A-00, A-01 …). Se registra uno por uno.
+model Order {
+  id            String      @id @default(cuid())
+  tenantId      String
+  tenant        Tenant      @relation(fields: [tenantId], references: [id])
+  code          String      // A-00; único entre órdenes activas (ver índice parcial en la migración)
+  customerId    String
+  customer      Customer    @relation(fields: [customerId], references: [id])
+  status        OrderStatus @default(RECEIVED)
+
+  // Equipo
+  deviceType    String      // categoría: lavadora, nevera, TV …
+  brand         String?
+  model         String?
+  fault         String      // falla reportada
+  accessories   String?
+  receivedAt    DateTime    @default(now())
+
+  // Quién lo entrega (puede ser distinto del dueño)
+  deliveredByName  String?
+  deliveredByPhone String?
+
+  // Abono: dinero adelantado. Se puede registrar o marcar como recibido en cualquier etapa.
+  depositAmount Int?        // COP
+  depositPaid   Boolean     @default(false)
+  depositPaidAt DateTime?
+
+  // Cotización vigente
+  finalPrice    Int?        // COP, precio acordado
+  payNow        Boolean?    // el cliente pagará ahora o después (se pregunta en la revisión)
+
+  // Cierre
+  finishedAt    DateTime?   // pasó a READY o RETURN_READY; arranca los recordatorios de 30/60 días
+  deliveredAt   DateTime?
+  recycledAt    DateTime?
+  returnReason  String?
+  warrantyOfId  String?     // garantía: enlaza con la orden anterior (por código)
+  warrantyOf    Order?      @relation("Warranty", fields: [warrantyOfId], references: [id])
+  warrantyClaims Order[]    @relation("Warranty")
+
+  quotes        Quote[]
+  events        OrderEvent[]
+  payments      Payment[]
+  messages      Message[]
+  reminders     Reminder[]
+  attachments   Attachment[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, code])
+}
+
+enum QuoteStatus {
+  SENT
+  APPROVED
+  REJECTED
+  COUNTERED  // el cliente pidió rebaja o no está de acuerdo
+  SUPERSEDED // reemplazada por una nueva versión
+}
+
+// Cada oferta o contraoferta es una versión; así queda el rastro del regateo.
+model Quote {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       Order       @relation(fields: [orderId], references: [id])
+  version     Int
+  laborCost   Int         // COP
+  partsCost   Int         // COP
+  total       Int         // COP
+  notes       String?
+  status      QuoteStatus @default(SENT)
+  clientNote  String?     // lo que respondió el cliente al regatear
+  sentAt      DateTime    @default(now())
+  answeredAt  DateTime?
+
+  @@unique([orderId, version])
+}
+
+enum PaymentKind {
+  DEPOSIT  // abono
+  BALANCE  // saldo / pago final
+}
+
+model Payment {
+  id       String      @id @default(cuid())
+  orderId  String
+  order    Order       @relation(fields: [orderId], references: [id])
+  kind     PaymentKind
+  amount   Int         // COP
+  paidAt   DateTime    @default(now())
+  note     String?
+}
+
+// Gastos del negocio (repuestos, herramientas, local…) para el panel contable.
+model Expense {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  orderId   String?  // opcional: gasto asociado a una orden (ej. repuesto)
+  concept   String
+  category  String?
+  amount    Int      // COP
+  spentAt   DateTime @default(now())
+
+  @@index([tenantId, spentAt])
+}
+
+// Historial / auditoría de cada orden.
+model OrderEvent {
+  id         String       @id @default(cuid())
+  orderId    String
+  order      Order        @relation(fields: [orderId], references: [id])
+  fromStatus OrderStatus?
+  toStatus   OrderStatus?
+  type       String       // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
+  note       String?
+  at         DateTime     @default(now())
+}
+
+enum MessageChannel {
+  WHATSAPP
+  TELEGRAM
+}
+
+enum MessageDirection {
+  IN
+  OUT
+}
+
+model Message {
+  id         String           @id @default(cuid())
+  orderId    String?
+  order      Order?           @relation(fields: [orderId], references: [id])
+  channel    MessageChannel
+  direction  MessageDirection
+  template   String?
+  body       String
+  status     String           @default("QUEUED") // QUEUED, SENT, DELIVERED, FAILED
+  scheduledAt DateTime        @default(now())
+  sentAt     DateTime?
+  createdAt  DateTime         @default(now())
+}
+
+enum ReminderKind {
+  QUOTE_DAILY
+  PICKUP_30D
+  PICKUP_FINAL_60D
+}
+
+// Recordatorios programados; se cancelan cuando cambia el estado de la orden.
+model Reminder {
+  id          String       @id @default(cuid())
+  orderId     String
+  order       Order        @relation(fields: [orderId], references: [id])
+  kind        ReminderKind
+  dueAt       DateTime
+  sentAt      DateTime?
+  cancelledAt DateTime?
+
+  @@index([dueAt, sentAt, cancelledAt])
+}
+
+// Fotos de la recepción (estado del equipo, serial, etiqueta).
+model Attachment {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  url       String
+  createdAt DateTime @default(now())
+}

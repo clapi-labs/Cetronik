@@ -1,0 +1,57 @@
+# Cetronik: flujo y arquitectura
+
+Sistema de gestión de reparaciones para el taller de Daniel Moncada. Daniel trabaja desde
+**Telegram**; los clientes reciben avisos por **WhatsApp**; el dueño consulta todo en un
+**portal web pensado primero para celular** (PWA instalable).
+
+## Flujo
+
+| Etapa | Estado | Daniel (Telegram) | Cliente (WhatsApp) |
+|---|---|---|---|
+| 1. Recepción | `RECEIVED` | Registra cliente (nombre y celular), equipo, falla, quién entrega y abono. Recibe el código de orden para escribirlo en la cinta. | Confirmación con el código |
+| 2. Revisión / cotización | `QUOTE_SENT`, `NEGOTIATING` | Envía cotización y pregunta si paga ahora o después. Ajusta el precio si el cliente regatea. | Cotización con Aprobar / Rechazar / Negociar. Recordatorio diario por 5 días. |
+| 3a. Reparación | `IN_REPAIR` | **Nada.** Pasa solo al aprobarse. | **Nada.** |
+| 3b. Devolución | `RETURN_READY` | Registra el motivo (rechazo o sin solución). | Aviso de devolución |
+| 4. Terminado | `READY` | Marca terminado. | "Tu equipo está listo" |
+| 5. Entregado | `DELIVERED` | Marca entregado. | Aviso de entrega y agradecimiento |
+
+Reglas transversales:
+
+- **Código de orden** `A-00`, `A-01` … `A-99`, `B-00` … `Z-99`; luego vuelve a `A-00` saltando los que siguen en uso. Se envía a Daniel por Telegram al registrar el equipo.
+- **Un equipo = una orden = un código.** Si un cliente trae varios, se registran uno por uno.
+- **Abono**: monto y si ya se recibió o no. Se puede cambiar en cualquier etapa desde Telegram.
+- **La revisión no se cobra.**
+- **Garantía**: se enlaza la nueva orden con la anterior por código.
+- **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje.
+- **Horario de avisos al cliente**: lunes a viernes, 9:30 a.m. a 6:00 p.m. (hora de Colombia). Fuera de horario se programan para la siguiente ventana.
+- **Tono de WhatsApp**: formal, sin exceso de formalidad.
+
+## Arquitectura
+
+```
+Telegram (Daniel) ──► Bot (grammY) ──┐
+                                     ▼
+Portal web (Next.js, PWA) ─► API (Fastify) ─► PostgreSQL
+                                     │
+WhatsApp (clientes) ◄─► Proveedor ◄──┤
+                                     ▼
+                        Cola de trabajos (pg-boss, sobre Postgres)
+                        envíos, recordatorios, reintentos
+```
+
+- `apps/api`: API, bot de Telegram y trabajos programados (TypeScript).
+- `apps/web`: portal (Next.js), mobile-first. Pendiente.
+- El proveedor de WhatsApp queda detrás de una interfaz, para cambiar entre API oficial de Meta y otra opción sin tocar la lógica.
+- `apps/api/src/domain`: reglas de negocio puras (códigos, estados, horarios, recordatorios) con pruebas.
+
+## Panel contable (portal)
+
+Ingresos (abonos y saldos), gastos, utilidad, equipos reparados por tipo, devoluciones, tiempos por etapa y equipos pendientes de retiro. Filtros por día, semana y mes.
+
+## Fases
+
+1. **Base (en curso):** dominio, modelo de datos, bot de Telegram (recepción, búsqueda, etapas, abono).
+2. **WhatsApp:** avisos por etapa, cotización con aprobación y regateo, recordatorios.
+3. **Portal móvil:** login, tablero, clientes, equipos, historial.
+4. **Panel contable.**
+5. **Pulido:** backups, reportes, despliegue.

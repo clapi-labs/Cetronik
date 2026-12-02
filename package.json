@@ -1,0 +1,10 @@
+{
+  "name": "cetronik",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w @cetronik/api",
+    "test": "npm test -w @cetronik/api",
+    "typecheck": "npm run typecheck -w @cetronik/api"
+  }
+}
