@@ -21,8 +21,8 @@ Reglas transversales:
 - **Un equipo = una orden = un código.** Si un cliente trae varios, se registran uno por uno.
 - **Abono**: monto y si ya se recibió o no. Se puede cambiar en cualquier etapa desde Telegram.
 - **La revisión no se cobra.**
-- **Garantía**: se enlaza la nueva orden con la anterior por código.
-- **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje.
+- **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado, sea reparado o devuelto sin reparar: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje. Pasadas esas 24 horas el sistema lo marca como reciclado solo; Daniel no confirma nada.
+- **Garantía**: se acuerda verbalmente en persona; el sistema no la gestiona.
 - **Horario de avisos al cliente**: lunes a viernes, 9:30 a.m. a 6:00 p.m. (hora de Colombia). Fuera de horario se programan para la siguiente ventana.
 - **Tono de WhatsApp**: formal, sin exceso de formalidad.
 

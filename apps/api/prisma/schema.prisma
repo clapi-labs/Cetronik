@@ -89,11 +89,8 @@ model Order {
   // Cierre
   finishedAt    DateTime?   // pasó a READY o RETURN_READY; arranca los recordatorios de 30/60 días
   deliveredAt   DateTime?
-  recycledAt    DateTime?
+  recycledAt    DateTime?   // lo marca el sistema, sin confirmación de Daniel
   returnReason  String?
-  warrantyOfId  String?     // garantía: enlaza con la orden anterior (por código)
-  warrantyOf    Order?      @relation("Warranty", fields: [warrantyOfId], references: [id])
-  warrantyClaims Order[]    @relation("Warranty")
 
   quotes        Quote[]
   events        OrderEvent[]
@@ -201,6 +198,7 @@ enum ReminderKind {
   QUOTE_DAILY
   PICKUP_30D
   PICKUP_FINAL_60D
+  AUTO_RECYCLE // 24 h después del aviso final: el sistema marca la orden como reciclada
 }
 
 // Recordatorios programados; se cancelan cuando cambia el estado de la orden.

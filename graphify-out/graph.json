@@ -9,6 +9,7 @@
         "nodes": [
           "quote_reminders_rule",
           "pickup_reminders_rule",
+          "auto_recycle_rule",
           "business_hours_rule"
         ],
         "relation": "form",
@@ -694,7 +695,7 @@
       "label": "pickupReminders()",
       "file_type": "code",
       "source_file": "apps/api/src/domain/reminders.ts",
-      "source_location": "L17",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_pickupreminders",
       "community": 0,
@@ -1173,7 +1174,7 @@
       "norm_label": "horario de avisos: lunes a viernes 9:30-18:00 colombia"
     },
     {
-      "label": "Garant\u00eda enlazada por c\u00f3digo de orden",
+      "label": "Reciclaje autom\u00e1tico 24 h tras el aviso final",
       "file_type": "concept",
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": null,
@@ -1181,10 +1182,11 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "id": "warranty_rule",
-      "community": 8,
-      "community_name": "C\u00f3digos de orden",
-      "norm_label": "garantia enlazada por codigo de orden"
+      "rationale": "El sistema marca la orden como reciclada solo; Daniel no confirma nada.",
+      "id": "auto_recycle_rule",
+      "community": 0,
+      "community_name": "Horario y recordatorios",
+      "norm_label": "reciclaje automatico 24 h tras el aviso final"
     },
     {
       "label": "Modelo de datos (Prisma / PostgreSQL)",
@@ -1743,7 +1745,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/domain/reminders.ts",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_domain_reminders_pickupreminders",
@@ -2211,7 +2213,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/domain/reminders.ts",
-      "source_location": "L17",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_domain_reminders",
@@ -2238,6 +2240,16 @@
       "weight": 1.0,
       "source": "quote_reminders_rule",
       "target": "apps_api_src_domain_reminders_quoteremindertimes"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/ARCHITECTURE.md",
+      "source_location": null,
+      "weight": 1.0,
+      "source": "auto_recycle_rule",
+      "target": "apps_api_src_domain_reminders_pickupreminders"
     },
     {
       "relation": "implements",
@@ -2618,8 +2630,8 @@
       "source_file": "docs/ARCHITECTURE.md",
       "source_location": null,
       "weight": 1.0,
-      "source": "warranty_rule",
-      "target": "order_code_rule"
+      "source": "auto_recycle_rule",
+      "target": "pickup_reminders_rule"
     }
   ],
   "hyperedges": [
@@ -2629,6 +2641,7 @@
       "nodes": [
         "quote_reminders_rule",
         "pickup_reminders_rule",
+        "auto_recycle_rule",
         "business_hours_rule"
       ],
       "relation": "form",
@@ -2637,5 +2650,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "15b1930cd8ae5a3cadf110f9a9383e82817a4e52"
+  "built_at_commit": "4d4182ce93912c106e1329664455665fc45875f9"
 }

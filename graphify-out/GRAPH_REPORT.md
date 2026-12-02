@@ -1,10 +1,10 @@
 # Graph Report - .  (2026-12-02)
 
 ## Corpus Check
-- Corpus is ~1,975 words - fits in a single context window. You may not need a graph.
+- Corpus is ~2,071 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 102 nodes · 128 edges · 9 communities
+- 102 nodes · 129 edges · 9 communities
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -26,9 +26,9 @@
 4. `scripts` - 7 edges
 5. `isWithinBusinessHours()` - 5 edges
 6. `nextCode()` - 5 edges
-7. `nextAvailableCode()` - 4 edges
-8. `quoteReminderTimes()` - 4 edges
-9. `pickupReminders()` - 4 edges
+7. `pickupReminders()` - 5 edges
+8. `nextAvailableCode()` - 4 edges
+9. `quoteReminderTimes()` - 4 edges
 10. `scripts` - 4 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -47,13 +47,13 @@
 - None detected.
 
 ## Hyperedges (group relationships)
-- **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, business_hours_rule [EXTRACTED 1.00]
+- **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, auto_recycle_rule, business_hours_rule [EXTRACTED 1.00]
 
 ## Communities (9 total, 0 thin omitted)
 
 ### Community 0 - "Horario y recordatorios"
-Cohesion: 0.25
-Nodes (11): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), isAwaitingPickup(), normalizeColombianMobile(), PickupReminderKind, pickupReminders() (+3 more)
+Cohesion: 0.24
+Nodes (12): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), isAwaitingPickup(), normalizeColombianMobile(), PickupReminderKind, pickupReminders() (+4 more)
 
 ### Community 1 - "Configuración TypeScript"
 Cohesion: 0.15
@@ -84,11 +84,11 @@ Cohesion: 0.22
 Nodes (8): name, private, scripts, dev:api, test, typecheck, workspaces, apps/*
 
 ### Community 8 - "Códigos de orden"
-Cohesion: 0.39
-Nodes (7): formatCode(), nextAvailableCode(), nextCode(), normalizeCode(), parseCode(), Código de orden A-00 … Z-99, Garantía enlazada por código de orden
+Cohesion: 0.48
+Nodes (6): formatCode(), nextAvailableCode(), nextCode(), normalizeCode(), parseCode(), Código de orden A-00 … Z-99
 
 ## Knowledge Gaps
-- **44 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+39 more)
+- **43 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+38 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 
 ## Suggested Questions
@@ -103,4 +103,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 2 inferred relationships involving `Cetronik (gestión de reparaciones)` (e.g. with `normalizeColombianMobile()` and `Modelo de datos (Prisma / PostgreSQL)`) actually correct?**
   _`Cetronik (gestión de reparaciones)` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _44 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _43 weakly-connected nodes found - possible documentation gaps or missing edges._

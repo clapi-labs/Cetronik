@@ -97,6 +97,11 @@ describe("recordatorios", () => {
     expect(times).toHaveLength(5);
     for (const t of times) expect(isWithinBusinessHours(t)).toBe(true);
   });
+  it("reciclaje automático exactamente 24 h después del aviso final", () => {
+    const [, final, recycle] = pickupReminders(co("2026-12-07T11:00:00"));
+    expect(recycle!.kind).toBe("AUTO_RECYCLE");
+    expect(recycle!.at.getTime() - final!.at.getTime()).toBe(86_400_000);
+  });
   it("retiro: aviso a los 30 días y final a los 60", () => {
     const finished = co("2026-12-07T11:00:00");
     const [first, final] = pickupReminders(finished);

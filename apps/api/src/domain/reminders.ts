@@ -11,12 +11,18 @@ export function quoteReminderTimes(quoteSentAt: Date): Date[] {
   );
 }
 
-export type PickupReminderKind = "PICKUP_30D" | "PICKUP_FINAL_60D";
+export type PickupReminderKind = "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE";
 
-/** Recordatorios de retiro, contados desde que el equipo se marca como terminado. */
+/**
+ * Recordatorios de retiro, contados desde que el equipo queda terminado (listo o devuelto sin reparar).
+ * A los 30 días: recordatorio. A los 60: aviso final (24 h para recoger o se recicla).
+ * 24 h después del aviso final el sistema recicla solo; Daniel no confirma nada.
+ */
 export function pickupReminders(finishedAt: Date): { kind: PickupReminderKind; at: Date }[] {
+  const finalAt = nextBusinessWindow(new Date(finishedAt.getTime() + 60 * DAY_MS));
   return [
     { kind: "PICKUP_30D", at: nextBusinessWindow(new Date(finishedAt.getTime() + 30 * DAY_MS)) },
-    { kind: "PICKUP_FINAL_60D", at: nextBusinessWindow(new Date(finishedAt.getTime() + 60 * DAY_MS)) },
+    { kind: "PICKUP_FINAL_60D", at: finalAt },
+    { kind: "AUTO_RECYCLE", at: new Date(finalAt.getTime() + DAY_MS) },
   ];
 }
