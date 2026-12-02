@@ -130,6 +130,25 @@ describe("cierre del equipo", () => {
 
     await changeStatus(prisma, o.id, "DELIVERED");
     expect(await prisma.reminder.count({ where: { orderId: o.id, cancelledAt: null } })).toBe(0);
+    const balance = await prisma.payment.findMany({ where: { orderId: o.id, kind: "BALANCE" } });
+    expect(balance.map((p) => p.amount)).toEqual([50000]);
+  });
+
+  it("al entregar solo se cobra el saldo después del abono", async () => {
+    const o = await createOrder(prisma, { tenantId, customer, device, deposit: { amount: 20000, paid: true } });
+    await sendQuote(prisma, o.id, { laborCost: 60000, partsCost: 40000 });
+    await answerQuote(prisma, o.id, { kind: "APPROVE" });
+    await changeStatus(prisma, o.id, "READY");
+    await changeStatus(prisma, o.id, "DELIVERED");
+    const total = await prisma.payment.aggregate({ where: { orderId: o.id }, _sum: { amount: true } });
+    expect(total._sum.amount).toBe(100000);
+  });
+
+  it("devolver sin cotización aprobada no genera ingreso", async () => {
+    const o = await createOrder(prisma, { tenantId, customer, device });
+    await changeStatus(prisma, o.id, "RETURN_READY");
+    await changeStatus(prisma, o.id, "DELIVERED");
+    expect(await prisma.payment.count({ where: { orderId: o.id } })).toBe(0);
   });
 
   it("el devuelto sin reparar también tiene recordatorios de retiro", async () => {

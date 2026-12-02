@@ -154,6 +154,14 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
     data: { orderId, type: "STATUS_CHANGE", fromStatus: from as DbStatus, toStatus: to as DbStatus, note: opts.note ?? null },
   });
 
+  // Al entregar se cobra el saldo: precio acordado menos lo ya pagado (abono). La revisión no se cobra,
+  // así que un equipo devuelto sin cotización aprobada no genera ingreso.
+  if (to === "DELIVERED" && order.finalPrice) {
+    const paid = await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } });
+    const balance = order.finalPrice - (paid._sum.amount ?? 0);
+    if (balance > 0) await tx.payment.create({ data: { orderId, kind: "BALANCE", amount: balance, paidAt: now } });
+  }
+
   // Al salir de la espera de cotización se cancelan sus recordatorios; lo mismo con los de retiro al cerrar.
   if (from === "QUOTE_SENT" || from === "NEGOTIATING") await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
   if (isAwaitingPickup(to)) {

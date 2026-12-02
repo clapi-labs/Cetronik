@@ -1,0 +1,213 @@
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
+import cookie from "@fastify/cookie";
+import rateLimit from "@fastify/rate-limit";
+import type { PrismaClient, Prisma } from "@prisma/client";
+import { z } from "zod";
+import type { Config } from "./config.js";
+import { hashPassword, verifyPassword } from "./auth/password.js";
+import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type SessionPayload } from "./auth/session.js";
+import { normalizeCode } from "./domain/orderCode.js";
+import { ORDER_STATUSES } from "./domain/orderStatus.js";
+import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
+import { DomainError } from "./services/orders.js";
+
+declare module "fastify" {
+  interface FastifyRequest {
+    session: SessionPayload | null;
+  }
+}
+
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD");
+// Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
+const DUMMY_HASH = await hashPassword("no-existe");
+
+export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSION_SECRET" | "NODE_ENV">): Promise<FastifyInstance> {
+  const app = Fastify({ logger: config.NODE_ENV !== "test" });
+  await app.register(cookie);
+  await app.register(rateLimit, { global: false });
+
+  app.decorateRequest("session", null);
+  app.addHook("onRequest", async (req) => {
+    req.session = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
+  });
+  app.addHook("onSend", async (_req, reply) => {
+    reply.header("Cache-Control", "no-store");
+    reply.header("X-Content-Type-Options", "nosniff");
+  });
+
+  app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
+    if (err instanceof DomainError) return reply.code(400).send({ error: err.message });
+    if (err instanceof z.ZodError) return reply.code(400).send({ error: err.issues.map((i) => i.message).join("; ") });
+    if (err.statusCode && err.statusCode < 500) return reply.code(err.statusCode).send({ error: err.message });
+    app.log.error(err);
+    return reply.code(500).send({ error: "Error interno" });
+  });
+
+  const requireAuth = (req: FastifyRequest): SessionPayload => {
+    if (!req.session) throw Object.assign(new Error("Sesión no válida"), { statusCode: 401 });
+    return req.session;
+  };
+
+  app.get("/health", async () => ({ ok: true }));
+
+  // ---------- Autenticación ----------
+  app.post(
+    "/auth/login",
+    { config: { rateLimit: { max: 8, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const body = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(200) }).parse(req.body);
+      const user = await prisma.user.findUnique({ where: { username: body.username.trim().toLowerCase() } });
+      const ok = await verifyPassword(body.password, user?.passwordHash ?? DUMMY_HASH);
+      if (!user || !ok) return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
+      const token = createSession({ uid: user.id, tid: user.tenantId }, config.SESSION_SECRET);
+      reply.setCookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: config.NODE_ENV === "production",
+        path: "/",
+        maxAge: SESSION_TTL_SECONDS,
+      });
+      return { username: user.username };
+    },
+  );
+
+  app.post("/auth/logout", async (_req, reply) => {
+    reply.clearCookie(SESSION_COOKIE, { path: "/" });
+    return { ok: true };
+  });
+
+  app.get("/auth/me", async (req) => {
+    const s = requireAuth(req);
+    const [user, tenant] = await Promise.all([
+      prisma.user.findUnique({ where: { id: s.uid }, select: { username: true } }),
+      prisma.tenant.findUnique({ where: { id: s.tid }, select: { name: true } }),
+    ]);
+    if (!user || !tenant) throw Object.assign(new Error("Sesión no válida"), { statusCode: 401 });
+    return { username: user.username, business: tenant.name };
+  });
+
+  // ---------- Órdenes ----------
+  app.get("/orders", async (req) => {
+    const s = requireAuth(req);
+    const q = z
+      .object({ status: z.enum(ORDER_STATUSES).optional(), q: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(200).default(100) })
+      .parse(req.query);
+
+    const where: Prisma.OrderWhereInput = { tenantId: s.tid };
+    if (q.status) where.status = q.status;
+    else where.status = { notIn: ["DELIVERED", "RECYCLED"] }; // por defecto, lo que está en el local
+    if (q.q?.trim()) {
+      const term = q.q.trim();
+      const code = normalizeCode(term);
+      where.OR = [
+        ...(code ? [{ code }] : []),
+        { customer: { fullName: { contains: term, mode: "insensitive" as const } } },
+        { customer: { phone: { contains: term.replace(/[^\d+]/g, "") || "—" } } },
+        { deviceType: { contains: term, mode: "insensitive" as const } },
+        { brand: { contains: term, mode: "insensitive" as const } },
+      ];
+      if (!q.status) delete where.status; // al buscar se incluyen también los cerrados
+    }
+    const orders = await prisma.order.findMany({
+      where,
+      orderBy: { receivedAt: "desc" },
+      take: q.limit,
+      include: { customer: { select: { fullName: true, phone: true } } },
+    });
+    return orders.map((o) => ({
+      id: o.id,
+      code: o.code,
+      status: o.status,
+      deviceType: o.deviceType,
+      brand: o.brand,
+      model: o.model,
+      fault: o.fault,
+      customerName: o.customer.fullName,
+      customerPhone: o.customer.phone,
+      depositAmount: o.depositAmount,
+      depositPaid: o.depositPaid,
+      finalPrice: o.finalPrice,
+      receivedAt: o.receivedAt,
+      finishedAt: o.finishedAt,
+    }));
+  });
+
+  app.get("/orders/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const order = await prisma.order.findFirst({
+      where: { id, tenantId: s.tid },
+      include: {
+        customer: true,
+        quotes: { orderBy: { version: "asc" } },
+        events: { orderBy: { at: "asc" } },
+        payments: { orderBy: { paidAt: "asc" } },
+      },
+    });
+    if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
+    return order;
+  });
+
+  // ---------- Panel contable ----------
+  app.get("/dashboard", async (req) => {
+    const s = requireAuth(req);
+    const today = bogotaDay(new Date());
+    const q = z.object({ from: day.optional(), to: day.optional() }).parse(req.query);
+    const range = { from: q.from ?? `${today.slice(0, 8)}01`, to: q.to ?? today };
+    if (range.from > range.to) throw new DomainError("La fecha inicial no puede ser posterior a la final");
+    const spanDays = (startOfBogotaDay(range.to).getTime() - startOfBogotaDay(range.from).getTime()) / 86_400_000;
+    if (spanDays > 400) throw new DomainError("El rango máximo es de 400 días");
+    return getDashboard(prisma, s.tid, range);
+  });
+
+  // ---------- Gastos ----------
+  app.get("/expenses", async (req) => {
+    const s = requireAuth(req);
+    const q = z.object({ from: day.optional(), to: day.optional() }).parse(req.query);
+    const today = bogotaDay(new Date());
+    const from = startOfBogotaDay(q.from ?? `${today.slice(0, 8)}01`);
+    const to = new Date(startOfBogotaDay(q.to ?? today).getTime() + 86_400_000);
+    return prisma.expense.findMany({ where: { tenantId: s.tid, spentAt: { gte: from, lt: to } }, orderBy: { spentAt: "desc" } });
+  });
+
+  app.post("/expenses", async (req, reply) => {
+    const s = requireAuth(req);
+    const b = z
+      .object({
+        concept: z.string().trim().min(1).max(120),
+        category: z.string().trim().max(40).optional(),
+        amount: z.number().int().positive().max(100_000_000),
+        spentAt: day.optional(),
+        orderCode: z.string().max(10).optional(),
+      })
+      .parse(req.body);
+    let orderId: string | null = null;
+    if (b.orderCode) {
+      const code = normalizeCode(b.orderCode);
+      const order = code ? await prisma.order.findFirst({ where: { tenantId: s.tid, code }, orderBy: { receivedAt: "desc" } }) : null;
+      if (!order) throw new DomainError(`No existe una orden con el código ${b.orderCode}`);
+      orderId = order.id;
+    }
+    const expense = await prisma.expense.create({
+      data: {
+        tenantId: s.tid,
+        concept: b.concept,
+        category: b.category || null,
+        amount: b.amount,
+        orderId,
+        spentAt: b.spentAt ? new Date(`${b.spentAt}T12:00:00-05:00`) : new Date(),
+      },
+    });
+    return reply.code(201).send(expense);
+  });
+
+  app.delete("/expenses/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { count } = await prisma.expense.deleteMany({ where: { id, tenantId: s.tid } });
+    if (!count) return reply.code(404).send({ error: "Gasto no encontrado" });
+    return { ok: true };
+  });
+
+  return app;
+}
