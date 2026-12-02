@@ -3,3 +3,5 @@ dist/
 .env
 *.log
 .next/
+graphify-out/cache/
+graphify-out/.graphify_*
