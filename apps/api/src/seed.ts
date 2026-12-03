@@ -120,6 +120,11 @@ async function demoData(tenantId: string) {
   await sendQuote(prisma, ready.id, { laborCost: 55000, partsCost: 20000 });
   await answerQuote(prisma, ready.id, { kind: "APPROVE", payNow: true });
   await changeStatus(prisma, ready.id, "READY");
+  // Recordatorios ya vencidos, para ver la pantalla «Recordatorios»: la cotización de q1 lleva días sin respuesta
+  // y el equipo devuelto sin reparar cumplió 30 días sin retirarse.
+  const firstQuoteReminder = await prisma.reminder.findFirstOrThrow({ where: { orderId: q1.id, kind: "QUOTE_DAILY" }, orderBy: { dueAt: "asc" } });
+  await prisma.reminder.update({ where: { id: firstQuoteReminder.id }, data: { dueAt: new Date(Date.now() - 3_600_000) } });
+  await prisma.reminder.updateMany({ where: { orderId: ret.id, kind: "PICKUP_30D" }, data: { dueAt: new Date(Date.now() - 86_400_000) } });
 
   for (const [concept, category, amount, days] of [
     ["Tarjeta de control lavadora", "Repuestos", 45000, 18],

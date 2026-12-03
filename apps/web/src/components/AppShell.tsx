@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,12 +12,15 @@ import { Spinner } from "./ui";
 interface NavItem {
   href: string;
   label: string;
+  /** Nombre corto para la barra inferior del celular, donde no cabe el largo. */
+  short?: string;
   icon: LucideIcon;
 }
 
 const NAV: NavItem[] = [
   { href: "/", label: "Equipos", icon: LayoutGrid },
   { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
+  { href: "/recordatorios", label: "Recordatorios", short: "Avisos", icon: BellRing },
   { href: "/contabilidad", label: "Contabilidad", icon: BarChart3 },
   { href: "/gastos", label: "Gastos", icon: Receipt },
 ];
@@ -109,6 +112,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState(true);
   const [needsHelp, setNeedsHelp] = useState(0);
   const [urgent, setUrgent] = useState(0);
+  const [reminders, setReminders] = useState(0);
 
   useEffect(() => {
     api<{ username: string }>("/auth/me")
@@ -124,8 +128,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     let alive = true;
     const tick = () =>
-      Promise.all([api<{ count: number }>("/conversations/needs-help"), api<{ count: number }>("/orders/urgent")])
-        .then(([chats, orders]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setOnline(true)))
+      Promise.all([api<{ count: number }>("/conversations/needs-help"), api<{ count: number }>("/orders/urgent"), api<{ count: number }>("/reminders/count")])
+        .then(([chats, orders, recs]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setReminders(recs.count), setOnline(true)))
         .catch((e) => {
           if (!alive) return;
           if (e instanceof ApiError && e.status === 401) router.replace("/login");
@@ -142,7 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!ready) return <Spinner />;
 
   const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
-  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : href === "/" ? urgent : 0);
+  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : href === "/" ? urgent : href === "/recordatorios" ? reminders : 0);
 
   return (
     <div className="app">
@@ -184,15 +188,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Celular y tablet: barra inferior, al alcance del pulgar. La sección activa va en su cápsula violeta. */}
         <nav className="tabbar" aria-label="Principal">
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {NAV.map(({ href, label, short, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
-              <Link key={href} href={href} aria-current={active ? "page" : undefined}>
+              <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}>
                 <span className="cap">
                   <Icon size={20} strokeWidth={active ? 2.4 : 2} />
                   {badge(href) > 0 && <span className="pill">{badge(href)}</span>}
                 </span>
-                {label}
+                {short ?? label}
               </Link>
             );
           })}

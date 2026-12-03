@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { PrismaClient, Prisma } from "@prisma/client";
+import { completeReminder, countDueReminders, dismissReminder, listReminders, snoozeReminder } from "./services/reminders.js";
 import { addPhoto, deletePhoto, getPhoto, listPhotos } from "./services/photos.js";
 import { z } from "zod";
 import type { Config } from "./config.js";
@@ -330,6 +331,34 @@ export async function buildApp(
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
     await deletePhoto(prisma, s.tid, id);
+    return reply.code(204).send();
+  });
+
+  // ---------- Recordatorios (se gestionan desde el portal) ----------
+  app.get("/reminders", async (req) => {
+    const s = requireAuth(req);
+    const q = z.object({ view: z.enum(["due", "upcoming", "history"]).default("due") }).parse(req.query);
+    return listReminders(prisma, s.tid, q.view);
+  });
+  // Burbuja de la pestaña Recordatorios.
+  app.get("/reminders/count", async (req) => {
+    const s = requireAuth(req);
+    return { count: await countDueReminders(prisma, s.tid) };
+  });
+  const reminderId = (req: FastifyRequest) => z.object({ id: z.string().min(1) }).parse(req.params).id;
+  app.post("/reminders/:id/complete", async (req, reply) => {
+    const s = requireAuth(req);
+    await completeReminder(prisma, s.tid, reminderId(req));
+    return reply.code(204).send();
+  });
+  app.post("/reminders/:id/snooze", async (req) => {
+    const s = requireAuth(req);
+    const b = z.object({ days: z.number().int().min(1).max(30) }).parse(req.body);
+    return { dueAt: await snoozeReminder(prisma, s.tid, reminderId(req), b.days) };
+  });
+  app.post("/reminders/:id/dismiss", async (req, reply) => {
+    const s = requireAuth(req);
+    await dismissReminder(prisma, s.tid, reminderId(req));
     return reply.code(204).send();
   });
 

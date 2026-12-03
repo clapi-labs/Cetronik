@@ -80,6 +80,7 @@ Ingresos (abonos y saldos), gastos, utilidad, equipos reparados por tipo, devolu
 
 1. **Base (en curso; falta conectar WhatsApp y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (hecho: recepción, búsqueda, cotización, etapas, abono y fecha límite).
 2. **WhatsApp:** avisos por etapa, cotización con aprobación y regateo, recordatorios.
+   - **Recordatorios en el portal (hecho):** pestaña *Recordatorios* con Pendientes, Próximos e Historial. Los recordatorios que ya programa el sistema (cotización sin respuesta, retiro a 30 y 60 días, reciclaje) no se mandan por Telegram: se gestionan ahí (contactar por WhatsApp o llamada, *Ya lo atendí*, *Posponer* 1 a 30 días, *Descartar*; `services/reminders.ts`). Varios vencidos del mismo equipo y tipo se muestran como una sola tarea. El de reciclaje pasa el equipo a «reciclado» solo cuando se confirma desde el portal. Cuando WhatsApp esté conectado, el envío automático marcará los recordatorios como atendidos.
 3. **Portal móvil (hecho):** login, equipos, detalle e historial.
 4. **Panel contable (hecho):** ingresos, gastos, utilidad, reparados por tipo.
 5. **Pulido:** backups, reportes, despliegue.

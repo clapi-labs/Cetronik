@@ -358,11 +358,23 @@ def run(viewport, label):
             page.wait_for_timeout(700)
             assert page.locator(".kpi-main").count() == 1
 
+        @step(S("Recordatorios: lista los vencidos, atender uno lo saca de Pendientes y queda en el Historial"))
+        def _():
+            page.goto(f"{BASE}/recordatorios")
+            page.wait_for_selector(".rem")
+            before = page.locator(".rem").count()
+            assert before >= 1, before
+            page.locator(".rem").first.get_by_role("button", name="Ya lo atendí").click()
+            page.wait_for_function(f"document.querySelectorAll('.rem').length === {before - 1}")
+            page.get_by_role("button", name="Historial").click()
+            page.wait_for_selector(".rem .state:has-text('Atendido')")
+
         @step(S("la barra de navegación lleva a cada sección"))
         def _():
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
-            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos")]:
-                page.click(f"{nav} a:has-text('{label}')")
+            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Recordatorios", "/recordatorios"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos")]:
+                shown = "Avisos" if label == "Recordatorios" and nav == ".tabbar" else label  # nombre corto en la barra del celular
+                page.click(f"{nav} a:has-text('{shown}')")
                 page.wait_for_timeout(400)
                 assert page.url.rstrip("/").endswith(path.rstrip("/")) or (path == "/" and page.url == f"{BASE}/"), (label, page.url)
 

@@ -45,8 +45,8 @@
     "semantic_hash": "8c3726b78a6e1b12e0fdb8ab5d9a303d"
   },
   "README.md": {
-    "mtime": 1796278814.4864945,
-    "ast_hash": "bb2c73505c0cbffd660d1969576b981c",
+    "mtime": 1796327935.1284828,
+    "ast_hash": "b02c66f9c6c07a0506038d22b097ecfd",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796326737.5119588,
-    "ast_hash": "6e3256877b0c201576dc32282aee471e",
+    "mtime": 1796327935.127487,
+    "ast_hash": "45b624184184e2ef86728b87536ff8e8",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/app.ts": {
-    "mtime": 1796316729.3123012,
-    "ast_hash": "0c01a2cf90aa789d8784b4818afd7ac9",
+    "mtime": 1796327928.3319645,
+    "ast_hash": "805a26c9ee35ab0b3a0f964a0bda4161",
     "semantic_hash": ""
   },
   "apps/api/src/auth/password.ts": {
@@ -115,8 +115,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/seed.ts": {
-    "mtime": 1796274384.756776,
-    "ast_hash": "6f59275437de4dbce453c705b349b6af",
+    "mtime": 1796327928.332965,
+    "ast_hash": "eb211bf2772ad8d263db98a6dea70f8c",
     "semantic_hash": ""
   },
   "apps/api/src/services/dashboard.ts": {
@@ -170,8 +170,8 @@
     "semantic_hash": "15b52fae64e06928de4db50a1f818ad7"
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1796274384.7597768,
-    "ast_hash": "f7b2b76562483e62b2c472e745fc9a13",
+    "mtime": 1796327928.3339643,
+    "ast_hash": "ae6293fb8bb11d4c934dbca7bc90f3a4",
     "semantic_hash": ""
   },
   "apps/web/src/components/DailyChart.tsx": {
@@ -195,8 +195,8 @@
     "semantic_hash": "efb2468bf5fe448bd5e30cf9719f7518"
   },
   "apps/web/src/lib/types.ts": {
-    "mtime": 1796316780.5085006,
-    "ast_hash": "0769cba5b77a7f923fbee44a43c676b1",
+    "mtime": 1796327928.3349645,
+    "ast_hash": "b816efac0f0e14e7b25add4efb5f4195",
     "semantic_hash": ""
   },
   "apps/web/src/lib/useApi.ts": {
@@ -280,8 +280,8 @@
     "semantic_hash": "e4bc634edbfe79d7b70abae04ae73fda"
   },
   "docs/e2e-check.py": {
-    "mtime": 1796274393.186648,
-    "ast_hash": "385bbf90eb5431832f6dd9c771954a61",
+    "mtime": 1796327928.3349645,
+    "ast_hash": "10e9f2d0930b0ea1fd1ee1bc937fbbd2",
     "semantic_hash": ""
   },
   "docs/responsive-check.py": {
@@ -572,6 +572,21 @@
   "apps/api/src/services/digest.ts": {
     "mtime": 1796326707.1873682,
     "ast_hash": "13b20c26f3daa1d413827afa237c6c49",
+    "semantic_hash": ""
+  },
+  "apps/api/src/reminders.test.ts": {
+    "mtime": 1796327176.9317224,
+    "ast_hash": "c6adef6034dc00d75eb8edc160bc1dab",
+    "semantic_hash": ""
+  },
+  "apps/api/src/services/reminders.ts": {
+    "mtime": 1796327138.3216329,
+    "ast_hash": "37032bda4c02f5d20a49031f168beb42",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/(app)/recordatorios/page.tsx": {
+    "mtime": 1796327222.5301304,
+    "ast_hash": "b779ad8eeee298c04fb3f81d4a11a4f3",
     "semantic_hash": ""
   }
 }

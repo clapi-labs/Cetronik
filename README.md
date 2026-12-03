@@ -28,6 +28,8 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 - **Marca**: predominan el azul (#0049AF), el negro y el gris de Cetronik; CLAPI firma como **CLAPI SOLUTIONS** (logotipo en la cabecera, el riel y el login).
 - Datos de demostración: `DEMO_PASSWORD=... npm run seed -- --demo --reset-demo` (usuario `demo`; solo toca el negocio demo).
 
+- **Recordatorios** (`/recordatorios`): tareas de seguimiento (cotización sin respuesta, equipo sin retirar a los 30 y 60 días, reciclaje). Pendientes, Próximos e Historial; desde cada una se escribe por WhatsApp o se llama al cliente y se marca *Ya lo atendí*, *Posponer* o *Descartar*. La burbuja del menú cuenta los pendientes. Todo se gestiona en el portal, no por Telegram.
+
 ## Bot de Telegram
 
 Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.

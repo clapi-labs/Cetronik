@@ -269,8 +269,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_prisma_client",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "@prisma/client"
     },
     {
@@ -280,8 +280,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "prisma_client",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "@prisma/client"
     },
     {
@@ -907,8 +907,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_app_test",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "app.test.ts"
     },
     {
@@ -918,8 +918,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_app_test_prisma",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "prisma"
     },
     {
@@ -929,8 +929,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_app_test_secret",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "secret"
     },
     {
@@ -940,8 +940,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_app_test_suffix",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "suffix"
     },
     {
@@ -951,8 +951,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_app_test_customer",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "customer"
     },
     {
@@ -962,8 +962,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_app_test_today",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "today"
     },
     {
@@ -973,8 +973,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_app_test_login",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "login()"
     },
     {
@@ -984,8 +984,8 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "apps_api_src_app_test_get",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "get()"
     },
     {
@@ -995,63 +995,63 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_app",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "app.ts"
     },
     {
       "label": "fastify",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_app_fastify",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "fastify"
     },
     {
       "label": "FastifyRequest",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_app_fastifyrequest",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "fastifyrequest"
     },
     {
       "label": "day",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_app_day",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "day"
     },
     {
       "label": "SAFE_METHODS",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_app_safe_methods",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "safe_methods"
     },
     {
       "label": "buildApp()",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L33",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_app_buildapp",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "buildapp()"
     },
     {
@@ -1061,8 +1061,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_test",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "loginthrottle.test.ts"
     },
     {
@@ -1072,8 +1072,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "loginthrottle.ts"
     },
     {
@@ -1083,8 +1083,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_entry",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "entry"
     },
     {
@@ -1094,8 +1094,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "loginthrottle"
     },
     {
@@ -1105,8 +1105,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_retryafter",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": ".retryafter()"
     },
     {
@@ -1116,8 +1116,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_fail",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": ".fail()"
     },
     {
@@ -1127,8 +1127,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_succeed",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": ".succeed()"
     },
     {
@@ -1138,8 +1138,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_prune",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": ".prune()"
     },
     {
@@ -1149,8 +1149,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_password",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "password.ts"
     },
     {
@@ -1160,8 +1160,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_scrypt",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "scrypt"
     },
     {
@@ -1171,8 +1171,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_hashpassword",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "hashpassword()"
     },
     {
@@ -1182,8 +1182,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_verifypassword",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "verifypassword()"
     },
     {
@@ -1193,8 +1193,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_passwordproblem",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "passwordproblem()"
     },
     {
@@ -1204,8 +1204,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_session",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "session.ts"
     },
     {
@@ -1215,8 +1215,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sessionpayload",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "sessionpayload"
     },
     {
@@ -1226,8 +1226,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_b64",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "b64()"
     },
     {
@@ -1237,8 +1237,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sign",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "sign()"
     },
     {
@@ -1248,8 +1248,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_createsession",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "createsession()"
     },
     {
@@ -1259,8 +1259,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_readsession",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 36,
+      "community_name": "app.test.ts",
       "norm_label": "readsession()"
     },
     {
@@ -1270,8 +1270,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "engine.test.ts"
     },
     {
@@ -1281,8 +1281,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_prisma",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "prisma"
     },
     {
@@ -1292,8 +1292,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_suffix",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "suffix"
     },
     {
@@ -1303,8 +1303,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_chat",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "chat()"
     },
     {
@@ -1314,8 +1314,8 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_chatfor",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "chatfor()"
     },
     {
@@ -1325,8 +1325,8 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_person",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "person()"
     },
     {
@@ -1336,8 +1336,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_mk",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "mk()"
     },
     {
@@ -1347,8 +1347,8 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_test_money",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "money()"
     },
     {
@@ -1369,8 +1369,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_bot_engine_botdeps",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "botdeps"
     },
     {
@@ -1743,8 +1743,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_test",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "intent.test.ts"
     },
     {
@@ -1754,8 +1754,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_test_ok",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "ok()"
     },
     {
@@ -1765,8 +1765,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_test_one",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "one()"
     },
     {
@@ -1776,8 +1776,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_test_err",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "err()"
     },
     {
@@ -1787,8 +1787,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "intent.ts"
     },
     {
@@ -1798,8 +1798,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_intent",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "intent"
     },
     {
@@ -1809,8 +1809,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_instruction",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "instruction"
     },
     {
@@ -1820,8 +1820,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_lineresult",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "lineresult"
     },
     {
@@ -1831,8 +1831,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_norm",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "norm()"
     },
     {
@@ -1842,8 +1842,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_amounts",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "amounts()"
     },
     {
@@ -1853,8 +1853,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_amountafter",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "amountafter()"
     },
     {
@@ -1864,8 +1864,8 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_findordercodes",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "findordercodes()"
     },
     {
@@ -1875,8 +1875,8 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_parseinstruction",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parseinstruction()"
     },
     {
@@ -1897,8 +1897,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_test",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parse.test.ts"
     },
     {
@@ -1908,8 +1908,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parse.ts"
     },
     {
@@ -1919,8 +1919,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_norm",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "norm()"
     },
     {
@@ -1930,8 +1930,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_parsemoney",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parsemoney()"
     },
     {
@@ -1941,8 +1941,8 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_parseyesno",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parseyesno()"
     },
     {
@@ -1952,8 +1952,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_isskip",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "isskip()"
     },
     {
@@ -1963,8 +1963,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_weekdays",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "weekdays"
     },
     {
@@ -1974,8 +1974,8 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_adddays",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "adddays()"
     },
     {
@@ -1985,8 +1985,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_parseday",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parseday()"
     },
     {
@@ -1996,8 +1996,8 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_parseordercode",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parseordercode()"
     },
     {
@@ -2007,8 +2007,8 @@
       "source_location": "L92",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_cleantext",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "cleantext()"
     },
     {
@@ -2018,8 +2018,8 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_splitnameandphone",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "splitnameandphone()"
     },
     {
@@ -2161,8 +2161,8 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "apps_api_src_bot_scenarios_test_newctx",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "newctx()"
     },
     {
@@ -2238,8 +2238,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_src_bot_telegram_telegramapi",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "telegramapi"
     },
     {
@@ -2249,8 +2249,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_bot_telegram_telegramapi_send",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": ".send()"
     },
     {
@@ -2260,8 +2260,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_bot_telegram_telegramapi_downloadfile",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": ".downloadfile()"
     },
     {
@@ -2315,8 +2315,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_test",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "template.test.ts"
     },
     {
@@ -2326,8 +2326,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_bot_template",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "template.ts"
     },
     {
@@ -2337,8 +2337,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_template",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "template"
     },
     {
@@ -2348,8 +2348,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_template_help",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "template_help"
     },
     {
@@ -2359,8 +2359,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_field",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "field"
     },
     {
@@ -2370,8 +2370,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_norm",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "norm()"
     },
     {
@@ -2381,8 +2381,8 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_keys",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "keys"
     },
     {
@@ -2392,8 +2392,8 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_rawrecord",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "rawrecord"
     },
     {
@@ -2403,8 +2403,8 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_looksliketemplate",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "looksliketemplate()"
     },
     {
@@ -2414,8 +2414,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_parsetemplate",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parsetemplate()"
     },
     {
@@ -2425,8 +2425,8 @@
       "source_location": "L112",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_parsedregistration",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "parsedregistration"
     },
     {
@@ -2436,8 +2436,8 @@
       "source_location": "L129",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_blank",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "blank()"
     },
     {
@@ -2447,8 +2447,8 @@
       "source_location": "L132",
       "_origin": "ast",
       "id": "apps_api_src_bot_template_validaterecord",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "validaterecord()"
     },
     {
@@ -2535,8 +2535,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_text",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "text()"
     },
     {
@@ -2634,8 +2634,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_digest_test",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "digest.test.ts"
     },
     {
@@ -2645,8 +2645,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_prisma",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "prisma"
     },
     {
@@ -2656,8 +2656,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_suffix",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "suffix"
     },
     {
@@ -2667,8 +2667,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_todaystr",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "todaystr"
     },
     {
@@ -2678,8 +2678,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_at",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "at()"
     },
     {
@@ -2689,8 +2689,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_shift",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "shift()"
     },
     {
@@ -2700,8 +2700,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_fakeapi",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "fakeapi()"
     },
     {
@@ -2711,8 +2711,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_digest_test_tenant",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "tenant()"
     },
     {
@@ -2722,8 +2722,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "businesshours.ts"
     },
     {
@@ -2733,8 +2733,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_tobogota",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "tobogota()"
     },
     {
@@ -2744,8 +2744,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_frombogota",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "frombogota()"
     },
     {
@@ -2755,8 +2755,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_iswithinbusinesshours",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "iswithinbusinesshours()"
     },
     {
@@ -2766,8 +2766,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_nextbusinesswindow",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "nextbusinesswindow()"
     },
     {
@@ -2777,8 +2777,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_domain_test",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "domain.test.ts"
     },
     {
@@ -2788,8 +2788,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_domain_domain_test_co",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "co()"
     },
     {
@@ -2799,8 +2799,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "ordercode.ts"
     },
     {
@@ -2810,8 +2810,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_parsecode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "parsecode()"
     },
     {
@@ -2821,8 +2821,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_formatcode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "formatcode()"
     },
     {
@@ -2832,8 +2832,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextcode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "nextcode()"
     },
     {
@@ -2843,8 +2843,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextavailablecode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "nextavailablecode()"
     },
     {
@@ -2854,8 +2854,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_normalizecode",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "normalizecode()"
     },
     {
@@ -2865,8 +2865,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "orderstatus.ts"
     },
     {
@@ -2876,8 +2876,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_order_statuses",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "order_statuses"
     },
     {
@@ -2887,8 +2887,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_orderstatus",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "orderstatus"
     },
     {
@@ -2909,8 +2909,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_cantransition",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "cantransition()"
     },
     {
@@ -2920,8 +2920,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_allowedtransitions",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "allowedtransitions()"
     },
     {
@@ -2953,8 +2953,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isawaitingquoteanswer",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "isawaitingquoteanswer()"
     },
     {
@@ -2980,15 +2980,15 @@
       "norm_label": "normalizecolombianmobile()"
     },
     {
-      "label": "reminders.ts",
+      "label": "domain/reminders.ts",
       "file_type": "code",
       "source_file": "apps/api/src/domain/reminders.ts",
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
-      "norm_label": "reminders.ts"
+      "community": 38,
+      "community_name": "flows.test.ts",
+      "norm_label": "domain/reminders.ts"
     },
     {
       "label": "quoteReminderTimes()",
@@ -2997,8 +2997,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_quoteremindertimes",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "quoteremindertimes()"
     },
     {
@@ -3008,8 +3008,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_pickupreminderkind",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "pickupreminderkind"
     },
     {
@@ -3019,8 +3019,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_pickupreminders",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "pickupreminders()"
     },
     {
@@ -3030,8 +3030,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "rules.exhaustive.test.ts"
     },
     {
@@ -3041,8 +3041,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bog",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "bog()"
     },
     {
@@ -3052,8 +3052,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bogparts",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "bogparts()"
     },
     {
@@ -3085,8 +3085,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgency",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 35,
+      "community_name": "engine.test.ts",
       "norm_label": "urgency"
     },
     {
@@ -3173,8 +3173,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_errors",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "errors.ts"
     },
     {
@@ -3184,8 +3184,8 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "apps_api_src_errors_domainerror",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "domainerror"
     },
     {
@@ -3195,8 +3195,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_errors_notfounderror",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "notfounderror"
     },
     {
@@ -3206,8 +3206,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "http.flows.test.ts"
     },
     {
@@ -3217,8 +3217,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_prisma",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -3228,8 +3228,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_secret",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "secret"
     },
     {
@@ -3239,8 +3239,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_suffix",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -3250,8 +3250,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_biz",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "biz"
     },
     {
@@ -3261,8 +3261,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_customer",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customer"
     },
     {
@@ -3272,8 +3272,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dev",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "dev()"
     },
     {
@@ -3283,8 +3283,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dayfromnow",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "dayfromnow()"
     },
     {
@@ -3294,8 +3294,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_call",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "call()"
     },
     {
@@ -3360,8 +3360,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "templates.ts"
     },
     {
@@ -3371,8 +3371,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_cop",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "cop"
     },
     {
@@ -3382,8 +3382,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_money",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "money()"
     },
     {
@@ -3393,8 +3393,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_messagecontext",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "messagecontext"
     },
     {
@@ -3404,8 +3404,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_builtmessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "builtmessage"
     },
     {
@@ -3415,8 +3415,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_firstname",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "firstname()"
     },
     {
@@ -3426,8 +3426,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_device",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "device()"
     },
     {
@@ -3437,8 +3437,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_hello",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "hello()"
     },
     {
@@ -3448,8 +3448,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_receptionmessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "receptionmessage()"
     },
     {
@@ -3459,8 +3459,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quotemessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "quotemessage()"
     },
     {
@@ -3470,8 +3470,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quoteremindermessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "quoteremindermessage()"
     },
     {
@@ -3481,8 +3481,8 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_returnmessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "returnmessage()"
     },
     {
@@ -3492,8 +3492,8 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_readymessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "readymessage()"
     },
     {
@@ -3503,8 +3503,8 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_deliveredmessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "deliveredmessage()"
     },
     {
@@ -3514,8 +3514,8 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupremindermessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "pickupremindermessage()"
     },
     {
@@ -3525,8 +3525,8 @@
       "source_location": "L96",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupfinalmessage",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "pickupfinalmessage()"
     },
     {
@@ -3629,14 +3629,69 @@
       "norm_label": "bot()"
     },
     {
+      "label": "reminders.test.ts",
+      "file_type": "code",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "apps_api_src_reminders_test",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "reminders.test.ts"
+    },
+    {
+      "label": "prisma",
+      "file_type": "code",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "apps_api_src_reminders_test_prisma",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "prisma"
+    },
+    {
+      "label": "suffix",
+      "file_type": "code",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "apps_api_src_reminders_test_suffix",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "suffix"
+    },
+    {
+      "label": "tenant()",
+      "file_type": "code",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "apps_api_src_reminders_test_tenant",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "tenant()"
+    },
+    {
+      "label": "login()",
+      "file_type": "code",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L167",
+      "_origin": "ast",
+      "id": "apps_api_src_reminders_test_login",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "login()"
+    },
+    {
       "label": "seed.ts",
       "file_type": "code",
       "source_file": "apps/api/src/seed.ts",
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_seed",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "seed.ts"
     },
     {
@@ -3646,8 +3701,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_seed_prisma",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -3657,8 +3712,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_seed_wantsdemo",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "wantsdemo"
     },
     {
@@ -3668,8 +3723,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_seed_ensuretenant",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "ensuretenant()"
     },
     {
@@ -3679,19 +3734,19 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "apps_api_src_seed_demodata",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "demodata()"
     },
     {
       "label": "resetDemo()",
       "file_type": "code",
       "source_file": "apps/api/src/seed.ts",
-      "source_location": "L148",
+      "source_location": "L153",
       "_origin": "ast",
       "id": "apps_api_src_seed_resetdemo",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "resetdemo()"
     },
     {
@@ -3756,8 +3811,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "conversations.ts"
     },
     {
@@ -3767,8 +3822,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_db",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "db"
     },
     {
@@ -3778,8 +3833,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessageinput",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "recordmessageinput"
     },
     {
@@ -3811,8 +3866,8 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_conversationlistitem",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "conversationlistitem"
     },
     {
@@ -3822,8 +3877,8 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_listconversations",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "listconversations()"
     },
     {
@@ -3833,8 +3888,8 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_getthread",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "getthread()"
     },
     {
@@ -3844,8 +3899,8 @@
       "source_location": "L165",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_updateconversation",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "updateconversation()"
     },
     {
@@ -3855,8 +3910,8 @@
       "source_location": "L186",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_sendagentmessage",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 34,
+      "community_name": "app.ts",
       "norm_label": "sendagentmessage()"
     },
     {
@@ -3866,8 +3921,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "dashboard.ts"
     },
     {
@@ -3877,8 +3932,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_bogotaday",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "bogotaday()"
     },
     {
@@ -3888,8 +3943,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_startofbogotaday",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "startofbogotaday()"
     },
     {
@@ -3899,8 +3954,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboardrange",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "dashboardrange"
     },
     {
@@ -3910,8 +3965,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboard",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "dashboard"
     },
     {
@@ -3921,8 +3976,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_getdashboard",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "getdashboard()"
     },
     {
@@ -3932,8 +3987,8 @@
       "source_location": "L115",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_sum",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "sum()"
     },
     {
@@ -3954,8 +4009,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_services_digest_bogotahour",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "bogotahour()"
     },
     {
@@ -3976,8 +4031,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_services_digest_sendmorningdigests",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "sendmorningdigests()"
     },
     {
@@ -4174,8 +4229,8 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_createorder",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 32,
+      "community_name": "scenarios.test.ts",
       "norm_label": "createorder()"
     },
     {
@@ -4240,8 +4295,8 @@
       "source_location": "L254",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setneededby",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "setneededby()"
     },
     {
@@ -4416,8 +4471,8 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "apps_api_src_services_photos_deletephoto",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "deletephoto()"
     },
     {
@@ -4482,8 +4537,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "privacy.ts"
     },
     {
@@ -4493,8 +4548,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_db",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "db"
     },
     {
@@ -4504,8 +4559,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_consent_channels",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "consent_channels"
     },
     {
@@ -4515,8 +4570,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_consentchannel",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "consentchannel"
     },
     {
@@ -4537,8 +4592,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_closed",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "closed"
     },
     {
@@ -4548,8 +4603,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_recordconsent",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "recordconsent()"
     },
     {
@@ -4559,8 +4614,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_exportcustomerdata",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "exportcustomerdata()"
     },
     {
@@ -4570,8 +4625,8 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_anonymizecustomer",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "anonymizecustomer()"
     },
     {
@@ -4581,8 +4636,8 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_customersdueforanonymization",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 45,
+      "community_name": "privacy.ts",
       "norm_label": "customersdueforanonymization()"
     },
     {
@@ -4672,6 +4727,171 @@
       "community": 38,
       "community_name": "flows.test.ts",
       "norm_label": "answerquote()"
+    },
+    {
+      "label": "services/reminders.ts",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "services/reminders.ts"
+    },
+    {
+      "label": "ReminderView",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_reminderview",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "reminderview"
+    },
+    {
+      "label": "ReminderState",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_reminderstate",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "reminderstate"
+    },
+    {
+      "label": "Row",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_row",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "row"
+    },
+    {
+      "label": "ReminderItem",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L35",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_reminderitem",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "reminderitem"
+    },
+    {
+      "label": "toItem()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_toitem",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "toitem()"
+    },
+    {
+      "label": "onePerOrderAndKind()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_oneperorderandkind",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "oneperorderandkind()"
+    },
+    {
+      "label": "pendingOf()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L78",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_pendingof",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "pendingof()"
+    },
+    {
+      "label": "listReminders()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L80",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_listreminders",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "listreminders()"
+    },
+    {
+      "label": "countDueReminders()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L95",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_countduereminders",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "countduereminders()"
+    },
+    {
+      "label": "pendingOrThrow()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L100",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_pendingorthrow",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "pendingorthrow()"
+    },
+    {
+      "label": "LABEL",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L108",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_label",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "label"
+    },
+    {
+      "label": "completeReminder()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L119",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_completereminder",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "completereminder()"
+    },
+    {
+      "label": "snoozeReminder()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L136",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_snoozereminder",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "snoozereminder()"
+    },
+    {
+      "label": "dismissReminder()",
+      "file_type": "code",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L148",
+      "_origin": "ast",
+      "id": "apps_api_src_services_reminders_dismissreminder",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
+      "norm_label": "dismissreminder()"
     },
     {
       "label": "services.test.ts",
@@ -5939,6 +6159,94 @@
       "norm_label": "equipospage()"
     },
     {
+      "label": "recordatorios/page.tsx",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "recordatorios/page.tsx"
+    },
+    {
+      "label": "VIEWS",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_views",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "views"
+    },
+    {
+      "label": "TITLE",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_title",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "title"
+    },
+    {
+      "label": "firstName()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_firstname",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "firstname()"
+    },
+    {
+      "label": "device()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_device",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "device()"
+    },
+    {
+      "label": "hint()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L27",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_hint",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "hint()"
+    },
+    {
+      "label": "stateText()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L41",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_statetext",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "statetext()"
+    },
+    {
+      "label": "RecordatoriosPage()",
+      "file_type": "code",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L44",
+      "_origin": "ast",
+      "id": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "recordatoriospage()"
+    },
+    {
       "label": "app/layout.tsx",
       "file_type": "code",
       "source_file": "apps/web/src/app/layout.tsx",
@@ -6041,7 +6349,7 @@
       "label": "NAV",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L18",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_nav",
       "community": 0,
@@ -6052,7 +6360,7 @@
       "label": "isActive()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L25",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_isactive",
       "community": 0,
@@ -6063,7 +6371,7 @@
       "label": "Signature()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L29",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_signature",
       "community": 0,
@@ -6074,7 +6382,7 @@
       "label": "ClientLogo()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L39",
+      "source_location": "L42",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_clientlogo",
       "community": 0,
@@ -6085,7 +6393,7 @@
       "label": "LiveStatus()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_livestatus",
       "community": 0,
@@ -6096,7 +6404,7 @@
       "label": "ClientMenu()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L55",
+      "source_location": "L58",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_clientmenu",
       "community": 0,
@@ -6107,7 +6415,7 @@
       "label": "AppShell()",
       "file_type": "code",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L105",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_appshell",
       "community": 0,
@@ -6198,8 +6506,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_web_src_components_photos_photosrc",
-      "community": 48,
-      "community_name": "lib/format.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "photosrc()"
     },
     {
@@ -6594,8 +6902,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_web_src_lib_types_urgency",
-      "community": 51,
-      "community_name": "types.ts",
+      "community": 48,
+      "community_name": "lib/format.ts",
       "norm_label": "urgency"
     },
     {
@@ -6696,6 +7004,50 @@
       "community": 51,
       "community_name": "types.ts",
       "norm_label": "threadresponse"
+    },
+    {
+      "label": "ReminderKind",
+      "file_type": "code",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L121",
+      "_origin": "ast",
+      "id": "apps_web_src_lib_types_reminderkind",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "reminderkind"
+    },
+    {
+      "label": "ReminderView",
+      "file_type": "code",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L122",
+      "_origin": "ast",
+      "id": "apps_web_src_lib_types_reminderview",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "reminderview"
+    },
+    {
+      "label": "ReminderItem",
+      "file_type": "code",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L124",
+      "_origin": "ast",
+      "id": "apps_web_src_lib_types_reminderitem",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "reminderitem"
+    },
+    {
+      "label": "RemindersResponse",
+      "file_type": "code",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L135",
+      "_origin": "ast",
+      "id": "apps_web_src_lib_types_remindersresponse",
+      "community": 51,
+      "community_name": "types.ts",
+      "norm_label": "remindersresponse"
     },
     {
       "label": "useApi.ts",
@@ -8268,8 +8620,8 @@
       "author": null,
       "contributor": null,
       "rationale": "Cinta escrita a mano sobre el equipo; vuelve a A-00 saltando los c\u00f3digos en uso.",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "codigo de orden a-00 ... z-99",
       "id": "order_code_rule"
     },
@@ -8312,8 +8664,8 @@
       "author": null,
       "contributor": null,
       "rationale": "Al d\u00eda 60 se avisa que, sin retiro en 24 horas, el equipo va a reciclaje.",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "recordatorios de retiro a 30 y 60 dias",
       "id": "pickup_reminders_rule"
     },
@@ -8326,8 +8678,8 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "recordatorios diarios de cotizacion (5 dias)",
       "id": "quote_reminders_rule"
     },
@@ -8340,8 +8692,8 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "horario de avisos: lunes a viernes 9:30-18:00 colombia",
       "id": "business_hours_rule"
     },
@@ -8355,8 +8707,8 @@
       "author": null,
       "contributor": null,
       "rationale": "El sistema marca la orden como reciclada solo; Daniel no confirma nada.",
-      "community": 1,
-      "community_name": "Reglas del negocio y plantillas",
+      "community": 38,
+      "community_name": "flows.test.ts",
       "norm_label": "reciclaje automatico 24 h tras el aviso final",
       "id": "auto_recycle_rule"
     },
@@ -8847,6 +9199,42 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_services_quotes_sendquote",
+      "target": "apps_api_package_dependencies_prisma_client"
+    },
+    {
+      "relation": "references",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L120",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_completereminder",
+      "target": "apps_api_package_dependencies_prisma_client"
+    },
+    {
+      "relation": "references",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L149",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_dismissreminder",
+      "target": "apps_api_package_dependencies_prisma_client"
+    },
+    {
+      "relation": "references",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L138",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_snoozereminder",
       "target": "apps_api_package_dependencies_prisma_client"
     },
     {
@@ -9646,7 +10034,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9657,7 +10045,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9668,7 +10056,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9679,7 +10067,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9690,7 +10078,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9702,7 +10090,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9714,7 +10102,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L9",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9726,7 +10114,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9738,7 +10126,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9750,7 +10138,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9762,7 +10150,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9774,7 +10162,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9786,7 +10174,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9798,7 +10186,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9810,7 +10198,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9822,7 +10210,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9834,7 +10222,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9846,7 +10234,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9858,7 +10246,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9870,7 +10258,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9882,7 +10270,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9894,7 +10282,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9906,7 +10294,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9918,7 +10306,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9930,7 +10318,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9942,7 +10330,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9954,7 +10342,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9966,7 +10354,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9978,7 +10366,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -9990,7 +10378,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10002,7 +10390,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10014,7 +10402,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10026,7 +10414,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10038,7 +10426,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10050,7 +10438,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10062,7 +10450,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10074,7 +10462,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10086,7 +10474,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10098,7 +10486,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10110,7 +10498,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10122,7 +10510,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10134,7 +10522,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10146,7 +10534,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10158,7 +10546,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10170,7 +10558,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10182,7 +10570,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -10194,11 +10582,83 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
       "target": "apps_api_src_services_photos_listphotos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders_completereminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders_countduereminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders_dismissreminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders_listreminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app",
+      "target": "apps_api_src_services_reminders_snoozereminder",
       "confidence_score": 1.0
     },
     {
@@ -10246,6 +10706,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_photos_test",
+      "target": "apps_api_src_app",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
       "target": "apps_api_src_app",
       "confidence_score": 1.0
     },
@@ -10278,7 +10750,7 @@
       "context": "field",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_fastifyrequest",
@@ -10291,7 +10763,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L55",
+      "source_location": "L56",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10303,7 +10775,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L111",
+      "source_location": "L112",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10315,7 +10787,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L102",
+      "source_location": "L103",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10327,7 +10799,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L115",
+      "source_location": "L116",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10339,7 +10811,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L154",
+      "source_location": "L155",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10351,7 +10823,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L149",
+      "source_location": "L150",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10363,7 +10835,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L109",
+      "source_location": "L110",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10375,7 +10847,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L86",
+      "source_location": "L87",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10387,7 +10859,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10399,7 +10871,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L73",
+      "source_location": "L74",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10411,7 +10883,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L371",
+      "source_location": "L400",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10423,7 +10895,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L237",
+      "source_location": "L238",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10435,7 +10907,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L186",
+      "source_location": "L187",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10447,7 +10919,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L175",
+      "source_location": "L176",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10459,7 +10931,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L353",
+      "source_location": "L382",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10471,7 +10943,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L339",
+      "source_location": "L368",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10483,7 +10955,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L371",
+      "source_location": "L400",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10495,7 +10967,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L363",
+      "source_location": "L392",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10507,7 +10979,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L175",
+      "source_location": "L176",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10519,7 +10991,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L384",
+      "source_location": "L413",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10531,7 +11003,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L382",
+      "source_location": "L411",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10543,7 +11015,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L195",
+      "source_location": "L196",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10555,7 +11027,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L218",
+      "source_location": "L219",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10567,7 +11039,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L312",
+      "source_location": "L313",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10579,7 +11051,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L332",
+      "source_location": "L333",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10591,7 +11063,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L319",
+      "source_location": "L320",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -10603,11 +11075,71 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L296",
+      "source_location": "L297",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
       "target": "apps_api_src_services_photos_listphotos"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L351",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app_buildapp",
+      "target": "apps_api_src_services_reminders_completereminder"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L346",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app_buildapp",
+      "target": "apps_api_src_services_reminders_countduereminders"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L361",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app_buildapp",
+      "target": "apps_api_src_services_reminders_dismissreminder"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L341",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app_buildapp",
+      "target": "apps_api_src_services_reminders_listreminders"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/app.ts",
+      "source_location": "L357",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_app_buildapp",
+      "target": "apps_api_src_services_reminders_snoozereminder"
     },
     {
       "relation": "imports",
@@ -10654,6 +11186,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_photos_test",
+      "target": "apps_api_src_app_buildapp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
       "target": "apps_api_src_app_buildapp",
       "confidence_score": 1.0
     },
@@ -10891,6 +11435,18 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_auth_password",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/seed.ts",
       "source_location": "L16",
       "weight": 1.0,
@@ -10993,6 +11549,30 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_photos_test_login",
+      "target": "apps_api_src_auth_password_hashpassword"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_auth_password_hashpassword",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L170",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test_login",
       "target": "apps_api_src_auth_password_hashpassword"
     },
     {
@@ -15419,7 +15999,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "apps/api/src/seed.ts",
-      "source_location": "L138",
+      "source_location": "L143",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_seed_demodata",
@@ -15820,6 +16400,18 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_domain_businesshours",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/services/conversations.ts",
       "source_location": "L2",
       "weight": 1.0,
@@ -15849,6 +16441,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_services_flows_test",
+      "target": "apps_api_src_domain_businesshours",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
       "target": "apps_api_src_domain_businesshours",
       "confidence_score": 1.0
     },
@@ -15921,6 +16525,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_domain_rules_exhaustive_test",
+      "target": "apps_api_src_domain_businesshours_iswithinbusinesshours",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
       "target": "apps_api_src_domain_businesshours_iswithinbusinesshours",
       "confidence_score": 1.0
     },
@@ -16052,6 +16668,30 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_services_conversations_updateconversation",
+      "target": "apps_api_src_domain_businesshours_nextbusinesswindow"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_domain_businesshours_nextbusinesswindow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L140",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_snoozereminder",
       "target": "apps_api_src_domain_businesshours_nextbusinesswindow"
     },
     {
@@ -17801,6 +18441,18 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_errors",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "inherits",
       "context": "type",
       "confidence": "EXTRACTED",
@@ -17900,6 +18552,18 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_errors_domainerror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/services/services.test.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -17965,6 +18629,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_services_quotes",
+      "target": "apps_api_src_errors_notfounderror",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
       "target": "apps_api_src_errors_notfounderror",
       "confidence_score": 1.0
     },
@@ -19148,6 +19824,194 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L167",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_reminders_test_login",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_reminders_test_prisma",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_reminders_test_suffix",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_reminders_test_tenant",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_orders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_orders_changestatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_orders_createorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders_completereminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders_countduereminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders_dismissreminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders_listreminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test",
+      "target": "apps_api_src_services_reminders_snoozereminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L168",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test_login",
+      "target": "apps_api_src_reminders_test_tenant",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test_tenant",
+      "target": "apps_api_src_services_orders_changestatus",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/reminders.test.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_reminders_test_tenant",
+      "target": "apps_api_src_services_orders_createorder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/seed.ts",
       "source_location": "L54",
       "weight": 1.0,
@@ -19182,7 +20046,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/seed.ts",
-      "source_location": "L148",
+      "source_location": "L153",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_seed",
@@ -19349,7 +20213,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/seed.ts",
-      "source_location": "L138",
+      "source_location": "L143",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_seed_demodata",
@@ -19361,7 +20225,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/seed.ts",
-      "source_location": "L143",
+      "source_location": "L148",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_seed_demodata",
@@ -20750,6 +21614,18 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_orders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/services/services.test.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -21032,6 +21908,30 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_services_quotes_sendquote",
+      "target": "apps_api_src_services_orders_transition"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_orders_transition",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L128",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_completereminder",
       "target": "apps_api_src_services_orders_transition"
     },
     {
@@ -21627,6 +22527,244 @@
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
       "target": "apps_api_src_services_quotes_answerquote",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L119",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_completereminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L95",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_countduereminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L148",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_dismissreminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L108",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_label",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L80",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_listreminders",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L68",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_oneperorderandkind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L78",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_pendingof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L100",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_pendingorthrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_reminderitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_reminderstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_reminderview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_row",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L136",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_snoozereminder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders",
+      "target": "apps_api_src_services_reminders_toitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L85",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_listreminders",
+      "target": "apps_api_src_services_reminders_toitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L82",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_listreminders",
+      "target": "apps_api_src_services_reminders_oneperorderandkind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L96",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_countduereminders",
+      "target": "apps_api_src_services_reminders_pendingof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L81",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_listreminders",
+      "target": "apps_api_src_services_reminders_pendingof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L121",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_completereminder",
+      "target": "apps_api_src_services_reminders_pendingorthrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L150",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_dismissreminder",
+      "target": "apps_api_src_services_reminders_pendingorthrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/reminders.ts",
+      "source_location": "L139",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_reminders_snoozereminder",
+      "target": "apps_api_src_services_reminders_pendingorthrow",
       "confidence_score": 1.0
     },
     {
@@ -24590,6 +25728,419 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_device",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_firstname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_hint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L41",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_statetext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_title",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_app_app_recordatorios_page_views",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_components_ui",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_components_ui_errorbox",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_components_ui_spinner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_components_ui_tape",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_api",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_api_api",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_format",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_format_datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_format_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_format_phonelabel",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_format_walink",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_types",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_types_reminderitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_types_reminderkind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_types_remindersresponse",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_types_reminderview",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_useapi",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page",
+      "target": "apps_web_src_lib_useapi_useapi",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L67",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_app_app_recordatorios_page_views"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L28",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_hint",
+      "target": "apps_web_src_app_app_recordatorios_page_firstname",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L108",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_app_app_recordatorios_page_device",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_hint",
+      "target": "apps_web_src_lib_format_money",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L117",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_app_app_recordatorios_page_hint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L110",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_app_app_recordatorios_page_statetext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L42",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_statetext",
+      "target": "apps_web_src_lib_format_datetime",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L115",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_lib_format_phonelabel"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L124",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_lib_format_walink"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "apps/web/src/app/(app)/recordatorios/page.tsx",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_recordatorios_page_recordatoriospage",
+      "target": "apps_web_src_lib_useapi_useapi"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/web/src/app/layout.tsx",
       "source_location": "L10",
       "weight": 1.0,
@@ -24718,7 +26269,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L105",
+      "source_location": "L108",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24729,7 +26280,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24740,7 +26291,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L55",
+      "source_location": "L58",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24751,7 +26302,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L25",
+      "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24762,7 +26313,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L45",
+      "source_location": "L48",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24773,7 +26324,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L18",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24795,7 +26346,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L29",
+      "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell",
@@ -24891,7 +26442,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L156",
+      "source_location": "L160",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell_appshell",
@@ -24903,7 +26454,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L73",
+      "source_location": "L76",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell_clientmenu",
@@ -24916,7 +26467,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/web/src/components/AppShell.tsx",
-      "source_location": "L114",
+      "source_location": "L118",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_components_appshell_appshell",
@@ -25789,6 +27340,50 @@
       "_origin": "ast",
       "source": "apps_web_src_lib_types",
       "target": "apps_web_src_lib_types_ordersummary",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L124",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_lib_types",
+      "target": "apps_web_src_lib_types_reminderitem",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L121",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_lib_types",
+      "target": "apps_web_src_lib_types_reminderkind",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L135",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_lib_types",
+      "target": "apps_web_src_lib_types_remindersresponse",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/lib/types.ts",
+      "source_location": "L122",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_lib_types",
+      "target": "apps_web_src_lib_types_reminderview",
       "confidence_score": 1.0
     },
     {
@@ -27384,5 +28979,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "af7c28370772affd209e0ecc23e0bd025acbfd8e"
+  "built_at_commit": "df938e2af334aef42f1286d932525274d1b103f9"
 }
