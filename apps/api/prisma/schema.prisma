@@ -9,11 +9,11 @@ datasource db {
 
 // Un solo negocio por ahora (Cetronik), pero el modelo ya trae tenant para poder replicarlo.
 model Tenant {
-  id               String     @id @default(cuid())
+  id               String         @id @default(cuid())
   name             String
-  telegramChatIds  String[]   // chats de Telegram autorizados (Daniel)
-  whatsappNumberId String?    // número de WhatsApp asignado desde el portal
-  createdAt        DateTime   @default(now())
+  telegramChatIds  String[] // chats de Telegram autorizados (Daniel)
+  whatsappNumberId String? // número de WhatsApp asignado desde el portal
+  createdAt        DateTime       @default(now())
   customers        Customer[]
   orders           Order[]
   users            User[]
@@ -33,13 +33,13 @@ model User {
 
 // El cliente se registra solo con nombre completo y celular.
 model Customer {
-  id        String   @id @default(cuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
-  fullName  String
-  phone     String   // E.164, ej. +573001234567
-  createdAt DateTime @default(now())
-  orders    Order[]
+  id            String         @id @default(cuid())
+  tenantId      String
+  tenant        Tenant         @relation(fields: [tenantId], references: [id])
+  fullName      String
+  phone         String // E.164, ej. +573001234567
+  createdAt     DateTime       @default(now())
+  orders        Order[]
   conversations Conversation[]
 
   @@unique([tenantId, phone, fullName])
@@ -58,48 +58,48 @@ enum OrderStatus {
 
 // Cada equipo es una orden con su propio código (A-00, A-01 …). Se registra uno por uno.
 model Order {
-  id            String      @id @default(cuid())
-  tenantId      String
-  tenant        Tenant      @relation(fields: [tenantId], references: [id])
-  code          String      // A-00; único entre órdenes activas (ver índice parcial en la migración)
-  customerId    String
-  customer      Customer    @relation(fields: [customerId], references: [id])
-  status        OrderStatus @default(RECEIVED)
+  id         String      @id @default(cuid())
+  tenantId   String
+  tenant     Tenant      @relation(fields: [tenantId], references: [id])
+  code       String // A-00; único entre órdenes activas (ver índice parcial en la migración)
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  status     OrderStatus @default(RECEIVED)
 
   // Equipo
-  deviceType    String      // categoría: lavadora, nevera, TV …
-  brand         String?
-  model         String?
-  fault         String      // falla reportada
-  accessories   String?
-  receivedAt    DateTime    @default(now())
-  neededBy      DateTime?   @db.Date // urgencia: día límite en que el cliente lo necesita ("para hoy", "antes del viernes")
+  deviceType  String // categoría: lavadora, nevera, TV …
+  brand       String?
+  model       String?
+  fault       String // falla reportada
+  accessories String?
+  receivedAt  DateTime  @default(now())
+  neededBy    DateTime? @db.Date // urgencia: día límite en que el cliente lo necesita ("para hoy", "antes del viernes")
 
   // Quién lo entrega (puede ser distinto del dueño)
   deliveredByName  String?
   deliveredByPhone String?
 
   // Abono: dinero adelantado. Se puede registrar o marcar como recibido en cualquier etapa.
-  depositAmount Int?        // COP
-  depositPaid   Boolean     @default(false)
+  depositAmount Int? // COP
+  depositPaid   Boolean   @default(false)
   depositPaidAt DateTime?
 
   // Cotización vigente
-  finalPrice    Int?        // COP, precio acordado
-  payNow        Boolean?    // el cliente pagará ahora o después (se pregunta en la revisión)
+  finalPrice Int? // COP, precio acordado
+  payNow     Boolean? // el cliente pagará ahora o después (se pregunta en la revisión)
 
   // Cierre
-  finishedAt    DateTime?   // pasó a READY o RETURN_READY; arranca los recordatorios de 30/60 días
-  deliveredAt   DateTime?
-  recycledAt    DateTime?   // lo marca el sistema, sin confirmación de Daniel
-  returnReason  String?
+  finishedAt   DateTime? // pasó a READY o RETURN_READY; arranca los recordatorios de 30/60 días
+  deliveredAt  DateTime?
+  recycledAt   DateTime? // lo marca el sistema, sin confirmación de Daniel
+  returnReason String?
 
-  quotes        Quote[]
-  events        OrderEvent[]
-  payments      Payment[]
-  messages      Message[]
-  reminders     Reminder[]
-  attachments   Attachment[]
+  quotes      Quote[]
+  events      OrderEvent[]
+  payments    Payment[]
+  messages    Message[]
+  reminders   Reminder[]
+  attachments Attachment[]
 
   @@index([tenantId, status])
   @@index([tenantId, code])
@@ -114,47 +114,47 @@ enum QuoteStatus {
 
 // Cada oferta o contraoferta es una versión; así queda el rastro del regateo.
 model Quote {
-  id          String      @id @default(cuid())
-  orderId     String
-  order       Order       @relation(fields: [orderId], references: [id])
-  version     Int
-  laborCost   Int         // COP
-  partsCost   Int         // COP
-  total       Int         // COP
-  notes       String?
-  status      QuoteStatus @default(SENT)
-  clientNote  String?     // lo que respondió el cliente al regatear
-  sentAt      DateTime    @default(now())
-  answeredAt  DateTime?
+  id         String      @id @default(cuid())
+  orderId    String
+  order      Order       @relation(fields: [orderId], references: [id])
+  version    Int
+  laborCost  Int // COP
+  partsCost  Int // COP
+  total      Int // COP
+  notes      String?
+  status     QuoteStatus @default(SENT)
+  clientNote String? // lo que respondió el cliente al regatear
+  sentAt     DateTime    @default(now())
+  answeredAt DateTime?
 
   @@unique([orderId, version])
 }
 
 enum PaymentKind {
-  DEPOSIT  // abono
-  BALANCE  // saldo / pago final
+  DEPOSIT // abono
+  BALANCE // saldo / pago final
 }
 
 model Payment {
-  id       String      @id @default(cuid())
-  orderId  String
-  order    Order       @relation(fields: [orderId], references: [id])
-  kind     PaymentKind
-  amount   Int         // COP
-  paidAt   DateTime    @default(now())
-  note     String?
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id])
+  kind    PaymentKind
+  amount  Int // COP
+  paidAt  DateTime    @default(now())
+  note    String?
 }
 
 // Gastos del negocio (repuestos, herramientas, local…) para el panel contable.
 model Expense {
-  id        String   @id @default(cuid())
-  tenantId  String
-  tenant    Tenant   @relation(fields: [tenantId], references: [id])
-  orderId   String?  // opcional: gasto asociado a una orden (ej. repuesto)
-  concept   String
-  category  String?
-  amount    Int      // COP
-  spentAt   DateTime @default(now())
+  id       String   @id @default(cuid())
+  tenantId String
+  tenant   Tenant   @relation(fields: [tenantId], references: [id])
+  orderId  String? // opcional: gasto asociado a una orden (ej. repuesto)
+  concept  String
+  category String?
+  amount   Int // COP
+  spentAt  DateTime @default(now())
 
   @@index([tenantId, spentAt])
 }
@@ -166,7 +166,7 @@ model OrderEvent {
   order      Order        @relation(fields: [orderId], references: [id])
   fromStatus OrderStatus?
   toStatus   OrderStatus?
-  type       String       // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
+  type       String // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
   note       String?
   at         DateTime     @default(now())
 }
@@ -183,8 +183,8 @@ enum MessageDirection {
 
 enum MessageRole {
   CUSTOMER // lo que escribe el cliente
-  BOT      // avisos automáticos del sistema
-  AGENT    // lo que escribe una persona del taller desde el portal
+  BOT // avisos automáticos del sistema
+  AGENT // lo que escribe una persona del taller desde el portal
 }
 
 // Una conversación de WhatsApp por cliente (por número). Es lo que se ve en la pestaña Chats del portal.
@@ -194,7 +194,7 @@ model Conversation {
   tenant           Tenant      @relation(fields: [tenantId], references: [id])
   customerId       String?
   customer         Customer?   @relation(fields: [customerId], references: [id])
-  phone            String      // E.164
+  phone            String // E.164
   lastMessageAt    DateTime    @default(now())
   lastText         String      @default("")
   lastRole         MessageRole @default(BOT)
@@ -255,4 +255,16 @@ model Attachment {
   order     Order    @relation(fields: [orderId], references: [id])
   url       String
   createdAt DateTime @default(now())
+}
+
+// Updates de Telegram y mensajes/estados de WhatsApp ya recibidos: evita procesar dos veces un reintento
+// o un reenvío del mismo evento (idempotencia de webhooks, R13).
+model InboundEvent {
+  id         String         @id @default(cuid())
+  channel    MessageChannel
+  externalId String // update_id de Telegram o id del mensaje/estado de WhatsApp
+  receivedAt DateTime       @default(now())
+
+  @@unique([channel, externalId])
+  @@index([receivedAt])
 }
