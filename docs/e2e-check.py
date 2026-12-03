@@ -8,7 +8,8 @@ import traceback
 from playwright.sync_api import sync_playwright, expect
 
 BASE = "http://localhost:3000"
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+# En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
+CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
 RESULTS = []
 ERRORS = []
 

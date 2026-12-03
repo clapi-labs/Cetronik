@@ -1,0 +1,212 @@
+name: CI
+
+# Revisa todo pull request hacia dev o main, y cada push a esas ramas.
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+# Un push nuevo a la misma rama cancela la revisión anterior que sigue corriendo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  # Base de datos de las pruebas: un Postgres desechable que vive solo durante el trabajo.
+  DATABASE_URL: postgresql://cetronik:cetronik@localhost:5432/cetronik
+
+jobs:
+  api:
+    name: API · tipos, migraciones y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cliente de Prisma
+        run: npx prisma generate
+        working-directory: apps/api
+      - name: Aplicar todas las migraciones desde cero
+        run: npx prisma migrate deploy
+        working-directory: apps/api
+      - name: Tipos (tsc)
+        run: npm run typecheck -w @cetronik/api
+      - name: Compilar
+        run: npm run build -w @cetronik/api
+      - name: Pruebas
+        run: npm test -w @cetronik/api
+
+  web:
+    name: Portal · tipos y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Tipos (tsc)
+        run: npm run typecheck -w @cetronik/web
+      - name: Compilar (next build)
+        run: npm run build -w @cetronik/web
+
+  e2e:
+    name: Recorrido en el navegador (celular y escritorio)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Preparar la API (variables, migraciones y datos demo)
+        working-directory: apps/api
+        run: |
+          printf 'DATABASE_URL="%s"\nSESSION_SECRET="%s"\nPORT=4010\n' "$DATABASE_URL" "$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" > .env
+          npx prisma generate
+          npx prisma migrate deploy
+          CETRONIK_PASSWORD="cetronik-local-2026" npm run seed -- --demo --reset-demo
+      - name: Levantar API y portal
+        run: |
+          (cd apps/api && nohup npx tsx --env-file=.env src/index.ts > ../../api.log 2>&1 &)
+          npm run build -w @cetronik/web
+          (cd apps/web && nohup npx next start -p 3000 > ../../web.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -fs http://127.0.0.1:4010/health >/dev/null && curl -fs http://localhost:3000/login >/dev/null && exit 0
+            sleep 2
+          done
+          echo "No levantaron a tiempo"; cat api.log web.log; exit 1
+      - name: Navegador (Playwright + Chromium)
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Recorrido completo
+        run: python docs/e2e-check.py
+      - name: Registros del servidor si algo falló
+        if: failure()
+        run: |
+          echo "--- api.log"; tail -n 80 api.log || true
+          echo "--- web.log"; tail -n 80 web.log || true
+
+  commits:
+    name: Política de commits (sin atribución a IA)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Revisar mensajes, autores y título del PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*(claude|anthropic|copilot|gpt|openai|gemini|cursor)|generated with.*claude|🤖|noreply@anthropic\.com'
+          bad=0
+          if git log --format='%H%n%an <%ae>%n%cn <%ce>%n%B%n----' "$BASE_SHA..$HEAD_SHA" | grep -Eiq "$pattern"; then
+            echo "::error::Hay commits con atribución a una IA (Co-Authored-By, 'Generated with…' o 🤖). Quítala del mensaje."
+            git log --format='%h %s' "$BASE_SHA..$HEAD_SHA" | head -20
+            bad=1
+          fi
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eiq "$pattern"; then
+            echo "::error::El título o la descripción del PR tiene atribución a una IA. Quítala."
+            bad=1
+          fi
+          exit $bad
+
+  secrets:
+    name: Búsqueda de secretos filtrados
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar claves y contraseñas en lo que cambia el PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then range="$BASE_SHA..HEAD"; else range="HEAD~1..HEAD"; fi
+          rules='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9]{32,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|(SESSION_SECRET|API_KEY|TOKEN|SECRET|PASSWORD)[A-Z_]*["'"'"']?[ ]*[:=][ ]*["'"'"'][A-Za-z0-9+/_=-]{24,}["'"'"']'
+          if git diff "$range" -- . ':(exclude)package-lock.json' ':(exclude)graphify-out' ':(exclude)*.test.ts' | grep -E '^\+' | grep -Ev '^\+\+\+' | grep -Eq "$rules"; then
+            echo "::error::Parece que se agregó una clave o contraseña real. Muévela a una variable de entorno."
+            git diff "$range" -- . ':(exclude)package-lock.json' ':(exclude)graphify-out' ':(exclude)*.test.ts' | grep -E '^\+' | grep -Ev '^\+\+\+' | grep -Ei "$rules" | cut -c1-80 | sed -E 's/([=:]).*/\1 ***oculto***/'
+            exit 1
+          fi
+          if git ls-files | grep -Eq '(^|/)\.env$'; then
+            echo "::error::Hay un archivo .env dentro del repositorio."; exit 1
+          fi
+          echo "Sin secretos a la vista."
+
+  audit:
+    name: Dependencias con vulnerabilidades (aviso)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Informativo: no bloquea el PR, pero deja el reporte a la vista.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: npm audit (solo dependencias de producción)
+        run: npm audit --omit=dev --audit-level=high
+
+  ci-ok:
+    name: CI completo
+    # Un solo chequeo para exigir en la protección de la rama: pasa solo si todo lo obligatorio pasó.
+    if: always()
+    needs: [api, web, e2e, commits, secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar resultados
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if echo '${{ toJSON(needs) }}' | grep -Eq '"result": "(failure|cancelled)"'; then exit 1; fi

@@ -1,3 +1,4 @@
+import os
 import json
 import sys
 from pathlib import Path
@@ -7,7 +8,8 @@ from playwright.sync_api import sync_playwright
 OUT = Path(sys.argv[1])
 OUT.mkdir(exist_ok=True, parents=True)
 BASE = "http://localhost:3000"
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+# En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
+CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
 
 # (nombre, ancho, alto, móvil)
 DEVICES = [

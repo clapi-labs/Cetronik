@@ -31,3 +31,19 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 - `npm test` (API, ~450 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
 - `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
 - `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.
+
+## Revisión automática (CI)
+
+Todo pull request hacia `dev` o `main` (y cada push a esas ramas) corre `.github/workflows/ci.yml`:
+
+| Chequeo | Qué verifica |
+|---|---|
+| API | migraciones desde cero en un Postgres limpio, tipos, compilación y las pruebas |
+| Portal | tipos y `next build` |
+| Recorrido en el navegador | `docs/e2e-check.py` en celular y escritorio contra API + portal reales |
+| Política de commits | ningún commit, título o descripción con atribución a una IA |
+| Secretos | no se cuelan claves, contraseñas ni archivos `.env` |
+| Dependencias | `npm audit` de producción (solo avisa) |
+| **CI completo** | un solo chequeo que resume los obligatorios: es el que se exige en la protección de la rama |
+
+Para que bloquee de verdad: en GitHub, *Settings → Branches → Add rule* para `main` y `dev`, activar "Require status checks to pass" y elegir **CI completo**.
