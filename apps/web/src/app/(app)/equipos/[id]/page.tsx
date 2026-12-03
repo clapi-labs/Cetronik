@@ -70,6 +70,7 @@ export default function EquipoPage() {
   return (
     <>
       <header className="topbar">
+        <h1 className="sr-only">{o ? `Equipo ${o.code}` : "Equipo"}</h1>
         <Link href="/" className="muted" style={{ fontSize: "0.9rem" }}>← Equipos</Link>
       </header>
       {error && <ErrorBox message={error} onRetry={reload} />}

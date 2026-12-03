@@ -43,6 +43,7 @@ CHECK = """
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     if (skip(el)) continue;
+    if (el.closest('.sr-only')) continue; // solo para lectores de pantalla: está recortado a propósito
     // Se sale por la derecha o la izquierda de la pantalla
     if (r.right > vw + 1 || r.left < -1) {
       const tag = el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ').join('.') : '');

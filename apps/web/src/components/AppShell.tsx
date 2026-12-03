@@ -79,7 +79,7 @@ function ClientMenu({ compact }: { compact?: boolean }) {
 
   return (
     <div ref={box} className="menu-wrap">
-      <button type="button" className={`client${compact ? " avatar" : ""}`} aria-label={BRAND.client.name} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className={`client${compact ? " avatar" : ""}`} aria-label={compact ? BRAND.client.name : undefined} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="ident">
           <ClientLogo />
           {!compact && (
@@ -155,7 +155,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       {/* Escritorio: riel lateral con el azul de Cetronik. */}
-      <aside className="rail">
+      <aside className="rail" aria-label="Menú del negocio">
         <div className="logo">
           <ClientMenu />
         </div>
@@ -195,7 +195,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {NAV.map(({ href, label, short, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
-              <Link key={href} href={href} aria-label={label} aria-current={active ? "page" : undefined}>
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}>
                 <span className="cap">
                   <Icon size={20} strokeWidth={active ? 2.4 : 2} />
                   {badge(href) > 0 && <span className="pill">{badge(href)}</span>}

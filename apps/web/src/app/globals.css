@@ -12,7 +12,7 @@
   --sunken: #edeff3;
   --ink: #0a0a0a;
   --ink-2: #4b5563;
-  --ink-3: #7a8088;
+  --ink-3: #5f6670;
   --line: #e3e6eb;
 
   --brand: #00266a;        /* azul de Cetronik, oscurecido para que se vea firme */
@@ -31,11 +31,11 @@
   --chat: #efeae2;
   --chat-out: #d9fdd3;
 
-  --ok: #059669;
+  --ok: #047857;
   --ok-soft: #e9f9f2;
-  --warn: #c2710c;
+  --warn: #9a5200;
   --warn-soft: #fff6e5;
-  --danger: #dc2626;
+  --danger: #c81e1e;
   --danger-soft: #fdeeee;
 
   --radius: 16px;

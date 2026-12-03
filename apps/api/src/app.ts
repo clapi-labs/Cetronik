@@ -26,7 +26,14 @@ declare module "fastify" {
   }
 }
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD");
+/** Fecha real "AAAA-MM-DD" (no 2026-02-30) y dentro de un rango sensato: más allá, la base de datos no puede guardarla. */
+const day = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD")
+  .refine((v) => {
+    const d = new Date(`${v}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getUTCFullYear() >= 2000 && d.getUTCFullYear() <= 2100;
+  }, "Fecha no válida (debe existir y estar entre 2000 y 2100)");
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
@@ -58,6 +65,15 @@ export async function buildApp(
     if (typeof site === "string" && site !== "same-origin" && site !== "none") {
       req.log.warn({ site, url: req.url }, "petición de otro sitio rechazada");
       return reply.code(403).send({ error: "Origen no permitido" });
+    }
+  });
+  // El carácter nulo (\u0000) no se puede guardar en Postgres y haría fallar la consulta con un 500: se rechaza de entrada,
+  // venga en la ruta, en la consulta o en el cuerpo.
+  const hasNul = (v: unknown) => v !== undefined && v !== null && (typeof v === "string" ? v.includes("\u0000") : JSON.stringify(v).includes("\\u0000"));
+  app.addHook("preValidation", async (req, reply) => {
+    if (req.url.startsWith("/webhooks/")) return; // ahí se limpia (webhooks/routes.ts): rechazar haría que el proveedor reintente sin fin
+    if (/%00/i.test(req.url) || hasNul(req.query) || hasNul(req.body)) {
+      return reply.code(400).send({ error: "El texto contiene caracteres no permitidos" });
     }
   });
   app.addHook("onSend", (_req, reply, _payload, done) => {

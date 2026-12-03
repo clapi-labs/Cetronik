@@ -31,6 +31,7 @@ export default function LoginPage() {
   return (
     <main className="login">
       <form onSubmit={submit}>
+        <h1 className="sr-only">Iniciar sesión</h1>
         <div className="client-mark">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BRAND.client.logo} alt={`${BRAND.client.name} ${BRAND.client.tagline}`} />

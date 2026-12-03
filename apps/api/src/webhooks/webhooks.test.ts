@@ -247,3 +247,20 @@ describe("respuesta a cotización por WhatsApp (R3)", () => {
     await expect(answerQuote(prisma, o.id, { kind: "REJECT" }, { quoteId: q.id, fromPhone: "573004445566", tenantId })).rejects.toThrow(/no tiene una cotización pendiente/);
   });
 });
+
+describe("caracteres nulos: se limpian, no se rechazan (el proveedor reintentaría sin fin)", () => {
+  const NUL = String.fromCharCode(0);
+  it("Telegram: el texto llega sin el carácter nulo y se responde 200", async () => {
+    const r = await tg({ update_id: 880_000_000 + Math.floor(Math.random() * 1e6), message: { chat: { id: Number(CHAT) }, text: `A-00${NUL} listo${NUL}`, caption: `foto${NUL}` } });
+    expect(r.statusCode).toBe(200);
+    expect(seen.telegram[0]!.text).toBe("A-00 listo");
+    expect(seen.telegram[0]!.caption).toBe("foto");
+  });
+  it("WhatsApp: igual con el texto y el payload del botón", async () => {
+    const msg = { ...waText(`wamid.nul-${suffix}`, `hola${NUL}mundo`), button: { payload: `ok${NUL}1` } };
+    const r = await wa(waBody([msg]));
+    expect(r.statusCode).toBe(200);
+    expect(seen.wa[0]!.text).toBe("holamundo");
+    expect(seen.wa[0]!.buttonPayload).toBe("ok1");
+  });
+});

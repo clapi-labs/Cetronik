@@ -60,6 +60,9 @@ export interface WebhookHandlers {
   whatsappStatus?(st: WhatsAppStatus, ctx: { tenantId: string }): Promise<void>;
 }
 
+/** El carácter nulo no se puede guardar en Postgres. En los webhooks no se rechaza (el proveedor reintentaría el mismo mensaje sin fin): se limpia. */
+const clean = (v: string | null | undefined): string | null => (v == null ? null : v.replaceAll("\u0000", ""));
+
 const BODY_LIMIT = 256 * 1024;
 const RATE = { max: 300, timeWindow: "1 minute" };
 
@@ -202,10 +205,10 @@ export async function registerWebhooks(
             {
               updateId: u.update_id,
               chatId,
-              text: u.message?.text ?? null,
+              text: clean(u.message?.text),
               callbackData: u.callback_query?.data ?? null,
               callbackId: u.callback_query?.id ?? null,
-              caption: u.message?.caption ?? null,
+              caption: clean(u.message?.caption),
               photo: pickPhoto(u.message),
               mediaGroupId: u.message?.media_group_id ?? null,
             },
@@ -261,8 +264,8 @@ export async function registerWebhooks(
                 id: m.data.id,
                 from: m.data.from,
                 timestamp: m.data.timestamp,
-                text: m.data.text?.body ?? null,
-                buttonPayload: m.data.interactive?.button_reply?.id ?? m.data.button?.payload ?? null,
+                text: clean(m.data.text?.body),
+                buttonPayload: clean(m.data.interactive?.button_reply?.id ?? m.data.button?.payload),
               };
               try {
                 await handlers.whatsappMessage?.(msg, ctx);

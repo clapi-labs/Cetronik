@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/app.ts": {
-    "mtime": 1796338559.7108474,
-    "ast_hash": "83498a5be2e7154db68910105a3e946b",
+    "mtime": 1796339258.8709438,
+    "ast_hash": "ebdf94c4ab2de74654177f0996c7120c",
     "semantic_hash": ""
   },
   "apps/api/src/auth/password.ts": {
@@ -140,8 +140,8 @@
     "semantic_hash": "453bac14b7a696dd3236295e30af058c"
   },
   "apps/web/src/app/(app)/equipos/[id]/page.tsx": {
-    "mtime": 1796316780.5216303,
-    "ast_hash": "a3233c23e87ac4a8292ea7395cbd69a2",
+    "mtime": 1796339438.1692317,
+    "ast_hash": "0404511aecc82a484547299a4e7605a9",
     "semantic_hash": ""
   },
   "apps/web/src/app/(app)/gastos/page.tsx": {
@@ -165,13 +165,13 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/login/page.tsx": {
-    "mtime": 1796249088.6583352,
-    "ast_hash": "15b52fae64e06928de4db50a1f818ad7",
-    "semantic_hash": "15b52fae64e06928de4db50a1f818ad7"
+    "mtime": 1796339438.1702347,
+    "ast_hash": "0a7fa933bfc14ade8629046a616f891c",
+    "semantic_hash": ""
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1796338340.4586859,
-    "ast_hash": "89243911bb22dcd427ca78e9f9e6c19a",
+    "mtime": 1796339463.5361338,
+    "ast_hash": "44dc688553a4e6b1847fe1653cbc3893",
     "semantic_hash": ""
   },
   "apps/web/src/components/DailyChart.tsx": {
@@ -235,8 +235,8 @@
     "semantic_hash": "1a814de835f7874bfb9add1f2c8f17c1"
   },
   "apps/web/src/app/(app)/conversaciones/page.tsx": {
-    "mtime": 1796338353.3381793,
-    "ast_hash": "6b948ad45c23a7536c4be6089b624941",
+    "mtime": 1796339438.1702347,
+    "ast_hash": "bcdadfd9cc98e7ff26e4875d1cd0a195",
     "semantic_hash": ""
   },
   "apps/web/src/lib/brand.ts": {
@@ -285,8 +285,8 @@
     "semantic_hash": ""
   },
   "docs/responsive-check.py": {
-    "mtime": 1796274393.186648,
-    "ast_hash": "8aaf9c19ca6fe45a9cf8836d6e367b6c",
+    "mtime": 1796339719.4581919,
+    "ast_hash": "c398c97ceb1e9e01d654f2201990a3c0",
     "semantic_hash": ""
   },
   "apps/api/vitest.config.ts": {
@@ -350,8 +350,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/routes.ts": {
-    "mtime": 1796316182.8320384,
-    "ast_hash": "aead410b71166907235012a80a771b61",
+    "mtime": 1796339262.4850647,
+    "ast_hash": "ed53d6dfe1755048e18230cb16e5fa20",
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/verify.ts": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/webhooks.test.ts": {
-    "mtime": 1796316249.9602025,
-    "ast_hash": "e68eb1c5f2a327e01595ada4a67d696c",
+    "mtime": 1796339288.1977463,
+    "ast_hash": "bdec30c55e4f056bfe59db6dfc10dda6",
     "semantic_hash": ""
   },
   "apps/web/src/app/(app)/cuenta/page.tsx": {
@@ -602,6 +602,11 @@
   "apps/web/src/app/not-found.tsx": {
     "mtime": 1796338353.3564403,
     "ast_hash": "f053f51eea65aac94b5c952f88aa95cf",
+    "semantic_hash": ""
+  },
+  "apps/api/src/robustness.test.ts": {
+    "mtime": 1796339288.2179322,
+    "ast_hash": "192d927f89ba5f806a296f79afbf47d9",
     "semantic_hash": ""
   }
 }

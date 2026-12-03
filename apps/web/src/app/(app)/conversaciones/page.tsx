@@ -225,9 +225,10 @@ export default function ConversacionesPage() {
 
   return (
     <div className="chat">
+      <h1 className="sr-only">Chats</h1>
       <div className="chat-box">
         {/* Lista de chats */}
-        <aside className={`chat-list${selected ? " hide" : ""}`}>
+        <aside className={`chat-list${selected ? " hide" : ""}`} aria-label="Lista de chats">
           <div className="tabs" role="tablist" aria-label="Filtrar chats">
             {TABS.map((t) => (
               <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>
