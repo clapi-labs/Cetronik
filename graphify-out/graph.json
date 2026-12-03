@@ -175,10 +175,21 @@
       "norm_label": "telegram:webhook"
     },
     {
-      "label": "start",
+      "label": "telegram:poll",
       "file_type": "code",
       "source_file": "apps/api/package.json",
       "source_location": "L15",
+      "_origin": "ast",
+      "id": "apps_api_package_scripts_telegram_poll",
+      "community": 4,
+      "community_name": "Paquete de la API",
+      "norm_label": "telegram:poll"
+    },
+    {
+      "label": "start",
+      "file_type": "code",
+      "source_file": "apps/api/package.json",
+      "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_package_scripts_start",
       "community": 4,
@@ -189,7 +200,7 @@
       "label": "coverage",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_package_scripts_coverage",
       "community": 4,
@@ -200,7 +211,7 @@
       "label": "dependencies",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_package_dependencies",
       "community": 4,
@@ -211,7 +222,7 @@
       "label": "@fastify/cookie",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify_cookie",
       "community": 4,
@@ -222,7 +233,7 @@
       "label": "@fastify/cookie",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "fastify_cookie",
       "community": 4,
@@ -233,7 +244,7 @@
       "label": "@fastify/rate-limit",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify_rate_limit",
       "community": 4,
@@ -244,7 +255,7 @@
       "label": "@fastify/rate-limit",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "fastify_rate_limit",
       "community": 4,
@@ -255,7 +266,7 @@
       "label": "@prisma/client",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_prisma_client",
       "community": 2,
@@ -266,7 +277,7 @@
       "label": "@prisma/client",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "prisma_client",
       "community": 2,
@@ -277,7 +288,7 @@
       "label": "fastify",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify",
       "community": 4,
@@ -288,7 +299,7 @@
       "label": "fastify",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "fastify",
       "community": 4,
@@ -299,7 +310,7 @@
       "label": "grammy",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_grammy",
       "community": 4,
@@ -310,7 +321,7 @@
       "label": "grammy",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "grammy",
       "community": 4,
@@ -321,7 +332,7 @@
       "label": "pg-boss",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_pg_boss",
       "community": 4,
@@ -332,7 +343,7 @@
       "label": "pg-boss",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "pg_boss",
       "community": 4,
@@ -343,7 +354,7 @@
       "label": "zod",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_zod",
       "community": 4,
@@ -354,7 +365,7 @@
       "label": "zod",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "zod",
       "community": 4,
@@ -365,7 +376,7 @@
       "label": "devDependencies",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies",
       "community": 4,
@@ -376,7 +387,7 @@
       "label": "@types/node",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_types_node",
       "community": 4,
@@ -387,7 +398,7 @@
       "label": "@types/node",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_package_json_types_node",
       "community": 4,
@@ -398,7 +409,7 @@
       "label": "@vitest/coverage-v8",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_vitest_coverage_v8",
       "community": 4,
@@ -409,7 +420,7 @@
       "label": "@vitest/coverage-v8",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "vitest_coverage_v8",
       "community": 4,
@@ -420,7 +431,7 @@
       "label": "prisma",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_prisma",
       "community": 4,
@@ -431,7 +442,7 @@
       "label": "prisma",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "prisma",
       "community": 4,
@@ -442,7 +453,7 @@
       "label": "tsx",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_tsx",
       "community": 4,
@@ -453,7 +464,7 @@
       "label": "tsx",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "tsx",
       "community": 4,
@@ -464,7 +475,7 @@
       "label": "typescript",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_typescript",
       "community": 4,
@@ -475,7 +486,7 @@
       "label": "typescript",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_package_json_typescript",
       "community": 4,
@@ -486,7 +497,7 @@
       "label": "vitest",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L33",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_vitest",
       "community": 4,
@@ -497,7 +508,7 @@
       "label": "vitest",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L33",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "vitest",
       "community": 4,
@@ -962,8 +973,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_test",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "loginthrottle.test.ts"
     },
     {
@@ -973,8 +984,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "loginthrottle.ts"
     },
     {
@@ -984,8 +995,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_entry",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "entry"
     },
     {
@@ -995,8 +1006,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "loginthrottle"
     },
     {
@@ -1006,8 +1017,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_retryafter",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": ".retryafter()"
     },
     {
@@ -1017,8 +1028,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_fail",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": ".fail()"
     },
     {
@@ -1028,8 +1039,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_succeed",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": ".succeed()"
     },
     {
@@ -1039,8 +1050,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_api_src_auth_loginthrottle_loginthrottle_prune",
-      "community": 36,
-      "community_name": "LoginThrottle",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": ".prune()"
     },
     {
@@ -1050,8 +1061,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_password",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "password.ts"
     },
     {
@@ -1061,8 +1072,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_scrypt",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "scrypt"
     },
     {
@@ -1072,8 +1083,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_hashpassword",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "hashpassword()"
     },
     {
@@ -1083,8 +1094,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_verifypassword",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "verifypassword()"
     },
     {
@@ -1094,8 +1105,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_passwordproblem",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "passwordproblem()"
     },
     {
@@ -2001,6 +2012,28 @@
       "norm_label": "splitnameandphone()"
     },
     {
+      "label": "poll.ts",
+      "file_type": "code",
+      "source_file": "apps/api/src/bot/poll.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "apps_api_src_bot_poll",
+      "community": 22,
+      "community_name": "webhooks.test.ts",
+      "norm_label": "poll.ts"
+    },
+    {
+      "label": "api()",
+      "file_type": "code",
+      "source_file": "apps/api/src/bot/poll.ts",
+      "source_location": "L23",
+      "_origin": "ast",
+      "id": "apps_api_src_bot_poll_api",
+      "community": 22,
+      "community_name": "webhooks.test.ts",
+      "norm_label": "api()"
+    },
+    {
       "label": "setup.ts",
       "file_type": "code",
       "source_file": "apps/api/src/bot/setup.ts",
@@ -2667,8 +2700,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_test",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "urgency.test.ts"
     },
     {
@@ -2678,8 +2711,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "urgency.ts"
     },
     {
@@ -2689,8 +2722,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgency",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "urgency"
     },
     {
@@ -2700,8 +2733,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_working",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "working"
     },
     {
@@ -2711,8 +2744,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_daynumber",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "daynumber()"
     },
     {
@@ -2722,8 +2755,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_daysuntil",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "daysuntil()"
     },
     {
@@ -2733,8 +2766,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgencyof",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "urgencyof()"
     },
     {
@@ -2744,8 +2777,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgency_rank",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "urgency_rank"
     },
     {
@@ -2766,8 +2799,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_validateneededby",
-      "community": 11,
-      "community_name": "Layout y marca del portal",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "validateneededby()"
     },
     {
@@ -2777,8 +2810,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_errors",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "errors.ts"
     },
     {
@@ -2788,8 +2821,8 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "apps_api_src_errors_domainerror",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "domainerror"
     },
     {
@@ -2799,8 +2832,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_errors_notfounderror",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notfounderror"
     },
     {
@@ -2810,8 +2843,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "http.flows.test.ts"
     },
     {
@@ -2821,8 +2854,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_prisma",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
     {
@@ -2832,8 +2865,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_secret",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "secret"
     },
     {
@@ -2843,8 +2876,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_suffix",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
     {
@@ -2854,8 +2887,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_biz",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "biz"
     },
     {
@@ -2865,8 +2898,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_customer",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
     {
@@ -2876,8 +2909,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dev",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dev()"
     },
     {
@@ -2887,8 +2920,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dayfromnow",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dayfromnow()"
     },
     {
@@ -2898,8 +2931,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_call",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "call()"
     },
     {
@@ -3008,8 +3041,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_builtmessage",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "builtmessage"
     },
     {
@@ -3173,8 +3206,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_seed_ensuretenant",
-      "community": 33,
-      "community_name": "http.flows.test.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "ensuretenant()"
     },
     {
@@ -3206,8 +3239,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversations.test.ts"
     },
     {
@@ -3217,8 +3250,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_prisma",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -3228,8 +3261,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_suffix",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -3239,8 +3272,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_customer",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customer"
     },
     {
@@ -3250,8 +3283,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_outbound",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "outbound()"
     },
     {
@@ -3261,8 +3294,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversations.ts"
     },
     {
@@ -3272,8 +3305,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_db",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "db"
     },
     {
@@ -3283,8 +3316,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessageinput",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordmessageinput"
     },
     {
@@ -3316,8 +3349,8 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_conversationlistitem",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversationlistitem"
     },
     {
@@ -3327,8 +3360,8 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_listconversations",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "listconversations()"
     },
     {
@@ -3349,8 +3382,8 @@
       "source_location": "L165",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_updateconversation",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "updateconversation()"
     },
     {
@@ -3382,8 +3415,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_bogotaday",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "bogotaday()"
     },
     {
@@ -3448,8 +3481,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "flows.test.ts"
     },
     {
@@ -3459,8 +3492,8 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_prisma",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -3470,8 +3503,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_suffix",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -3481,8 +3514,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_made",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "made"
     },
     {
@@ -3492,8 +3525,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_tenant",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "tenant()"
     },
     {
@@ -3503,8 +3536,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_ana",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "ana"
     },
     {
@@ -3514,8 +3547,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_luis",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "luis"
     },
     {
@@ -3525,8 +3558,8 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_dev",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "dev()"
     },
     {
@@ -3536,8 +3569,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_notices",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notices()"
     },
     {
@@ -3547,8 +3580,8 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_templates",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "templates()"
     },
     {
@@ -3558,8 +3591,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_reminders",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "reminders()"
     },
     {
@@ -3569,8 +3602,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_active",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "active()"
     },
     {
@@ -3580,8 +3613,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_paid",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "paid()"
     },
     {
@@ -3591,8 +3624,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_statuspath",
-      "community": 34,
-      "community_name": "flows.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "statuspath()"
     },
     {
@@ -3701,8 +3734,8 @@
       "source_location": "L254",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setneededby",
-      "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "setneededby()"
     },
     {
@@ -3778,8 +3811,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_test",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "privacy.test.ts"
     },
     {
@@ -3789,8 +3822,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_test_prisma",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -3800,8 +3833,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_test_suffix",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -3811,8 +3844,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_test_phone",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "phone()"
     },
     {
@@ -3833,8 +3866,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "privacy.ts"
     },
     {
@@ -3844,8 +3877,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_db",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "db"
     },
     {
@@ -3855,8 +3888,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_consent_channels",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "consent_channels"
     },
     {
@@ -3866,8 +3899,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_consentchannel",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "consentchannel"
     },
     {
@@ -3888,8 +3921,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_closed",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "closed"
     },
     {
@@ -3899,8 +3932,8 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_recordconsent",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordconsent()"
     },
     {
@@ -3910,8 +3943,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_exportcustomerdata",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "exportcustomerdata()"
     },
     {
@@ -3921,8 +3954,8 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_anonymizecustomer",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "anonymizecustomer()"
     },
     {
@@ -3932,8 +3965,8 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "apps_api_src_services_privacy_customersdueforanonymization",
-      "community": 35,
-      "community_name": "privacy.test.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customersdueforanonymization()"
     },
     {
@@ -3943,8 +3976,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quotes.ts"
     },
     {
@@ -3954,8 +3987,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquoteinput",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendquoteinput"
     },
     {
@@ -3965,8 +3998,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_assertmoney",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "assertmoney()"
     },
     {
@@ -3987,8 +4020,8 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_quoteanswer",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quoteanswer"
     },
     {
@@ -3998,8 +4031,8 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_quoteanswerguard",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quoteanswerguard"
     },
     {
@@ -4009,8 +4042,8 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_quoteanswerrejected",
-      "community": 32,
-      "community_name": "quotes.ts",
+      "community": 2,
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quoteanswerrejected"
     },
     {
@@ -7684,7 +7717,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package",
@@ -7695,7 +7728,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package",
@@ -7772,7 +7805,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_scripts",
@@ -7827,11 +7860,22 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_scripts",
       "target": "apps_api_package_scripts_start",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_package_scripts",
+      "target": "apps_api_package_scripts_telegram_poll",
       "confidence_score": 1.0
     },
     {
@@ -7871,7 +7915,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7882,7 +7926,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7893,7 +7937,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7904,7 +7948,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7915,7 +7959,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7926,7 +7970,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7937,7 +7981,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -7948,7 +7992,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -7960,7 +8004,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -7972,7 +8016,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8092,7 +8136,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8104,7 +8148,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8116,7 +8160,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8128,7 +8172,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8140,7 +8184,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8151,7 +8195,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8162,7 +8206,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8173,7 +8217,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8184,7 +8228,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8195,7 +8239,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -8206,7 +8250,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8218,7 +8262,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8230,7 +8274,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8242,7 +8286,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8254,7 +8298,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -8266,7 +8310,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -13018,6 +13062,41 @@
       "_origin": "ast",
       "source": "apps_api_src_bot_parse_splitnameandphone",
       "target": "apps_api_src_bot_parse_cleantext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/bot/poll.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_bot_poll",
+      "target": "apps_api_src_bot_poll_api",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/bot/poll.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_bot_poll",
+      "target": "apps_api_src_bot_telegram",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/bot/poll.ts",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_bot_poll",
+      "target": "apps_api_src_bot_telegram_isbottoken",
       "confidence_score": 1.0
     },
     {
@@ -24287,5 +24366,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "122a1f67f421b4bb82a575b2fa2fe066b980bce6"
+  "built_at_commit": "0524e2c218dbc4df94bce7c0802040fcfbbf6d49"
 }

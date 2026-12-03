@@ -1,16 +1,16 @@
 # Graph Report - Cetronik  (2026-12-03)
 
 ## Corpus Check
-- 91 files · ~72,560 words
+- 92 files · ~72,864 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 690 nodes · 1434 edges · 38 communities (31 shown, 7 thin omitted)
+- 693 nodes · 1438 edges · 33 communities (27 shown, 6 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `122a1f67`
+- Built from commit: `0524e2c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,11 +40,6 @@
 - 20261203020000_session_version/migration.sql
 - 20261203030000_inbound_events/migration.sql
 - 20261203040000_customer_consent/migration.sql
-- quotes.ts
-- http.flows.test.ts
-- flows.test.ts
-- privacy.test.ts
-- LoginThrottle
 - 20261203050000_bot_sessions/migration.sql
 
 ## God Nodes (most connected - your core abstractions)
@@ -77,27 +72,27 @@
 ## Hyperedges (group relationships)
 - **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, auto_recycle_rule, business_hours_rule [EXTRACTED 1.00]
 
-## Communities (38 total, 7 thin omitted)
+## Communities (33 total, 6 thin omitted)
 
 ### Community 0 - "Pantallas del portal y Chats"
 Cohesion: 0.05
 Nodes (70): ContabilidadPage(), Preset, presetRange(), Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab() (+62 more)
 
 ### Community 1 - "Reglas del negocio y plantillas"
-Cohesion: 0.09
-Nodes (51): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+43 more)
+Cohesion: 0.08
+Nodes (52): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+44 more)
 
 ### Community 2 - "Servicios, errores y datos de ejemplo"
-Cohesion: 0.21
-Nodes (19): @prisma/client, demoData(), prisma, wantsDemo, queueCustomerNotice(), recordMessage(), sendAgentMessage(), bogotaDay() (+11 more)
+Cohesion: 0.07
+Nodes (49): @prisma/client, DomainError, NotFoundError, BuiltMessage, demoData(), prisma, wantsDemo, ConversationListItem (+41 more)
 
 ### Community 3 - "API Fastify y pruebas HTTP"
-Cohesion: 0.13
-Nodes (21): buildApp(), day, fastify, FastifyRequest, SAFE_METHODS, customer, prisma, SECRET (+13 more)
+Cohesion: 0.06
+Nodes (44): buildApp(), day, fastify, FastifyRequest, SAFE_METHODS, customer, prisma, SECRET (+36 more)
 
 ### Community 4 - "Paquete de la API"
 Cohesion: 0.05
-Nodes (41): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy, pg-boss, zod, devDependencies (+33 more)
+Nodes (42): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy, pg-boss, zod, devDependencies (+34 more)
 
 ### Community 5 - "Configuración TypeScript del portal"
 Cohesion: 0.07
@@ -124,8 +119,8 @@ Cohesion: 0.33
 Nodes (11): "Attachment", "Customer", "Expense", "Message", "Order", "OrderEvent", "Payment", "Quote" (+3 more)
 
 ### Community 11 - "Layout y marca del portal"
-Cohesion: 0.05
-Nodes (76): Action, ACTIONS, ASK, BotDeps, cancelRow, CLOSED, COMMANDS, createFromSession() (+68 more)
+Cohesion: 0.06
+Nodes (69): Action, ACTIONS, ASK, BotDeps, cancelRow, CLOSED, COMMANDS, createFromSession() (+61 more)
 
 ### Community 12 - "Prueba de extremo a extremo"
 Cohesion: 0.60
@@ -159,41 +154,25 @@ Nodes (4): Antes de unir, Cómo se probó, Qué cambia y por qué, Revisar con c
 Cohesion: 0.40
 Nodes (4): Cómo reportar un problema, Qué revisa el CI en cada pull request, Reglas del proyecto, Seguridad
 
-### Community 32 - "quotes.ts"
-Cohesion: 0.14
-Nodes (16): DomainError, NotFoundError, BuiltMessage, ConversationListItem, Db, listConversations(), RecordMessageInput, customer (+8 more)
-
-### Community 33 - "http.flows.test.ts"
-Cohesion: 0.18
-Nodes (10): hashPassword(), passwordProblem(), scrypt, verifyPassword(), Biz, customer, prisma, SECRET (+2 more)
-
-### Community 34 - "flows.test.ts"
-Cohesion: 0.15
-Nodes (8): ana, luis, made, notices(), paid(), prisma, suffix, templates()
-
-### Community 35 - "privacy.test.ts"
-Cohesion: 0.21
-Nodes (11): anonymizeCustomer(), CLOSED, CONSENT_CHANNELS, ConsentChannel, customersDueForAnonymization(), Db, exportCustomerData(), recordConsent() (+3 more)
-
 ## Knowledge Gaps
-- **238 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+233 more)
+- **239 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+234 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@prisma/client` connect `Servicios, errores y datos de ejemplo` to `Reglas del negocio y plantillas`, `privacy.test.ts`, `Paquete de la API`, `webhooks.test.ts`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `@prisma/client` connect `Servicios, errores y datos de ejemplo` to `Reglas del negocio y plantillas`, `API Fastify y pruebas HTTP`, `Paquete de la API`, `webhooks.test.ts`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `Paquete de la API` to `Servicios, errores y datos de ejemplo`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Why does `createOrder()` connect `Servicios, errores y datos de ejemplo` to `quotes.ts`, `http.flows.test.ts`, `flows.test.ts`, `API Fastify y pruebas HTTP`, `Reglas del negocio y plantillas`, `privacy.test.ts`, `Layout y marca del portal`, `webhooks.test.ts`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **Why does `createOrder()` connect `Servicios, errores y datos de ejemplo` to `Layout y marca del portal`, `Reglas del negocio y plantillas`, `API Fastify y pruebas HTTP`, `webhooks.test.ts`?**
   _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `buildApp()` (e.g. with `text()` and `isPressing()`) actually correct?**
   _`buildApp()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _238 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _239 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Pantallas del portal y Chats` be split into smaller, more focused modules?**
   _Cohesion score 0.052192982456140354 - nodes in this community are weakly interconnected._
 - **Should `Reglas del negocio y plantillas` be split into smaller, more focused modules?**
-  _Cohesion score 0.08653353814644137 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08432539682539683 - nodes in this community are weakly interconnected._

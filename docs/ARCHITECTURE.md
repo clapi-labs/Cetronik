@@ -40,7 +40,7 @@ Código en `apps/api/src/bot/`. Solo atiende los chats de `Tenant.telegramChatId
 |---|---|
 | `/nuevo` | Asistente paso a paso: nombre completo, celular, equipo, marca, modelo, falla, accesorios, quién lo trae, abono (y si ya lo recibió), fecha límite, autorización de datos y confirmación. Al final entrega el código de orden. Sin la autorización de datos (Ley 1581) no registra. |
 | `A-05` (o `/orden A-05`) | Ficha del equipo con los botones de lo que se puede hacer en su etapa. |
-| Cotizar / Nueva cotización | Pide mano de obra y repuestos; al cliente le llega solo el total. |
+| Cotizar / Nueva cotización | Pide mano de obra y repuestos; al cliente queda programado solo el total. |
 | Cliente aprobó / rechazó | Registra la respuesta del cliente cuando la dio por otro medio. |
 | Reparado: listo · Devolver sin reparar · Entregado | Pasa la etapa. Entregar pide confirmación y muestra el saldo que se cobra. |
 | Abono · Abono recibido · Fecha límite | Fija el monto (no suma), lo marca recibido o cambia/quita la urgencia. |
@@ -49,7 +49,7 @@ Código en `apps/api/src/bot/`. Solo atiende los chats de `Tenant.telegramChatId
 
 La conversación a medias se guarda en `BotSession` (sobrevive a reinicios) y caduca a los 30 minutos. Los botones llevan el paso al que pertenecen: uno viejo no empuja otro paso. Si Telegram falla al enviar, la acción ya hecha no se repite.
 
-Para ponerlo a andar: crear el bot con @BotFather, poner `TELEGRAM_BOT_TOKEN` y `TELEGRAM_WEBHOOK_SECRET` en `apps/api/.env`, agregar el chat de Daniel a `telegramChatIds` y registrar el webhook con `npm run telegram:webhook -w @cetronik/api -- https://tu-dominio/webhooks/telegram` (necesita dominio HTTPS, issue #5).
+Para ponerlo a andar: crear el bot con @BotFather, poner `TELEGRAM_BOT_TOKEN` y `TELEGRAM_WEBHOOK_SECRET` en `apps/api/.env`, agregar el chat de Daniel a `telegramChatIds` y registrar el webhook con `npm run telegram:webhook -w @cetronik/api -- https://tu-dominio/webhooks/telegram` (necesita dominio HTTPS, issue #5). Sin dominio, en desarrollo: `npm run telegram:poll -w @cetronik/api` recoge los mensajes con getUpdates y los reenvía al webhook local, por los mismos controles.
 
 ## Arquitectura
 

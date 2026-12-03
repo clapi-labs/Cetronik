@@ -331,7 +331,7 @@ async function createFromSession(env: Env, d: Data) {
       consent: { channel: "VERBAL_LOCAL" },
     });
     await reset(env);
-    await say(env, `✅ Equipo registrado.\n\nCódigo: ${order.code}\nEscríbelo en la cinta del equipo.\n\nAl cliente le llegó la confirmación con el código.`, [
+    await say(env, `✅ Equipo registrado.\n\nCódigo: ${order.code}\nEscríbelo en la cinta del equipo.\n\nEl aviso con el código para el cliente queda programado.`, [
       [{ text: `Ver ${order.code}`, data: `a:view:${order.code}` }],
       [{ text: "➕ Registrar otro", data: "cmd:new" }],
     ]);
@@ -362,11 +362,11 @@ const ACTIONS: Record<string, Action> = {
   },
   async reject(env, o) {
     const r = await answerQuote(env.prisma, o.id, { kind: "REJECT" });
-    await showOrder(env, await reload(env, r.code), "❌ Quedó rechazada: el equipo queda listo para devolver. Al cliente se le avisa.");
+    await showOrder(env, await reload(env, r.code), "❌ Quedó rechazada: el equipo queda listo para devolver. El aviso al cliente queda programado.");
   },
   async ready(env, o) {
     const r = await changeStatus(env.prisma, o.id, "READY", { note: "Marcado como terminado por Telegram" });
-    await showOrder(env, await reload(env, r.code), "🔧 Listo para retirar. Al cliente se le avisa y empiezan los recordatorios de retiro.");
+    await showOrder(env, await reload(env, r.code), "🔧 Listo para retirar. El aviso al cliente queda programado y empiezan los recordatorios de retiro.");
   },
   async deliver(env, o) {
     const balance = Math.max(0, (o.finalPrice ?? 0) - (await paidOf(env, o.id)));
@@ -377,7 +377,7 @@ const ACTIONS: Record<string, Action> = {
   async deliverok(env, o) {
     const r = await changeStatus(env.prisma, o.id, "DELIVERED", { note: "Entregado, registrado por Telegram" });
     await reset(env);
-    await say(env, `📦 ${r.code} entregado. Al cliente le llega el agradecimiento.`, MENU);
+    await say(env, `📦 ${r.code} entregado. El agradecimiento al cliente queda programado.`, MENU);
   },
   async dpaid(env, o) {
     await setDeposit(env.prisma, o.id, { paid: true });
@@ -434,7 +434,7 @@ async function handleActionStep(env: Env, state: string, data: Data, text: strin
     await showOrder(
       env,
       await reload(env, code),
-      `💲 Cotización v${quote.version} enviada: total ${money(quote.total)} (mano de obra ${money(labor)}, repuestos ${money(amount)}).\nAl cliente le llega solo el total, con los botones para aprobar o rechazar.`,
+      `💲 Cotización v${quote.version} enviada: total ${money(quote.total)} (mano de obra ${money(labor)}, repuestos ${money(amount)}).\nAl cliente se le enviará solo el total, con los botones para aprobar o rechazar.`,
     );
     return true;
   }
@@ -443,7 +443,7 @@ async function handleActionStep(env: Env, state: string, data: Data, text: strin
     if (reason.length < 3) return void (await retry("Escribe el motivo de la devolución.")), true;
     await reset(env);
     await changeStatus(env.prisma, order.id, "RETURN_READY", { note: "Devolución sin reparar, registrada por Telegram", returnReason: reason });
-    await showOrder(env, await reload(env, code), "↩️ Listo para devolver sin reparar. Al cliente se le avisa y empiezan los recordatorios de retiro.");
+    await showOrder(env, await reload(env, code), "↩️ Listo para devolver sin reparar. El aviso al cliente queda programado y empiezan los recordatorios de retiro.");
     return true;
   }
   if (state === "deposit.amount") {
