@@ -13,6 +13,7 @@ model Tenant {
   name             String
   telegramChatIds  String[] // chats de Telegram autorizados (Daniel)
   whatsappNumberId String? // número de WhatsApp asignado desde el portal
+  lastDigestDay    String? // último día (Colombia) en que se mandó el resumen de la mañana a Telegram
   createdAt        DateTime       @default(now())
   customers        Customer[]
   orders           Order[]

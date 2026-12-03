@@ -4,6 +4,7 @@ import { loadConfig } from "./config.js";
 import { loadWebhookConfig } from "./webhooks/config.js";
 import { registerWebhooks } from "./webhooks/routes.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
+import { sendMorningDigests } from "./services/digest.js";
 import { createTelegramApi, isBotToken } from "./bot/telegram.js";
 
 const config = loadConfig();
@@ -22,7 +23,13 @@ await registerWebhooks(app, prisma, webhookConfig, {
     : {}),
 });
 
+// Resumen de la mañana para Daniel: se revisa cada minuto y sale una sola vez por día (services/digest.ts).
+const digestTimer = telegramApi
+  ? setInterval(() => void sendMorningDigests(prisma, telegramApi, new Date(), (m) => app.log.warn(m)).catch((e: unknown) => app.log.error(e)), 60_000)
+  : null;
+
 const shutdown = async () => {
+  if (digestTimer) clearInterval(digestTimer);
   await app.close();
   await prisma.$disconnect();
   process.exit(0);

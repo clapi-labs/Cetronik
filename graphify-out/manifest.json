@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796316947.5316627,
-    "ast_hash": "38f1a4153378fada2fe2a6b6d79472a4",
+    "mtime": 1796326737.5119588,
+    "ast_hash": "6e3256877b0c201576dc32282aee471e",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/index.ts": {
-    "mtime": 1796276343.223836,
-    "ast_hash": "3ae282e151a6b947dcb8b6c188266347",
+    "mtime": 1796326615.7853975,
+    "ast_hash": "fedfcde3168506f7263531c4e9326801",
     "semantic_hash": ""
   },
   "apps/api/src/seed.ts": {
@@ -455,13 +455,13 @@
     "semantic_hash": ""
   },
   "apps/api/src/bot/engine.test.ts": {
-    "mtime": 1796314944.548094,
-    "ast_hash": "13f4c5a69969ae8604c9e071018c1dbf",
+    "mtime": 1796326660.822212,
+    "ast_hash": "b5ef6e8668939139fd1ddf75e2122faf",
     "semantic_hash": ""
   },
   "apps/api/src/bot/engine.ts": {
-    "mtime": 1796316182.8746233,
-    "ast_hash": "26c8631f49ea20aa6d4356669a611a7e",
+    "mtime": 1796326615.7843957,
+    "ast_hash": "803e9d2cd371b05c6c43d55fa903bdaa",
     "semantic_hash": ""
   },
   "apps/api/src/bot/format.ts": {
@@ -557,6 +557,21 @@
   "apps/web/src/components/Photos.tsx": {
     "mtime": 1796316792.8904266,
     "ast_hash": "96d8d7bd205d6df79131ced9844b2acf",
+    "semantic_hash": ""
+  },
+  "apps/api/prisma/migrations/20261204000000_morning_digest/migration.sql": {
+    "mtime": 1796326614.4050786,
+    "ast_hash": "32f9d2163772f70cdaa2d6e4391e1efd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/digest.test.ts": {
+    "mtime": 1796326690.5077648,
+    "ast_hash": "e540abc283b6ea6b9fa813fdf52c2660",
+    "semantic_hash": ""
+  },
+  "apps/api/src/services/digest.ts": {
+    "mtime": 1796326707.1873682,
+    "ast_hash": "13b20c26f3daa1d413827afa237c6c49",
     "semantic_hash": ""
   }
 }

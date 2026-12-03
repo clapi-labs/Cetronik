@@ -4,6 +4,7 @@ import { canTransition, isAwaitingQuoteAnswer, isActive } from "../domain/orderS
 import { validateNeededBy } from "../domain/urgency.js";
 import { DomainError } from "../errors.js";
 import { money } from "../messages/templates.js";
+import { isPressing, urgencyOf } from "../domain/urgency.js";
 import { bogotaDay } from "../services/dashboard.js";
 import { changeStatus, createOrder, setDeposit, setNeededBy } from "../services/orders.js";
 import { addPhoto, MAX_PHOTO_BYTES, orderOfAlbum } from "../services/photos.js";
@@ -223,7 +224,10 @@ async function register(env: Env, r: ParsedRegistration): Promise<string> {
     neededBy: r.neededBy ?? null,
     ...(r.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
   });
-  return `✅ Equipo registrado: ${order.code} · ${name(order)} (${r.name}). Escribe ${order.code} en la cinta del equipo. El aviso con el código al cliente queda programado.`;
+  const today = todayOf(env);
+  const urgent = r.neededBy && isPressing(urgencyOf(r.neededBy, "RECEIVED", today)) ? `
+⏰ Urgente: lo necesita ${dayText(r.neededBy, today)}. Te lo recuerdo en el resumen de cada mañana.` : "";
+  return `✅ Equipo registrado: ${order.code} · ${name(order)} (${r.name}). Escribe ${order.code} en la cinta del equipo. El aviso con el código al cliente queda programado.${urgent}`;
 }
 
 // ---------------------------------------------------------------------------------------------

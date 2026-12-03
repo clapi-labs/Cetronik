@@ -400,6 +400,18 @@ describe("registrar equipos con la plantilla", () => {
     return Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n");
   };
 
+  it("al registrar un equipo urgente avisa que sale en el resumen de la mañana; uno sin prisa, no", async () => {
+    const c = await chat("regurg");
+    await c.say(tpl({ "Para cuándo": "hoy" }));
+    await c.say("sí");
+    expect(c.last()).toContain("⏰ Urgente");
+    expect(c.last()).toContain("resumen de cada mañana");
+    await c.say(tpl({}));
+    await c.say("sí");
+    expect(c.last()).toContain("✅ Equipo registrado");
+    expect(c.last()).not.toContain("Urgente");
+  });
+
   it("un mensaje registra el equipo, pide confirmación y solo entonces crea la orden y programa el aviso", async () => {
     const c = await chat("reg");
     await c.say(tpl({ "Lo trae": "Pedro Ruiz 310 987 6543", Abono: "50 mil recibido", "Para cuándo": "mañana" }));
