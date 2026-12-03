@@ -9,6 +9,9 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   // Firma las sesiones del portal. Obligatorio y largo en producción.
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET debe tener al menos 32 caracteres"),
+  // IPs (separadas por coma) del proxy en el que se confía para leer X-Forwarded-For, p. ej. el servidor de Next.
+  // Sin esto la API ve siempre la IP del proxy y el límite de intentos por IP se vuelve global.
+  TRUST_PROXY: z.string().optional(),
 });
 
 export type Config = z.infer<typeof schema>;

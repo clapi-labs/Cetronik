@@ -206,7 +206,7 @@ jobs:
           printf 'DATABASE_URL="%s"\nSESSION_SECRET="%s"\nPORT=4010\n' "$DATABASE_URL" "$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" > .env
           npx prisma generate
           npx prisma migrate deploy
-          CETRONIK_PASSWORD="cetronik-local-2026" npm run seed -- --demo --reset-demo
+          CETRONIK_PASSWORD="clave-real-ci-2026" DEMO_PASSWORD="taller-local-2026" npm run seed -- --demo --reset-demo
       - name: Levantar API y portal
         run: |
           (cd apps/api && nohup npx tsx --env-file=.env src/index.ts > ../../api.log 2>&1 &)

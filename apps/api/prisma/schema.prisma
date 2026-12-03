@@ -28,6 +28,8 @@ model User {
   tenant       Tenant   @relation(fields: [tenantId], references: [id])
   username     String   @unique
   passwordHash String
+  // Se incrementa al cerrar sesión en todos los dispositivos o cambiar la contraseña: invalida las sesiones emitidas.
+  sessionVersion Int    @default(0)
   createdAt    DateTime @default(now())
 }
 

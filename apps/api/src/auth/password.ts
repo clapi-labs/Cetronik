@@ -18,3 +18,16 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const actual = await scrypt(password, Buffer.from(saltHex, "hex"), expected.length);
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
+
+export const MIN_PASSWORD_LENGTH = 12;
+export const MAX_PASSWORD_LENGTH = 200;
+
+/** Política de contraseñas: larga antes que "compleja". Devuelve el motivo del rechazo o null si sirve. */
+export function passwordProblem(password: string, username: string): string | null {
+  if (password.length < MIN_PASSWORD_LENGTH) return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`;
+  if (password.length > MAX_PASSWORD_LENGTH) return `La contraseña no puede pasar de ${MAX_PASSWORD_LENGTH} caracteres`;
+  const lower = password.toLowerCase();
+  if (lower.includes(username.toLowerCase()) || lower.includes("cetronik")) return "La contraseña no puede contener el usuario ni el nombre del negocio";
+  if (new Set(password).size < 5) return "La contraseña repite demasiado los mismos caracteres";
+  return null;
+}

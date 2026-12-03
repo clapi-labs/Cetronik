@@ -1,10 +1,11 @@
-import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { PrismaClient, Prisma } from "@prisma/client";
 import { z } from "zod";
 import type { Config } from "./config.js";
-import { hashPassword, verifyPassword } from "./auth/password.js";
+import { hashPassword, MAX_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./auth/password.js";
+import { LoginThrottle } from "./auth/loginThrottle.js";
 import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type SessionPayload } from "./auth/session.js";
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
@@ -24,18 +25,38 @@ declare module "fastify" {
 }
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD");
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
 
-export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSION_SECRET" | "NODE_ENV">): Promise<FastifyInstance> {
-  const app = Fastify({ logger: config.NODE_ENV !== "test" });
+export async function buildApp(
+  prisma: PrismaClient,
+  config: Pick<Config, "SESSION_SECRET" | "NODE_ENV"> & Partial<Pick<Config, "TRUST_PROXY">>,
+): Promise<FastifyInstance> {
+  const trustProxy = config.TRUST_PROXY?.split(",").map((ip) => ip.trim()).filter(Boolean);
+  const app = Fastify({ logger: config.NODE_ENV !== "test", trustProxy: trustProxy?.length ? trustProxy : false });
+  const throttle = new LoginThrottle();
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
 
   app.decorateRequest("session", null);
-  app.addHook("onRequest", (req, _reply, done) => {
-    req.session = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
-    done();
+  app.addHook("onRequest", async (req) => {
+    const s = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
+    if (!s) return;
+    // La firma no basta: el usuario debe existir, seguir en ese negocio y no haber revocado sus sesiones.
+    const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { tenantId: true, sessionVersion: true } });
+    req.session = user && user.tenantId === s.tid && user.sessionVersion === s.sv ? s : null;
+  });
+  // CSRF (R15): una petición que cambia datos debe venir del propio portal. Los navegadores envían
+  // Sec-Fetch-Site; si dice que viene de otro sitio, se rechaza aunque traiga la cookie. Los webhooks no pasan
+  // por aquí con cookie y se autentican con su firma, así que se excluyen.
+  app.addHook("onRequest", async (req, reply) => {
+    if (SAFE_METHODS.has(req.method) || req.url.startsWith("/webhooks/")) return;
+    const site = req.headers["sec-fetch-site"];
+    if (typeof site === "string" && site !== "same-origin" && site !== "none") {
+      req.log.warn({ site, url: req.url }, "petición de otro sitio rechazada");
+      return reply.code(403).send({ error: "Origen no permitido" });
+    }
   });
   app.addHook("onSend", (_req, reply, _payload, done) => {
     reply.header("Cache-Control", "no-store");
@@ -60,30 +81,81 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
   app.get("/health", () => ({ ok: true }));
 
   // ---------- Autenticación ----------
+  const setSessionCookie = (reply: FastifyReply, user: { id: string; tenantId: string; sessionVersion: number }) => {
+    const token = createSession({ uid: user.id, tid: user.tenantId, sv: user.sessionVersion }, config.SESSION_SECRET);
+    reply.setCookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: config.NODE_ENV === "production",
+      path: "/",
+      maxAge: SESSION_TTL_SECONDS,
+    });
+  };
+
   app.post(
     "/auth/login",
     { config: { rateLimit: { max: 8, timeWindow: "1 minute" } } },
     async (req, reply) => {
-      const body = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(200) }).parse(req.body);
-      const user = await prisma.user.findUnique({ where: { username: body.username.trim().toLowerCase() } });
+      const body = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(MAX_PASSWORD_LENGTH) }).parse(req.body);
+      const username = body.username.trim().toLowerCase();
+      const wait = throttle.retryAfter(username);
+      if (wait > 0) {
+        const minutes = Math.ceil(wait / 60_000);
+        reply.header("Retry-After", Math.ceil(wait / 1000));
+        return reply.code(429).send({ error: `Demasiados intentos. Intenta de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` });
+      }
+      const user = await prisma.user.findUnique({ where: { username } });
       const ok = await verifyPassword(body.password, user?.passwordHash ?? DUMMY_HASH);
-      if (!user || !ok) return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
-      const token = createSession({ uid: user.id, tid: user.tenantId }, config.SESSION_SECRET);
-      reply.setCookie(SESSION_COOKIE, token, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: config.NODE_ENV === "production",
-        path: "/",
-        maxAge: SESSION_TTL_SECONDS,
-      });
+      if (!user || !ok) {
+        throttle.fail(username);
+        req.log.warn({ username, ip: req.ip }, "login fallido");
+        return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
+      }
+      throttle.succeed(username);
+      setSessionCookie(reply, user);
       return { username: user.username };
     },
   );
 
+  // Cierra la sesión de este dispositivo.
   app.post("/auth/logout", async (_req, reply) => {
     reply.clearCookie(SESSION_COOKIE, { path: "/" });
     return { ok: true };
   });
+
+  // Cierra la sesión en todos los dispositivos (p. ej. celular perdido): invalida todos los tokens emitidos.
+  app.post("/auth/logout-all", async (req, reply) => {
+    const s = requireAuth(req);
+    await prisma.user.update({ where: { id: s.uid }, data: { sessionVersion: { increment: 1 } } });
+    reply.clearCookie(SESSION_COOKIE, { path: "/" });
+    return { ok: true };
+  });
+
+  // Cambio de contraseña: exige la actual, cierra las demás sesiones y deja abierta solo la de este dispositivo.
+  app.post(
+    "/auth/password",
+    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const s = requireAuth(req);
+      const body = z
+        .object({ current: z.string().min(1).max(MAX_PASSWORD_LENGTH), next: z.string().max(MAX_PASSWORD_LENGTH) })
+        .parse(req.body);
+      const user = await prisma.user.findUniqueOrThrow({ where: { id: s.uid } });
+      if (!(await verifyPassword(body.current, user.passwordHash))) {
+        throttle.fail(user.username);
+        return reply.code(400).send({ error: "La contraseña actual no es correcta" });
+      }
+      const problem = passwordProblem(body.next, user.username);
+      if (problem) throw new DomainError(problem);
+      if (await verifyPassword(body.next, user.passwordHash)) throw new DomainError("La nueva contraseña debe ser distinta de la actual");
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: await hashPassword(body.next), sessionVersion: { increment: 1 } },
+      });
+      setSessionCookie(reply, updated);
+      return { ok: true };
+    },
+  );
 
   app.get("/auth/me", async (req) => {
     const s = requireAuth(req);

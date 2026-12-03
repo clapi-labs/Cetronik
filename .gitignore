@@ -9,3 +9,4 @@ apps/web/AGENTS.md
 apps/web/next-env.d.ts
 *.tsbuildinfo
 graphify-out/.merged.json
+__pycache__/

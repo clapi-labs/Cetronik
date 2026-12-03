@@ -1,5 +1,6 @@
 import os
 import json
+import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -10,6 +11,7 @@ OUT.mkdir(exist_ok=True, parents=True)
 BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 # En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
 CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "taller-local-2026")
 
 # (nombre, ancho, alto, móvil)
 DEVICES = [
@@ -83,7 +85,7 @@ def login(page):
     page.goto(f"{BASE}/login")
     page.wait_for_selector("input[name=username]")
     page.fill("input[name=username]", "demo")
-    page.fill("input[name=password]", "cetronik-local-2026")
+    page.fill("input[name=password]", DEMO_PASSWORD)
     page.click("button.btn")
     page.wait_for_url(f"{BASE}/")
     page.wait_for_selector(".order")

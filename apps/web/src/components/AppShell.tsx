@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -90,6 +90,9 @@ function ClientMenu({ compact }: { compact?: boolean }) {
       {open && (
         <div className={`menu down${compact ? " end" : ""}`} role="menu">
           <p>{BRAND.client.name}</p>
+          <button type="button" role="menuitem" onClick={() => (setOpen(false), router.push("/cuenta"))}>
+            <KeyRound size={16} /> Cuenta
+          </button>
           <button type="button" role="menuitem" className="out" onClick={logout}>
             <LogOut size={16} /> Cerrar sesión
           </button>

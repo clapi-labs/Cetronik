@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 export interface SessionPayload {
   uid: string;
   tid: string;
+  sv: number; // versión de sesión del usuario: si cambia (cerrar todas, cambio de contraseña) el token deja de servir
   exp: number; // epoch en segundos
 }
 
@@ -27,6 +28,7 @@ export function readSession(token: string | undefined, secret: string, now = Dat
   try {
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as SessionPayload;
     if (typeof payload.exp !== "number" || payload.exp * 1000 < now) return null;
+    if (typeof payload.sv !== "number" || typeof payload.uid !== "string" || typeof payload.tid !== "string") return null;
     return payload;
   } catch {
     return null;
