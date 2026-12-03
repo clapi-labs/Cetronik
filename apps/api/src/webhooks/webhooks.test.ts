@@ -113,7 +113,7 @@ describe("webhook de Telegram", () => {
   it("el chat autorizado llega al handler con su negocio", async () => {
     const id = Date.now() + 1;
     expect((await tg(update(id))).statusCode).toBe(200);
-    expect(seen.telegram).toEqual([{ updateId: id, chatId: CHAT, text: "/registrar", callbackData: null }]);
+    expect(seen.telegram).toEqual([{ updateId: id, chatId: CHAT, text: "/registrar", callbackData: null, callbackId: null }]);
   });
   it("un update repetido (reintento o reenvío) se procesa una sola vez (R13)", async () => {
     const id = Date.now() + 2;

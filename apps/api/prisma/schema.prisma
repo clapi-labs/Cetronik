@@ -23,25 +23,25 @@ model Tenant {
 
 // Usuario único del portal: "cetronik", maneja toda la empresa.
 model User {
-  id           String   @id @default(cuid())
-  tenantId     String
-  tenant       Tenant   @relation(fields: [tenantId], references: [id])
-  username     String   @unique
-  passwordHash String
+  id             String   @id @default(cuid())
+  tenantId       String
+  tenant         Tenant   @relation(fields: [tenantId], references: [id])
+  username       String   @unique
+  passwordHash   String
   // Se incrementa al cerrar sesión en todos los dispositivos o cambiar la contraseña: invalida las sesiones emitidas.
-  sessionVersion Int    @default(0)
-  createdAt    DateTime @default(now())
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
 }
 
 // El cliente se registra solo con nombre completo y celular.
 model Customer {
-  id            String         @id @default(cuid())
-  tenantId      String
-  tenant        Tenant         @relation(fields: [tenantId], references: [id])
-  fullName      String
-  phone         String // E.164, ej. +573001234567
-  createdAt     DateTime       @default(now())
-  orders        Order[]
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  fullName  String
+  phone     String // E.164, ej. +573001234567
+  createdAt DateTime @default(now())
+  orders    Order[]
 
   // Ley 1581 de 2012: prueba de la autorización para tratar sus datos y contactarlo por WhatsApp (docs/PRIVACIDAD.md).
   consentAt      DateTime?
@@ -49,7 +49,7 @@ model Customer {
   consentChannel String? // VERBAL_LOCAL (Daniel la registra al recibir), WHATSAPP, ESCRITA
   // Datos personales borrados (por plazo de conservación o por solicitud del titular). Se conservan los montos.
   anonymizedAt   DateTime?
-  conversations Conversation[]
+  conversations  Conversation[]
 
   @@unique([tenantId, phone, fullName])
   @@index([tenantId, phone])
@@ -276,4 +276,17 @@ model InboundEvent {
 
   @@unique([channel, externalId])
   @@index([receivedAt])
+}
+
+// Conversación en curso de un chat autorizado con el bot de Telegram (el asistente que pregunta paso a paso).
+// Se guarda en la base para que sobreviva a reinicios y a varias instancias; caduca sola (ver bot/engine.ts).
+model BotSession {
+  id        String   @id @default(cuid())
+  tenantId  String
+  chatId    String
+  state     String // paso actual, ej. "new.phone"; "idle" si no hay nada en curso
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, chatId])
 }

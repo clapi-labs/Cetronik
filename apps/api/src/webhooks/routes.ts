@@ -28,6 +28,8 @@ export interface TelegramMessage {
   chatId: string;
   text: string | null;
   callbackData: string | null;
+  /** id del botón pulsado: hay que responderlo (answerCallbackQuery) para que Telegram quite el reloj del botón. */
+  callbackId?: string | null;
 }
 
 export interface WhatsAppInbound {
@@ -63,6 +65,7 @@ const telegramUpdate = z.object({
     .optional(),
   callback_query: z
     .object({
+      id: z.string().max(100).optional(),
       data: z.string().max(64).optional(),
       message: z.object({ chat: z.object({ id: z.number().int() }) }).optional(),
     })
@@ -173,7 +176,7 @@ export async function registerWebhooks(
         if (!(await firstTime(prisma, "TELEGRAM", externalId))) return reply.code(200).send();
         try {
           await handlers.telegram?.(
-            { updateId: u.update_id, chatId, text: u.message?.text ?? null, callbackData: u.callback_query?.data ?? null },
+            { updateId: u.update_id, chatId, text: u.message?.text ?? null, callbackData: u.callback_query?.data ?? null, callbackId: u.callback_query?.id ?? null },
             { tenantId: tenant.id },
           );
         } catch (e) {

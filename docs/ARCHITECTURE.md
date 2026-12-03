@@ -32,6 +32,25 @@ Reglas transversales:
 - **Horario de avisos al cliente**: lunes a viernes, 9:30 a.m. a 6:00 p.m. (hora de Colombia). Fuera de horario se programan para la siguiente ventana.
 - **Tono de WhatsApp**: formal, sin exceso de formalidad.
 
+## Bot de Telegram (Daniel)
+
+Código en `apps/api/src/bot/`. Solo atiende los chats de `Tenant.telegramChatIds`; llega por el webhook ya verificado (ver [WEBHOOKS_SECURITY.md](WEBHOOKS_SECURITY.md)) y usa los mismos servicios que el portal, así que las reglas de negocio no se duplican.
+
+| Qué escribe o toca Daniel | Qué pasa |
+|---|---|
+| `/nuevo` | Asistente paso a paso: nombre completo, celular, equipo, marca, modelo, falla, accesorios, quién lo trae, abono (y si ya lo recibió), fecha límite, autorización de datos y confirmación. Al final entrega el código de orden. Sin la autorización de datos (Ley 1581) no registra. |
+| `A-05` (o `/orden A-05`) | Ficha del equipo con los botones de lo que se puede hacer en su etapa. |
+| Cotizar / Nueva cotización | Pide mano de obra y repuestos; al cliente le llega solo el total. |
+| Cliente aprobó / rechazó | Registra la respuesta del cliente cuando la dio por otro medio. |
+| Reparado: listo · Devolver sin reparar · Entregado | Pasa la etapa. Entregar pide confirmación y muestra el saldo que se cobra. |
+| Abono · Abono recibido · Fecha límite | Fija el monto (no suma), lo marca recibido o cambia/quita la urgencia. |
+| `/equipos`, `/urgentes`, `/resumen` | Lista del taller con lo urgente primero, solo urgentes, y conteo por etapa. |
+| `/cancelar`, `/ayuda` | Salir de lo que esté haciendo, ayuda. |
+
+La conversación a medias se guarda en `BotSession` (sobrevive a reinicios) y caduca a los 30 minutos. Los botones llevan el paso al que pertenecen: uno viejo no empuja otro paso. Si Telegram falla al enviar, la acción ya hecha no se repite.
+
+Para ponerlo a andar: crear el bot con @BotFather, poner `TELEGRAM_BOT_TOKEN` y `TELEGRAM_WEBHOOK_SECRET` en `apps/api/.env`, agregar el chat de Daniel a `telegramChatIds` y registrar el webhook con `npm run telegram:webhook -w @cetronik/api -- https://tu-dominio/webhooks/telegram` (necesita dominio HTTPS, issue #5).
+
 ## Arquitectura
 
 ```
@@ -56,7 +75,7 @@ Ingresos (abonos y saldos), gastos, utilidad, equipos reparados por tipo, devolu
 
 ## Fases
 
-1. **Base (en curso; falta el bot de Telegram y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (recepción, búsqueda, etapas, abono).
+1. **Base (en curso; falta conectar WhatsApp y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (hecho: recepción, búsqueda, cotización, etapas, abono y fecha límite).
 2. **WhatsApp:** avisos por etapa, cotización con aprobación y regateo, recordatorios.
 3. **Portal móvil (hecho):** login, equipos, detalle e historial.
 4. **Panel contable (hecho):** ingresos, gastos, utilidad, reparados por tipo.

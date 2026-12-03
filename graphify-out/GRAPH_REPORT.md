@@ -1,16 +1,16 @@
 # Graph Report - Cetronik  (2026-12-03)
 
 ## Corpus Check
-- 81 files · ~63,174 words
+- 91 files · ~72,560 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 589 nodes · 1157 edges · 32 communities (27 shown, 5 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.83)
+- 690 nodes · 1434 edges · 38 communities (31 shown, 7 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `49dc2717`
+- Built from commit: `122a1f67`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -40,30 +40,36 @@
 - 20261203020000_session_version/migration.sql
 - 20261203030000_inbound_events/migration.sql
 - 20261203040000_customer_consent/migration.sql
+- quotes.ts
+- http.flows.test.ts
+- flows.test.ts
+- privacy.test.ts
+- LoginThrottle
+- 20261203050000_bot_sessions/migration.sql
 
 ## God Nodes (most connected - your core abstractions)
-1. `buildApp()` - 27 edges
-2. `createOrder()` - 20 edges
-3. `sendQuote()` - 18 edges
-4. `answerQuote()` - 16 edges
-5. `compilerOptions` - 16 edges
-6. `transition()` - 15 edges
-7. `nextBusinessWindow()` - 13 edges
-8. `changeStatus()` - 12 edges
-9. `registerWebhooks()` - 12 edges
-10. `@prisma/client` - 11 edges
+1. `buildApp()` - 29 edges
+2. `createOrder()` - 23 edges
+3. `handleActionStep()` - 21 edges
+4. `sendQuote()` - 20 edges
+5. `answerQuote()` - 17 edges
+6. `compilerOptions` - 16 edges
+7. `transition()` - 15 edges
+8. `bogotaDay()` - 14 edges
+9. `changeStatus()` - 14 edges
+10. `registerWebhooks()` - 14 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Código de orden A-00 … Z-99` --references--> `normalizeCode()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
+- `Flujo de 5 etapas de reparación` --implements--> `canTransition()`  [INFERRED]
+  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 - `Recordatorios diarios de cotización (5 días)` --references--> `isAwaitingQuoteAnswer()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 - `Cetronik (gestión de reparaciones)` --references--> `normalizeColombianMobile()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/phone.ts
 - `Código de orden A-00 … Z-99` --implements--> `nextAvailableCode()`  [EXTRACTED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
-- `Regateo de la cotización` --references--> `TRANSITIONS`  [INFERRED]
-  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 
 ## Import Cycles
 - None detected.
@@ -71,27 +77,27 @@
 ## Hyperedges (group relationships)
 - **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, auto_recycle_rule, business_hours_rule [EXTRACTED 1.00]
 
-## Communities (32 total, 5 thin omitted)
+## Communities (38 total, 7 thin omitted)
 
 ### Community 0 - "Pantallas del portal y Chats"
-Cohesion: 0.06
-Nodes (66): ContabilidadPage(), Preset, presetRange(), Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab() (+58 more)
+Cohesion: 0.05
+Nodes (70): ContabilidadPage(), Preset, presetRange(), Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab() (+62 more)
 
 ### Community 1 - "Reglas del negocio y plantillas"
-Cohesion: 0.12
-Nodes (33): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+25 more)
+Cohesion: 0.09
+Nodes (51): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+43 more)
 
 ### Community 2 - "Servicios, errores y datos de ejemplo"
-Cohesion: 0.05
-Nodes (73): @prisma/client, isActive(), normalizeColombianMobile(), DomainError, NotFoundError, BuiltMessage, demoData(), prisma (+65 more)
+Cohesion: 0.21
+Nodes (19): @prisma/client, demoData(), prisma, wantsDemo, queueCustomerNotice(), recordMessage(), sendAgentMessage(), bogotaDay() (+11 more)
 
 ### Community 3 - "API Fastify y pruebas HTTP"
-Cohesion: 0.07
-Nodes (38): buildApp(), day, fastify, FastifyRequest, SAFE_METHODS, customer, prisma, SECRET (+30 more)
+Cohesion: 0.13
+Nodes (21): buildApp(), day, fastify, FastifyRequest, SAFE_METHODS, customer, prisma, SECRET (+13 more)
 
 ### Community 4 - "Paquete de la API"
 Cohesion: 0.05
-Nodes (40): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy, pg-boss, zod, devDependencies (+32 more)
+Nodes (41): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, grammy, pg-boss, zod, devDependencies (+33 more)
 
 ### Community 5 - "Configuración TypeScript del portal"
 Cohesion: 0.07
@@ -106,8 +112,8 @@ Cohesion: 0.08
 Nodes (25): eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-security, globals, @next/eslint-plugin-next, devDependencies, eslint (+17 more)
 
 ### Community 8 - "Arquitectura y reglas del negocio"
-Cohesion: 0.15
-Nodes (17): Panel contable, canTransition(), TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose) (+9 more)
+Cohesion: 0.16
+Nodes (16): Panel contable, TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose), Cetronik: flujo y arquitectura (+8 more)
 
 ### Community 9 - "Configuración TypeScript de la API"
 Cohesion: 0.15
@@ -118,8 +124,8 @@ Cohesion: 0.33
 Nodes (11): "Attachment", "Customer", "Expense", "Message", "Order", "OrderEvent", "Payment", "Quote" (+3 more)
 
 ### Community 11 - "Layout y marca del portal"
-Cohesion: 0.28
-Nodes (4): metadata, sora, viewport, BRAND
+Cohesion: 0.05
+Nodes (76): Action, ACTIONS, ASK, BotDeps, cancelRow, CLOSED, COMMANDS, createFromSession() (+68 more)
 
 ### Community 12 - "Prueba de extremo a extremo"
 Cohesion: 0.60
@@ -130,8 +136,8 @@ Cohesion: 0.50
 Nodes (4): ALLOWED, bad, lock, ok()
 
 ### Community 22 - "webhooks.test.ts"
-Cohesion: 0.07
-Nodes (34): assertProductionSafe(), Config, loadConfig(), schema, prod(), SECRET, config, prisma (+26 more)
+Cohesion: 0.05
+Nodes (45): createTelegramApi(), Fetch, isBotToken(), setWebhook(), answered, api, CHAT, prisma (+37 more)
 
 ### Community 23 - "Cetronik: seguridad de webhooks y del bot de Telegram"
 Cohesion: 0.06
@@ -153,25 +159,41 @@ Nodes (4): Antes de unir, Cómo se probó, Qué cambia y por qué, Revisar con c
 Cohesion: 0.40
 Nodes (4): Cómo reportar un problema, Qué revisa el CI en cada pull request, Reglas del proyecto, Seguridad
 
+### Community 32 - "quotes.ts"
+Cohesion: 0.14
+Nodes (16): DomainError, NotFoundError, BuiltMessage, ConversationListItem, Db, listConversations(), RecordMessageInput, customer (+8 more)
+
+### Community 33 - "http.flows.test.ts"
+Cohesion: 0.18
+Nodes (10): hashPassword(), passwordProblem(), scrypt, verifyPassword(), Biz, customer, prisma, SECRET (+2 more)
+
+### Community 34 - "flows.test.ts"
+Cohesion: 0.15
+Nodes (8): ana, luis, made, notices(), paid(), prisma, suffix, templates()
+
+### Community 35 - "privacy.test.ts"
+Cohesion: 0.21
+Nodes (11): anonymizeCustomer(), CLOSED, CONSENT_CHANNELS, ConsentChannel, customersDueForAnonymization(), Db, exportCustomerData(), recordConsent() (+3 more)
+
 ## Knowledge Gaps
-- **213 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+208 more)
+- **238 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+233 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@prisma/client` connect `Servicios, errores y datos de ejemplo` to `Paquete de la API`, `webhooks.test.ts`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `@prisma/client` connect `Servicios, errores y datos de ejemplo` to `Reglas del negocio y plantillas`, `privacy.test.ts`, `Paquete de la API`, `webhooks.test.ts`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `Paquete de la API` to `Servicios, errores y datos de ejemplo`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
-- **Why does `normalizeColombianMobile()` connect `Servicios, errores y datos de ejemplo` to `Arquitectura y reglas del negocio`, `Reglas del negocio y plantillas`?**
-  _High betweenness centrality (0.022) - this node is a cross-community bridge._
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+- **Why does `createOrder()` connect `Servicios, errores y datos de ejemplo` to `quotes.ts`, `http.flows.test.ts`, `flows.test.ts`, `API Fastify y pruebas HTTP`, `Reglas del negocio y plantillas`, `privacy.test.ts`, `Layout y marca del portal`, `webhooks.test.ts`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
+- **Are the 2 inferred relationships involving `buildApp()` (e.g. with `text()` and `isPressing()`) actually correct?**
+  _`buildApp()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _213 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _238 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Pantallas del portal y Chats` be split into smaller, more focused modules?**
-  _Cohesion score 0.05987703822507351 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.052192982456140354 - nodes in this community are weakly interconnected._
 - **Should `Reglas del negocio y plantillas` be split into smaller, more focused modules?**
-  _Cohesion score 0.12195121951219512 - nodes in this community are weakly interconnected._
-- **Should `Servicios, errores y datos de ejemplo` be split into smaller, more focused modules?**
-  _Cohesion score 0.05423094904160823 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08653353814644137 - nodes in this community are weakly interconnected._

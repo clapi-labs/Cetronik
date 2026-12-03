@@ -3,12 +3,24 @@ import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { loadWebhookConfig } from "./webhooks/config.js";
 import { registerWebhooks } from "./webhooks/routes.js";
+import { handleTelegramUpdate } from "./bot/engine.js";
+import { createTelegramApi, isBotToken } from "./bot/telegram.js";
 
 const config = loadConfig();
 const prisma = new PrismaClient();
 const app = await buildApp(prisma, config);
-// Los handlers del bot se conectan aquí cuando se construya (fase 1 y 2); sin ellos, los eventos válidos solo se registran.
-await registerWebhooks(app, prisma, loadWebhookConfig());
+const webhookConfig = loadWebhookConfig();
+const botToken = process.env.TELEGRAM_BOT_TOKEN;
+if (webhookConfig.telegramSecret && !(botToken && isBotToken(botToken))) {
+  throw new Error("Con TELEGRAM_WEBHOOK_SECRET hace falta un TELEGRAM_BOT_TOKEN válido (el que entrega BotFather)");
+}
+// El bot de Telegram (Daniel): registrar equipos y pasar etapas. Sin token y secreto no hay ruta ni bot.
+const telegramApi = botToken ? createTelegramApi(botToken) : null;
+await registerWebhooks(app, prisma, webhookConfig, {
+  ...(telegramApi
+    ? { telegram: (msg, ctx) => handleTelegramUpdate({ prisma, api: telegramApi, log: (m) => app.log.warn(m) }, msg, ctx) }
+    : {}),
+});
 
 const shutdown = async () => {
   await app.close();

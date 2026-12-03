@@ -26,7 +26,7 @@ A un handler solo llegan eventos que ya pasaron la firma, la validación de form
 | **WhatsApp**: el GET de verificación de Meta responde `hub.challenge` solo con el `WHATSAPP_VERIFY_TOKEN` correcto | ✅ |
 | Sin secretos configurados, las rutas `/webhooks/*` **no existen**: nunca quedan abiertas por olvido | ✅ |
 | La API no arranca con secretos cortos, con caracteres que Telegram no admite o con WhatsApp configurado a medias | ✅ |
-| Registrar el webhook de Telegram con `allowed_updates: ["message", "callback_query"]` y `drop_pending_updates: true` la primera vez | ⬜ bot |
+| Registrar el webhook de Telegram con `allowed_updates: ["message", "callback_query"]` y `drop_pending_updates: true` la primera vez | ✅ `npm run telegram:webhook` (`bot/setup.ts`) |
 | Servir los webhooks solo por HTTPS (#5). Si es posible, publicar solo `/webhooks/*` y no el resto de la API | ⬜ despliegue |
 
 ## 2. Quién puede usar el bot
@@ -60,7 +60,7 @@ A un handler solo llegan eventos que ya pasaron la firma, la validación de form
 | Si el handler falla, el evento se borra de `InboundEvent` y se responde 500, así el reintento del proveedor sí se procesa | ✅ |
 | No se rechazan eventos por antigüedad. Meta reintenta hasta 7 días y Telegram guarda updates hasta 24 h, así que cortar por edad perdería mensajes legítimos tras una caída. La firma más la deduplicación cubren el reenvío | ✅ (decisión) |
 | Un trabajo periódico que borre de `InboundEvent` lo que tenga más de 30 días | ⬜ bot (con pg-boss) |
-| Las operaciones de dinero del bot (abono, precio) son idempotentes por sí mismas: «fijar el abono en X», no «sumar X» | ⬜ bot |
+| Las operaciones de dinero del bot (abono, precio) son idempotentes por sí mismas: «fijar el abono en X», no «sumar X» | ✅ `setDeposit` fija el monto; la entrega pide confirmación antes de cobrar el saldo |
 
 ## 5. Validación de entradas (R14)
 
@@ -68,8 +68,8 @@ A un handler solo llegan eventos que ya pasaron la firma, la validación de form
 |---|---|
 | Cuerpo máximo de 256 KB (413 si se pasa); JSON roto o con forma desconocida se ignora con 200 | ✅ |
 | Validación con zod de lo que se usa: ids, `from` solo dígitos (8–15), textos de hasta 4096, payloads de botones de hasta 256, máximo 100 mensajes por entrega | ✅ |
-| Comandos del bot: código de orden con `normalizeCode`, celulares con `normalizeColombianMobile`, montos enteros en COP ≥ 0 con tope (como `POST /expenses`) y textos libres con largo máximo | ⬜ bot |
-| No construir SQL con texto del usuario: solo Prisma con parámetros | ⬜ bot |
+| Comandos del bot: código de orden con `normalizeCode`, celulares con `normalizeColombianMobile`, montos enteros en COP ≥ 0 con tope (como `POST /expenses`) y textos libres con largo máximo | ✅ `bot/parse.ts` (con pruebas) y los servicios |
+| No construir SQL con texto del usuario: solo Prisma con parámetros | ✅ |
 | No mostrar texto de clientes con `dangerouslySetInnerHTML` en el portal | ⬜ portal |
 
 ## 6. Límites de frecuencia

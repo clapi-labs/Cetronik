@@ -1,8 +1,8 @@
 {
   "apps/api/package.json": {
-    "mtime": 1796263474.2769508,
-    "ast_hash": "171a99c48f76a60c2fe3dfa039c8145d",
-    "semantic_hash": "171a99c48f76a60c2fe3dfa039c8145d"
+    "mtime": 1796276343.2248383,
+    "ast_hash": "23a6ade42086651f48a2b1300ac37a92",
+    "semantic_hash": ""
   },
   "apps/api/src/domain/businessHours.ts": {
     "mtime": 1796243058.956225,
@@ -45,8 +45,8 @@
     "semantic_hash": "8c3726b78a6e1b12e0fdb8ab5d9a303d"
   },
   "README.md": {
-    "mtime": 1796274384.7481024,
-    "ast_hash": "155e3589d9302ca5b52569fd534cba92",
+    "mtime": 1796276595.8897939,
+    "ast_hash": "49b3f4bcce3325704dcf35db8df82d2b",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -55,9 +55,9 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796252150.394326,
-    "ast_hash": "563bf29f2528a9250cf7d2220b5fc3b7",
-    "semantic_hash": "563bf29f2528a9250cf7d2220b5fc3b7"
+    "mtime": 1796276592.3431177,
+    "ast_hash": "521b76e1b6b1226511b9ae38d4fa4fa4",
+    "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
     "mtime": 1796244214.4432926,
@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/index.ts": {
-    "mtime": 1796274370.0346992,
-    "ast_hash": "60bbd0c62ef7525a7b2e9c4800110452",
+    "mtime": 1796276343.223836,
+    "ast_hash": "3ae282e151a6b947dcb8b6c188266347",
     "semantic_hash": ""
   },
   "apps/api/src/seed.ts": {
@@ -350,8 +350,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/routes.ts": {
-    "mtime": 1796274541.538561,
-    "ast_hash": "29d5031965b4ec572d1f6703abbed433",
+    "mtime": 1796276227.1294389,
+    "ast_hash": "fcb3dba33a032ad8087d9b83727240a9",
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/verify.ts": {
@@ -360,8 +360,8 @@
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/webhooks.test.ts": {
-    "mtime": 1796274541.538561,
-    "ast_hash": "0e704a184bd69cd3f0c9b008c7fec646",
+    "mtime": 1796276565.1952772,
+    "ast_hash": "68386658e670dbb90b7d344047f7a9dc",
     "semantic_hash": ""
   },
   "apps/web/src/app/(app)/cuenta/page.tsx": {
@@ -415,8 +415,8 @@
     "semantic_hash": ""
   },
   "docs/WEBHOOKS_SECURITY.md": {
-    "mtime": 1796274370.0380106,
-    "ast_hash": "dfbf000d7520c0d4e595e26c91c6e51c",
+    "mtime": 1796276592.3431177,
+    "ast_hash": "5fe0a4d74060b939c71a780e5ce11057",
     "semantic_hash": ""
   },
   "apps/web/public/brand/cetronik.png": {
@@ -447,6 +447,56 @@
   "apps/web/src/assets/logotipo-clapi.svg": {
     "mtime": 1796248622.842664,
     "ast_hash": "08b7f0f1c36b86b342292d4a69a089d6",
+    "semantic_hash": ""
+  },
+  "apps/api/prisma/migrations/20261203050000_bot_sessions/migration.sql": {
+    "mtime": 1796276197.8947964,
+    "ast_hash": "cae9714b8e5b4ccbd693aceb9cbed11a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/engine.test.ts": {
+    "mtime": 1796276538.0559626,
+    "ast_hash": "f85aac46c99b46283cd7586b13528d89",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/engine.ts": {
+    "mtime": 1796276399.3171525,
+    "ast_hash": "097de61c35a311656296ba8a6d1ccaa6",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/format.ts": {
+    "mtime": 1796276261.4206991,
+    "ast_hash": "f3b08d80b1e611b95f1da5ea0536e52c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/parse.test.ts": {
+    "mtime": 1796276399.3461392,
+    "ast_hash": "3ae21cd58861316c1734d97b2449e5a3",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/parse.ts": {
+    "mtime": 1796276470.9828103,
+    "ast_hash": "49715b985356fe62bd84e083ec32e755",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/setup.ts": {
+    "mtime": 1796276364.4380226,
+    "ast_hash": "3975f993dfbec152e5e931579f1a7387",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/telegram.test.ts": {
+    "mtime": 1796276524.3769326,
+    "ast_hash": "fe92e050518073b9334cc50b0efc629a",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/telegram.ts": {
+    "mtime": 1796276222.682983,
+    "ast_hash": "0b66773b0a19b71beb2554861511db09",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/webhook.test.ts": {
+    "mtime": 1796276524.3914764,
+    "ast_hash": "1255ded9905b155e098dd2b4ccb17132",
     "semantic_hash": ""
   }
 }

@@ -11,6 +11,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "seed": "tsx --env-file=.env src/seed.ts",
+    "telegram:webhook": "tsx --env-file=.env src/bot/setup.ts",
     "start": "node --env-file=.env dist/index.js",
     "coverage": "vitest run --coverage"
   },
