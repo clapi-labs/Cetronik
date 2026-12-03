@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Pencil } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { addDays, dateOnly, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
@@ -35,7 +36,35 @@ export default function EquipoPage() {
       setSaving(false);
     }
   }
+  const [editing, setEditing] = useState<"customer" | "device" | null>(null);
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  async function saveEdit(e: FormEvent<HTMLFormElement>, fields: string[]) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const body: Record<string, string | null> = {};
+    for (const k of fields) body[k] = String(f.get(k) ?? "").trim() || null;
+    // Obligatorios y de cliente: se mandan como texto (el servidor valida y explica el error).
+    for (const k of ["deviceType", "fault", "customerName", "customerPhone"]) if (k in body) body[k] = String(f.get(k) ?? "").trim();
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      await api(`/orders/${id}`, { method: "PATCH", body: JSON.stringify(body) });
+      setEditing(null);
+      reload();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : "No se pudo guardar");
+    } finally {
+      setEditBusy(false);
+    }
+  }
+  function startEdit(which: "customer" | "device") {
+    setEditError(null);
+    setEditing(which);
+  }
   const open = o ? ["RECEIVED", "QUOTE_SENT", "IN_REPAIR"].includes(o.status) : false;
+  const editable = o ? !["DELIVERED", "RECYCLED"].includes(o.status) : false;
 
   return (
     <>
@@ -60,7 +89,34 @@ export default function EquipoPage() {
           </div>
 
           <section className="card">
-            <h2>Cliente</h2>
+            <div className="row between">
+              <h2>Cliente</h2>
+              {editable && editing !== "customer" && (
+                <button className="btn small ghost" onClick={() => startEdit("customer")} aria-label="Editar cliente"><Pencil size={14} aria-hidden /> Editar</button>
+              )}
+            </div>
+            {editing === "customer" ? (
+              <form className="stack" onSubmit={(e) => saveEdit(e, ["customerName", "customerPhone", "deliveredByName", "deliveredByPhone"])}>
+                {editError && <div className="error" role="alert">{editError}</div>}
+                <label className="field">Nombre completo
+                  <input className="input" name="customerName" defaultValue={o.customer.fullName} required maxLength={100} />
+                </label>
+                <label className="field">Celular
+                  <input className="input" name="customerPhone" inputMode="tel" defaultValue={phoneLabel(o.customer.phone)} required />
+                </label>
+                <label className="field">Quién lo entregó (opcional)
+                  <input className="input" name="deliveredByName" defaultValue={o.deliveredByName ?? ""} maxLength={100} />
+                </label>
+                <label className="field">Celular de quien lo entregó (opcional)
+                  <input className="input" name="deliveredByPhone" inputMode="tel" defaultValue={o.deliveredByPhone ? phoneLabel(o.deliveredByPhone) : ""} />
+                </label>
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn small" disabled={editBusy}>{editBusy ? "Guardando…" : "Guardar"}</button>
+                  <button type="button" className="btn small ghost" onClick={() => setEditing(null)}>Cancelar</button>
+                </div>
+              </form>
+            ) : (
+            <>
             <p style={{ fontWeight: 650 }}>{o.customer.fullName}</p>
             <p className="muted num">{phoneLabel(o.customer.phone)}</p>
             <div className="row" style={{ marginTop: 10 }}>
@@ -72,6 +128,8 @@ export default function EquipoPage() {
                 Lo entregó: {o.deliveredByName}
                 {o.deliveredByPhone ? ` · ${phoneLabel(o.deliveredByPhone)}` : ""}
               </p>
+            )}
+            </>
             )}
           </section>
 
@@ -99,15 +157,47 @@ export default function EquipoPage() {
           )}
 
           <section className="card">
-            <h2>Equipo</h2>
-            <dl className="kv">
-              <dt>Tipo</dt><dd>{o.deviceType}</dd>
-              {o.brand && (<><dt>Marca</dt><dd>{o.brand}</dd></>)}
-              {o.model && (<><dt>Modelo</dt><dd>{o.model}</dd></>)}
-              <dt>Falla</dt><dd>{o.fault}</dd>
-              {o.accessories && (<><dt>Accesorios</dt><dd>{o.accessories}</dd></>)}
-              {o.returnReason && (<><dt>Motivo de devolución</dt><dd>{o.returnReason}</dd></>)}
-            </dl>
+            <div className="row between">
+              <h2>Equipo</h2>
+              {editable && editing !== "device" && (
+                <button className="btn small ghost" onClick={() => startEdit("device")} aria-label="Editar equipo"><Pencil size={14} aria-hidden /> Editar</button>
+              )}
+            </div>
+            {editing === "device" ? (
+              <form className="stack" onSubmit={(e) => saveEdit(e, ["deviceType", "brand", "model", "fault", "accessories"])}>
+                {editError && <div className="error" role="alert">{editError}</div>}
+                <label className="field">Tipo de equipo
+                  <input className="input" name="deviceType" defaultValue={o.deviceType} required maxLength={60} />
+                </label>
+                <div className="grid2">
+                  <label className="field">Marca
+                    <input className="input" name="brand" defaultValue={o.brand ?? ""} maxLength={60} />
+                  </label>
+                  <label className="field">Modelo
+                    <input className="input" name="model" defaultValue={o.model ?? ""} maxLength={60} />
+                  </label>
+                </div>
+                <label className="field">Falla
+                  <textarea className="input" name="fault" defaultValue={o.fault} required maxLength={500} rows={3} />
+                </label>
+                <label className="field">Accesorios (opcional)
+                  <input className="input" name="accessories" defaultValue={o.accessories ?? ""} maxLength={200} />
+                </label>
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn small" disabled={editBusy}>{editBusy ? "Guardando…" : "Guardar"}</button>
+                  <button type="button" className="btn small ghost" onClick={() => setEditing(null)}>Cancelar</button>
+                </div>
+              </form>
+            ) : (
+              <dl className="kv">
+                <dt>Tipo</dt><dd>{o.deviceType}</dd>
+                {o.brand && (<><dt>Marca</dt><dd>{o.brand}</dd></>)}
+                {o.model && (<><dt>Modelo</dt><dd>{o.model}</dd></>)}
+                <dt>Falla</dt><dd>{o.fault}</dd>
+                {o.accessories && (<><dt>Accesorios</dt><dd>{o.accessories}</dd></>)}
+                {o.returnReason && (<><dt>Motivo de devolución</dt><dd>{o.returnReason}</dd></>)}
+              </dl>
+            )}
           </section>
 
           <section className="card">

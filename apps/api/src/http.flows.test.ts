@@ -490,3 +490,126 @@ describe("editar gastos por HTTP", () => {
   });
 });
 
+describe("editar equipos por HTTP", () => {
+  let b: Biz;
+  beforeAll(async () => (b = await biz("eq")));
+  const make = (ph = "3004000001", name = "Marta Lucía Rojas") =>
+    createOrder(prisma, { tenantId: b.tenantId, customer: { fullName: name, phone: ph }, device: { type: "Lavadora", brand: "LG", model: "WT-1", fault: "No enciende", accessories: "Manguera" } });
+  const patch = (id: string, payload: unknown, who: Biz = b) => call(who, "PATCH", `/orders/${id}`, payload);
+  const events = async (id: string) => (await call(b, "GET", `/orders/${id}`)).json().events.map((e: { type: string; note: string }) => [e.type, e.note]);
+
+  it("corrige tipo, marca, modelo, falla y accesorios, limpiando espacios", async () => {
+    const o = await make();
+    const r = await patch(o.id, { deviceType: "  Lavadora   carga superior ", brand: " Samsung ", model: "WA-9", fault: "  No centrifuga ", accessories: "Manguera y tapa" });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ deviceType: "Lavadora carga superior", brand: "Samsung", model: "WA-9", fault: "No centrifuga", accessories: "Manguera y tapa", code: o.code });
+    expect((await events(o.id)).at(-1)).toEqual(["EDITED", "Se corrigió: tipo, falla, marca, modelo, accesorios"]);
+  });
+
+  it("quita marca, modelo y accesorios con null o vacío", async () => {
+    const o = await make("3004000002");
+    const r = (await patch(o.id, { brand: null, model: "   ", accessories: "" })).json();
+    expect([r.brand, r.model, r.accessories]).toEqual([null, null, null]);
+  });
+
+  it("no cambia el estado, el código, el dinero ni la urgencia", async () => {
+    const o = await createOrder(prisma, { tenantId: b.tenantId, customer: { fullName: "Pablo Emilio Díaz", phone: "3004000003" }, device: dev(), neededBy: dayFromNow(1), deposit: { amount: 9000, paid: true } });
+    await sendQuote(prisma, o.id, { laborCost: 50000, partsCost: 0 });
+    const r = (await patch(o.id, { fault: "Hace ruido" })).json();
+    expect([r.status, r.code, r.depositAmount, r.depositPaid, r.neededBy]).toEqual(["QUOTE_SENT", o.code, 9000, true, dayFromNow(1)]);
+    expect(r.quotes).toHaveLength(1);
+  });
+
+  it("si no cambia nada no ensucia el historial", async () => {
+    const o = await make("3004000004");
+    const before = (await events(o.id)).length;
+    expect((await patch(o.id, { fault: "No enciende", brand: "LG" })).statusCode).toBe(200);
+    expect((await events(o.id)).length).toBe(before);
+  });
+
+  it.each([
+    ["sin cambios", {}],
+    ["sin cuerpo", undefined],
+    ["campo desconocido (estado)", { status: "DELIVERED" }],
+    ["campo desconocido (precio)", { finalPrice: 1 }],
+    ["tipo en blanco", { deviceType: "  " }],
+    ["falla en blanco", { fault: "" }],
+    ["falla larguísima", { fault: "x".repeat(501) }],
+    ["tipo no es texto", { deviceType: 5 }],
+    ["nombre de una sola palabra", { customerName: "Marta" }],
+    ["celular inválido", { customerPhone: "12345" }],
+    ["celular fijo", { customerPhone: "6015551234" }],
+    ["celular de quien entrega inválido", { deliveredByPhone: "abc" }],
+  ])("rechaza edición con %s y no cambia nada", async (_n, payload) => {
+    const o = await make("3004000005");
+    const before = JSON.stringify((await call(b, "GET", `/orders/${o.id}`)).json());
+    expect((await patch(o.id, payload)).statusCode).toBe(400);
+    expect(JSON.stringify((await call(b, "GET", `/orders/${o.id}`)).json())).toBe(before);
+  });
+
+  it("cambiar solo el nombre enlaza a otro cliente y no toca los demás equipos del anterior", async () => {
+    const a = await make("3004000006", "Julio César Pardo");
+    const other = await make("3004000006", "Julio César Pardo");
+    const r = (await patch(a.id, { customerName: "Julio Cesar Pardo Ríos" })).json();
+    expect(r.customer.fullName).toBe("Julio Cesar Pardo Ríos");
+    expect(r.customer.phone).toBe("+573004000006");
+    expect((await call(b, "GET", `/orders/${other.id}`)).json().customer.fullName).toBe("Julio César Pardo");
+    expect((await events(a.id)).at(-1)![1]).toBe("Se corrigió: nombre del cliente");
+  });
+
+  it("si el cliente nuevo ya existe lo reutiliza (no duplica)", async () => {
+    const a = await make("3004000007", "Rosa Elena Mora");
+    const z = await make("3004000008", "Rosa Elena Mora");
+    const r = (await patch(a.id, { customerPhone: "300 400 0008" })).json();
+    expect(r.customerId).toBe((await call(b, "GET", `/orders/${z.id}`)).json().customerId);
+    expect(await prisma.customer.count({ where: { tenantId: b.tenantId, phone: "+573004000008" } })).toBe(1);
+  });
+
+  it("al cambiar el celular, los avisos pendientes pasan al chat del número nuevo", async () => {
+    const o = await make("3004000009", "Hernán David Silva");
+    const oldConv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: b.tenantId, phone: "+573004000009" } });
+    expect(await prisma.message.count({ where: { orderId: o.id, conversationId: oldConv.id, status: "QUEUED" } })).toBe(1);
+    await patch(o.id, { customerPhone: "3014000009" });
+    const newConv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: b.tenantId, phone: "+573014000009" } });
+    expect(await prisma.message.count({ where: { orderId: o.id, conversationId: newConv.id, status: "QUEUED" } })).toBe(1);
+    expect(await prisma.message.count({ where: { orderId: o.id, conversationId: oldConv.id } })).toBe(0);
+  });
+
+  it("los mensajes ya enviados no se mueven", async () => {
+    const o = await make("3004000010", "Gloria Inés Vega");
+    await prisma.message.updateMany({ where: { orderId: o.id }, data: { status: "SENT", sentAt: new Date() } });
+    const oldConv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: b.tenantId, phone: "+573004000010" } });
+    await patch(o.id, { customerPhone: "3014000010" });
+    expect(await prisma.message.count({ where: { orderId: o.id, conversationId: oldConv.id, status: "SENT" } })).toBe(1);
+  });
+
+  it("edita quién lo entregó y su celular", async () => {
+    const o = await make("3004000011");
+    const r = (await patch(o.id, { deliveredByName: " Hijo de la clienta ", deliveredByPhone: "3114000011" })).json();
+    expect([r.deliveredByName, r.deliveredByPhone]).toEqual(["Hijo de la clienta", "+573114000011"]);
+    const c = (await patch(o.id, { deliveredByName: null, deliveredByPhone: null })).json();
+    expect([c.deliveredByName, c.deliveredByPhone]).toEqual([null, null]);
+  });
+
+  it("la búsqueda encuentra el equipo por los datos corregidos y no por los viejos", async () => {
+    const o = await make("3004000012", "Iván Darío Toro");
+    await patch(o.id, { brand: "Whirlpoolx", customerName: "Iván Dario Toro Gil" });
+    const ids = async (q: string) => (await call(b, "GET", `/orders?q=${encodeURIComponent(q)}`)).json().map((x: { id: string }) => x.id);
+    expect(await ids("whirlpoolx")).toEqual([o.id]);
+    expect(await ids("toro gil")).toEqual([o.id]);
+    expect(await ids("Darío Toro")).not.toContain(o.id);
+  });
+
+  it("equipo cerrado 400, inexistente 404, de otro negocio 404, sin sesión 401", async () => {
+    const o = await make("3004000013");
+    await changeStatus(prisma, o.id, "RETURN_READY");
+    await changeStatus(prisma, o.id, "DELIVERED");
+    expect((await patch(o.id, { fault: "otra" })).statusCode).toBe(400);
+    expect((await patch("no-existe", { fault: "otra" })).statusCode).toBe(404);
+    const live = await make("3004000014");
+    expect((await patch(live.id, { fault: "intruso" }, await biz("eq2"))).statusCode).toBe(404);
+    expect((await call(null, "PATCH", `/orders/${live.id}`, { fault: "x" })).statusCode).toBe(401);
+    expect((await call(b, "GET", `/orders/${live.id}`)).json().fault).toBe("No enciende");
+  });
+});
+

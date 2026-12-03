@@ -160,6 +160,49 @@ def run(viewport, label):
             txt = page.locator(".timeline").inner_text()
             assert "Se necesita para el" in txt and "Se quitó la fecha límite" in txt
 
+        @step(S("equipo: editar marca y falla se refleja y queda en el historial"))
+        def _():
+            page.click("button[aria-label='Editar equipo']")
+            page.fill("input[name=brand]", "MarcaE2E")
+            page.fill("textarea[name=fault]", "Falla corregida e2e")
+            page.click("form button:has-text('Guardar')")
+            page.wait_for_selector("dd:has-text('MarcaE2E')")
+            assert "Falla corregida e2e" in page.locator(".kv").first.inner_text()
+            page.reload()
+            page.wait_for_selector(".timeline")
+            assert "Se corrigió: falla, marca" in page.locator(".timeline").inner_text()
+
+        @step(S("equipo: tipo vacío o falla vacía muestra error y no guarda"))
+        def _():
+            page.click("button[aria-label='Editar equipo']")
+            page.evaluate("document.querySelector('input[name=deviceType]').removeAttribute('required')")
+            page.fill("input[name=deviceType]", "")
+            page.click("form button:has-text('Guardar')")
+            expect(page.locator("[role=alert]", has_text="obligatorio")).to_be_visible()
+            page.click("button:has-text('Cancelar')")
+            assert "MarcaE2E" in page.locator(".kv").first.inner_text()
+
+        @step(S("cliente: celular inválido muestra error; uno válido y el nombre se actualizan"))
+        def _():
+            page.click("button[aria-label='Editar cliente']")
+            page.fill("input[name=customerPhone]", "12345")
+            page.click("form button:has-text('Guardar')")
+            expect(page.locator("[role=alert]", has_text="Celular inválido")).to_be_visible()
+            page.fill("input[name=customerPhone]", "311 222 3344")
+            page.fill("input[name=customerName]", "Nombre Corregido E2E")
+            page.click("form button:has-text('Guardar')")
+            page.wait_for_selector("p:has-text('Nombre Corregido E2E')")
+            assert "311 222 3344" in page.locator("section.card").nth(0).inner_text()
+
+        @step(S("equipo entregado no ofrece editar"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.click("button.chip:has-text('Entregados')")
+            page.locator(".order").first.click()
+            page.wait_for_selector(".tape.big")
+            assert page.locator("button[aria-label='Editar equipo']").count() == 0
+            assert page.locator("button[aria-label='Editar cliente']").count() == 0
+
         @step(S("detalle de un equipo con cotización muestra solo el desglose a Daniel (portal)"))
         def _():
             page.goto(f"{BASE}/")

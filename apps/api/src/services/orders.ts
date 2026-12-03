@@ -138,6 +138,114 @@ export async function setDeposit(
   });
 }
 
+export interface UpdateOrderInput {
+  deviceType?: string;
+  brand?: string | null;
+  model?: string | null;
+  fault?: string;
+  accessories?: string | null;
+  customerName?: string;
+  customerPhone?: string;
+  deliveredByName?: string | null;
+  deliveredByPhone?: string | null;
+}
+
+const FIELD_LABEL: Record<string, string> = {
+  deviceType: "tipo",
+  brand: "marca",
+  model: "modelo",
+  fault: "falla",
+  accessories: "accesorios",
+  customerName: "nombre del cliente",
+  customerPhone: "celular del cliente",
+  deliveredByName: "quién lo entregó",
+  deliveredByPhone: "celular de quien lo entregó",
+};
+
+const clean = (v: string | null | undefined): string | null => (v == null ? null : v.trim().replace(/\s+/g, " ") || null);
+
+/**
+ * Corrige los datos de un equipo (tipo, marca, modelo, falla, accesorios), del cliente o de quien lo entregó.
+ * Solo equipos en el taller. Si cambia el cliente se enlaza al cliente nuevo (se crea si no existe) y los avisos
+ * que aún no salieron pasan al chat del celular nuevo. Deja una nota en el historial con lo que cambió.
+ */
+export async function updateOrder(prisma: PrismaClient, orderId: string, input: UpdateOrderInput): Promise<Order> {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId }, include: { customer: true } });
+    if (!order) throw new NotFoundError("Orden no encontrada");
+    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada; no se puede editar`);
+
+    const data: Prisma.OrderUpdateInput = {};
+    const changed: string[] = [];
+    const set = <K extends keyof UpdateOrderInput>(key: K, current: string | null, next: string | null, write: () => void) => {
+      if (input[key] === undefined || next === current) return;
+      write();
+      changed.push(FIELD_LABEL[key]!);
+    };
+
+    if (input.deviceType !== undefined) {
+      const v = clean(input.deviceType);
+      if (!v) throw new DomainError("El tipo de equipo es obligatorio");
+      set("deviceType", order.deviceType, v, () => (data.deviceType = v));
+    }
+    if (input.fault !== undefined) {
+      const v = clean(input.fault);
+      if (!v) throw new DomainError("La falla es obligatoria");
+      set("fault", order.fault, v, () => (data.fault = v));
+    }
+    set("brand", order.brand, clean(input.brand), () => (data.brand = clean(input.brand)));
+    set("model", order.model, clean(input.model), () => (data.model = clean(input.model)));
+    set("accessories", order.accessories, clean(input.accessories), () => (data.accessories = clean(input.accessories)));
+    set("deliveredByName", order.deliveredByName, clean(input.deliveredByName), () => (data.deliveredByName = clean(input.deliveredByName)));
+    if (input.deliveredByPhone !== undefined) {
+      const raw = clean(input.deliveredByPhone);
+      const v = raw ? normalizeColombianMobile(raw) : null;
+      if (raw && !v) throw new DomainError("Celular de quien entregó inválido: debe ser un celular colombiano de 10 dígitos");
+      set("deliveredByPhone", order.deliveredByPhone, v, () => (data.deliveredByPhone = v));
+    }
+
+    // Cliente: nombre y celular se validan igual que al registrar.
+    const wantsCustomer = input.customerName !== undefined || input.customerPhone !== undefined;
+    let movedTo: { customerId: string; phone: string } | null = null;
+    if (wantsCustomer) {
+      const fullName = clean(input.customerName ?? order.customer.fullName)!;
+      if (fullName.split(" ").length < 2) throw new DomainError("Se necesita el nombre completo del cliente");
+      const phone = input.customerPhone !== undefined ? normalizeColombianMobile(input.customerPhone) : order.customer.phone;
+      if (!phone) throw new DomainError("Celular inválido: debe ser un celular colombiano de 10 dígitos");
+      if (fullName !== order.customer.fullName || phone !== order.customer.phone) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${order.tenantId}))`;
+        const customer =
+          (await tx.customer.findFirst({ where: { tenantId: order.tenantId, phone, fullName } })) ??
+          (await tx.customer.create({ data: { tenantId: order.tenantId, phone, fullName } }));
+        data.customer = { connect: { id: customer.id } };
+        if (fullName !== order.customer.fullName) changed.push(FIELD_LABEL.customerName!);
+        if (phone !== order.customer.phone) {
+          changed.push(FIELD_LABEL.customerPhone!);
+          movedTo = { customerId: customer.id, phone };
+        }
+      }
+    }
+
+    if (changed.length === 0) return order; // nada cambió: no se ensucia el historial
+
+    const updated = await tx.order.update({ where: { id: orderId }, data });
+    if (movedTo) {
+      // Lo que aún no salió debe llegarle al celular correcto.
+      const conversation = await tx.conversation.upsert({
+        where: { tenantId_phone: { tenantId: order.tenantId, phone: movedTo.phone } },
+        update: {},
+        create: { tenantId: order.tenantId, phone: movedTo.phone, customerId: movedTo.customerId },
+      });
+      await tx.message.updateMany({
+        where: { orderId, direction: "OUT", status: { in: ["QUEUED", "HELD"] } },
+        data: { conversationId: conversation.id },
+      });
+    }
+    await tx.orderEvent.create({ data: { orderId, type: "EDITED", note: `Se corrigió: ${changed.join(", ")}` } });
+    return updated;
+  });
+}
+
 /** Pone, cambia o quita la fecha límite de un equipo. `null` = ya no es urgente. */
 export async function setNeededBy(prisma: PrismaClient, orderId: string, day: string | null): Promise<Order> {
   if (day) {

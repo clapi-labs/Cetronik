@@ -9,7 +9,7 @@ import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type S
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
-import { setNeededBy } from "./services/orders.js";
+import { setNeededBy, updateOrder } from "./services/orders.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
 import { DomainError, NotFoundError } from "./errors.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
@@ -116,6 +116,35 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
     return urgencyFields(await setNeededBy(prisma, id, neededBy));
   });
+  app.patch("/orders/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const text = (max: number) => z.string().max(max);
+    const b = z
+      .object({
+        deviceType: text(60).optional(),
+        brand: text(60).nullable().optional(),
+        model: text(60).nullable().optional(),
+        fault: text(500).optional(),
+        accessories: text(200).nullable().optional(),
+        customerName: text(100).optional(),
+        customerPhone: text(20).optional(),
+        deliveredByName: text(100).nullable().optional(),
+        deliveredByPhone: text(20).nullable().optional(),
+      })
+      .strict()
+      .refine((v) => Object.keys(v).length > 0, "No hay nada que cambiar")
+      .parse(req.body);
+    const order = await prisma.order.findFirst({ where: { id, tenantId: s.tid }, select: { id: true } });
+    if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
+    await updateOrder(prisma, id, b);
+    const full = await prisma.order.findFirstOrThrow({
+      where: { id },
+      include: { customer: true, quotes: { orderBy: { version: "asc" } }, events: { orderBy: { at: "asc" } }, payments: { orderBy: { paidAt: "asc" } } },
+    });
+    return { ...full, ...urgencyFields(full) };
+  });
+
   app.get("/orders", async (req) => {
     const s = requireAuth(req);
     const q = z

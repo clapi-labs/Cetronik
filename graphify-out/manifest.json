@@ -70,9 +70,9 @@
     "semantic_hash": "bcaf40c151d0263b2d03cd9bb7135314"
   },
   "apps/api/src/services/orders.ts": {
-    "mtime": 1796253552.1919212,
-    "ast_hash": "f530aebdbcddd77ee5c1d676e004d868",
-    "semantic_hash": "f530aebdbcddd77ee5c1d676e004d868"
+    "mtime": 1796258018.5039923,
+    "ast_hash": "67edce531194f8819a6f073bf2c2185a",
+    "semantic_hash": "67edce531194f8819a6f073bf2c2185a"
   },
   "apps/api/src/services/quotes.ts": {
     "mtime": 1796253552.1919212,
@@ -90,9 +90,9 @@
     "semantic_hash": "6d4a429dbf4ef952123d567cf8555f26"
   },
   "apps/api/src/app.ts": {
-    "mtime": 1796257016.257606,
-    "ast_hash": "9a84b37a83e4f58632f29abc73a4117b",
-    "semantic_hash": "9a84b37a83e4f58632f29abc73a4117b"
+    "mtime": 1796258024.1235168,
+    "ast_hash": "e2e6557b766da9f6f3971596fdb5357a",
+    "semantic_hash": "e2e6557b766da9f6f3971596fdb5357a"
   },
   "apps/api/src/auth/password.ts": {
     "mtime": 1796246854.185079,
@@ -140,9 +140,9 @@
     "semantic_hash": "453bac14b7a696dd3236295e30af058c"
   },
   "apps/web/src/app/(app)/equipos/[id]/page.tsx": {
-    "mtime": 1796252124.5635915,
-    "ast_hash": "cca96d14214d1e0754607d4749ccd3dd",
-    "semantic_hash": "cca96d14214d1e0754607d4749ccd3dd"
+    "mtime": 1796258086.1948352,
+    "ast_hash": "fec27164c91e2b273c24a9e65794086f",
+    "semantic_hash": "fec27164c91e2b273c24a9e65794086f"
   },
   "apps/web/src/app/(app)/gastos/page.tsx": {
     "mtime": 1796257034.7414756,
@@ -270,9 +270,9 @@
     "semantic_hash": "bc3941e062dad48a978d4f89ba36d774"
   },
   "apps/api/src/http.flows.test.ts": {
-    "mtime": 1796257016.257606,
-    "ast_hash": "66d187ed39840422bd8bf596728a1d39",
-    "semantic_hash": "66d187ed39840422bd8bf596728a1d39"
+    "mtime": 1796258060.3059788,
+    "ast_hash": "83ff2514e7766ac4cf72b63235caeb5b",
+    "semantic_hash": "83ff2514e7766ac4cf72b63235caeb5b"
   },
   "apps/api/src/services/flows.test.ts": {
     "mtime": 1796253434.7795012,
@@ -280,9 +280,9 @@
     "semantic_hash": "e375677eebdcf79bdcdc3423098c401c"
   },
   "docs/e2e-check.py": {
-    "mtime": 1796257044.202598,
-    "ast_hash": "a418c763824f7c1b65ddd18f381f180e",
-    "semantic_hash": "a418c763824f7c1b65ddd18f381f180e"
+    "mtime": 1796258215.0669727,
+    "ast_hash": "50bdaee8892c5c94f153d2df487aae50",
+    "semantic_hash": "50bdaee8892c5c94f153d2df487aae50"
   },
   "docs/responsive-check.py": {
     "mtime": 1796252912.3837533,
