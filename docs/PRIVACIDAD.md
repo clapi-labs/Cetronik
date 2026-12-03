@@ -11,7 +11,7 @@ Normas de referencia: Ley 1581 de 2012 y su reglamentación (Decreto 1377 de 201
 | Nombre completo y celular | Cliente (titular) | Identificar al dueño del equipo y avisarle por WhatsApp de cada etapa: recepción, cotización, equipo listo, recordatorios de retiro y reciclaje | Tabla `Customer` |
 | Nombre y celular de quien entrega el equipo | Tercero, si no es el dueño | Saber quién trajo el equipo y quién puede responder la cotización | `Order.deliveredBy*` |
 | Mensajes de WhatsApp | Cliente | Atender sus preguntas y respuestas a cotizaciones | `Message`, `Conversation` |
-| Fotos del equipo al recibirlo | Cliente (pueden mostrar seriales, direcciones o personas) | Dejar constancia del estado en que llegó | `Attachment` (pendiente) |
+| Fotos del equipo al recibirlo | Cliente (pueden mostrar seriales, direcciones o personas) | Dejar constancia del estado en que llegó | `Attachment` (bytes en la base) |
 | Montos, abonos y pagos | Cliente | Contabilidad del negocio | `Order`, `Payment` |
 
 No se recogen cédula, dirección, correo ni datos sensibles. **Mantenerlo así** (minimización): si algún día se piden, hay que actualizar la autorización y la política.
@@ -88,7 +88,7 @@ En la plantilla de recepción (#4), al final:
 | Ley 2300 de 2023 («dejen de fregar») | Limita los horarios y la frecuencia de los contactos de **cobranza y publicidad**. Los avisos del servicio ya salen solo de lunes a viernes de 9:30 a. m. a 6:00 p. m. Si algún día se envían promociones, se necesita una autorización aparte y respetar esa ley |
 | Seguridad de la información | Es un deber del responsable (art. 17, literal d). Está cubierto por #6–#9 (modelo de amenazas, login, webhooks, secretos y backups) |
 | Incidentes | Si hay una fuga de datos, hay que reportarla a la SIC (art. 17, literal n). Definir quién lo hace y en qué plazo como parte del plan de respuesta |
-| Fotos | Al implementarlas: bucket privado, URL firmadas (R16) y borrado del archivo al anonimizar |
+| Fotos | Se guardan en la base (`Attachment.data`), sin URL pública; solo se sirven a una sesión del mismo negocio (`GET /photos/:id`) y se borran al anonimizar (R16) |
 
 ## 7. Pendientes
 

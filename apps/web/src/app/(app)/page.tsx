@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
 import { daysLabel, daysSince, money, phoneLabel, STAGES, type Stage } from "@/lib/format";
 import type { OrderSummary } from "@/lib/types";
+import { Camera } from "lucide-react";
 import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
+import { photoSrc } from "@/components/Photos";
 
 type Filter = "all" | "urgent" | Stage | "closed";
 
@@ -89,6 +91,10 @@ export default function EquiposPage() {
           <Link key={o.id} href={`/equipos/${o.id}`} className={`card order${o.urgency === "OVERDUE" || o.urgency === "TODAY" ? " hot" : o.urgency === "SOON" ? " soon" : ""}`}>
             <div className="head2">
               <Tape code={o.code} />
+              {o.coverPhotoId && (
+                // eslint-disable-next-line @next/next/no-img-element -- la foto sale de la API con la sesión; el optimizador de Next no puede pedirla
+                <img className="order-cover" src={photoSrc(o.coverPhotoId)} alt={`Foto del equipo ${o.code}`} loading="lazy" decoding="async" />
+              )}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="title">
                   {o.deviceType}
@@ -103,6 +109,9 @@ export default function EquiposPage() {
               <StatusBadge status={o.status} />
               <UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} />
               <span>Recibido {daysLabel(daysSince(o.receivedAt))}</span>
+              {o.photoCount > 0 && (
+                <span className="nowrap"><Camera size={12} aria-hidden style={{ verticalAlign: "-1px" }} /> {o.photoCount} {o.photoCount === 1 ? "foto" : "fotos"}</span>
+              )}
               {o.depositAmount ? (
                 <span className={`dep ${o.depositPaid ? "ok" : "pending"}`}>
                   Abono {money(o.depositAmount)} · {o.depositPaid ? "recibido" : "pendiente"}

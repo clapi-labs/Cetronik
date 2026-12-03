@@ -52,6 +52,16 @@ function amountAfter(text: string, label: RegExp): number | null | undefined {
   return first ? parseMoney(first) : null;
 }
 
+/** Códigos de equipo que aparecen en un texto ("A-11", "a11"), sin repetir. */
+export function findOrderCodes(text: string): string[] {
+  const codes: string[] = [];
+  for (const m of cleanText(text, 400).matchAll(CODE_RE)) {
+    const c = parseOrderCode(`${m[1]}-${m[2]}`);
+    if (c && !codes.includes(c)) codes.push(c);
+  }
+  return codes;
+}
+
 /** Entiende una línea. Puede traer varios códigos si la acción no lleva datos ("A-11 y A-12 listos"). */
 export function parseInstruction(line: string, today: string): LineResult {
   const original = cleanText(line, 400);

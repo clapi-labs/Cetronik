@@ -6,11 +6,12 @@ import { DomainError } from "../errors.js";
 import { money } from "../messages/templates.js";
 import { bogotaDay } from "../services/dashboard.js";
 import { changeStatus, createOrder, setDeposit, setNeededBy } from "../services/orders.js";
+import { addPhoto, MAX_PHOTO_BYTES, orderOfAlbum } from "../services/photos.js";
 import { answerQuote, sendQuote } from "../services/quotes.js";
 import type { TelegramMessage } from "../webhooks/routes.js";
 import { dayText, prettyPhone, STATUS_LABEL } from "./format.js";
-import { instructionLines, parseInstruction, type Instruction } from "./intent.js";
-import { parseOrderCode } from "./parse.js";
+import { findOrderCodes, instructionLines, parseInstruction, type Instruction } from "./intent.js";
+import { cleanText, parseOrderCode } from "./parse.js";
 import { looksLikeTemplate, parseTemplate, TEMPLATE, TEMPLATE_HELP, validateRecord, type ParsedRegistration } from "./template.js";
 import type { TelegramApi } from "./telegram.js";
 
@@ -49,6 +50,8 @@ const HELP = [
   "• A-11 devolver sin reparar, el repuesto no se consigue",
   "• A-11 abono 50 mil recibido  ·  A-11 abono 50 mil pendiente",
   "• A-11 lo necesita para el viernes  ·  A-11 quitar fecha límite",
+  "",
+  "📷 Foto del equipo: envíala con el código en el pie de foto (ej. A-11 pantalla rota) y queda guardada",
   "",
   "/nuevo · te mando la plantilla para registrar un equipo (o varios)",
   "/cancelar · descartar lo que esté esperando confirmación",
@@ -357,12 +360,46 @@ async function handleConfirmation(env: Env, c: { yes: boolean; code: string | nu
   if (lines.length) await say(env, lines.join("\n"));
 }
 
+/** Foto con el código del equipo en el pie: se guarda de una vez (es solo agregar; se borra desde el portal). */
+async function handlePhoto(env: Env, msg: TelegramMessage) {
+  const caption = msg.caption ?? "";
+  const codes = findOrderCodes(caption);
+  // Foto de un álbum sin pie de foto: va al mismo equipo que la primera del álbum.
+  const albumOrderId = !codes.length && msg.mediaGroupId ? await orderOfAlbum(env.prisma, env.tenantId, msg.mediaGroupId) : null;
+  if (albumOrderId) {
+    const o = await env.prisma.order.findFirstOrThrow({ where: { id: albumOrderId, tenantId: env.tenantId }, include: { customer: true } });
+    return savePhoto(env, msg, o, "");
+  }
+  if (!codes.length) return say(env, "Recibí la foto, pero no sé de qué equipo es. Envíala de nuevo con el código en el pie de foto. Ej: A-11");
+  if (codes.length > 1) return say(env, `Veo varios códigos (${codes.join(", ")}). Envía la foto con un solo código en el pie.`);
+  const code = codes[0]!;
+  const o = await findOrder(env, code);
+  if (!o) return say(env, `No encuentro el equipo ${code}.`);
+  return savePhoto(env, msg, o, caption);
+}
+
+async function savePhoto(env: Env, msg: TelegramMessage, o: OrderRow, caption: string) {
+  if (msg.photo!.size !== null && msg.photo!.size > MAX_PHOTO_BYTES) return say(env, "La foto pesa demasiado (máximo 5 MB). Envíala comprimida, como foto y no como archivo.");
+
+  let bytes: Buffer;
+  try {
+    bytes = await env.api.downloadFile(msg.photo!.fileId, MAX_PHOTO_BYTES);
+  } catch (e) {
+    env.log?.(`No se pudo descargar la foto de Telegram: ${(e as Error).message}`);
+    return say(env, "No pude descargar la foto. Envíala de nuevo.");
+  }
+  const note = cleanText(caption.replace(/\b[a-z]\s?-?\s?\d{1,2}\b/gi, " "), 200);
+  const { duplicate, total } = await addPhoto(env.prisma, env.tenantId, o.id, { bytes, source: "TELEGRAM", caption: note || null, groupId: msg.mediaGroupId ?? null });
+  return say(env, duplicate ? `Esa foto ya estaba guardada en ${o.code}. (${total} ${total === 1 ? "foto" : "fotos"})` : `📷 Foto guardada en ${o.code} · ${name(o)} (${total} ${total === 1 ? "foto" : "fotos"}).`);
+}
+
 /** Punto de entrada: lo llama el webhook por cada mensaje de un chat autorizado. */
 export async function handleTelegramUpdate(deps: BotDeps, msg: TelegramMessage, ctx: { tenantId: string }): Promise<void> {
   const env: Env = { ...deps, tenantId: ctx.tenantId, chatId: msg.chatId };
   const text = (msg.text ?? "").trim();
-  if (!text) return; // el bot no usa botones: solo texto
+  if (!text && !msg.photo) return; // el bot no usa botones: solo texto y fotos
   try {
+    if (msg.photo) return await handlePhoto(env, msg);
     // eslint-disable-next-line security/detect-unsafe-regex -- el texto del webhook está limitado a 4096 caracteres
     const cmd = /^\/([a-záéíóúñ_]+)(?:@\w+)?\s*(.*)$/i.exec(text);
     if (cmd) {

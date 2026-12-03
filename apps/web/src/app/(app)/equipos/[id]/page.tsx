@@ -8,6 +8,7 @@ import { useApi } from "@/lib/useApi";
 import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
 import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
+import { Photos } from "@/components/Photos";
 
 const QUOTE_STATUS: Record<string, string> = {
   SENT: "Enviada",
@@ -199,6 +200,8 @@ export default function EquipoPage() {
               </dl>
             )}
           </section>
+
+          <Photos orderId={o.id} photos={o.photos} onChange={reload} />
 
           <section className="card">
             <h2>Dinero</h2>

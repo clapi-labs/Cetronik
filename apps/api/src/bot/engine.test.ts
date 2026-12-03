@@ -20,6 +20,7 @@ function chatFor(tenantId: string, opts: { failSend?: boolean; now?: () => Date 
   const chatId = String(7_000_000_000 + ++chatSeq);
   const sent: { text: string; html: boolean }[] = [];
   const api: TelegramApi = {
+    downloadFile: () => Promise.reject(new Error("sin fotos en esta prueba")),
     send: (_chat, text, o) => {
       if (opts.failSend) return Promise.reject(new Error("Telegram caído"));
       sent.push({ text, html: o?.html === true });

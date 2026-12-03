@@ -3,6 +3,8 @@
 export interface TelegramApi {
   /** `html: true` solo para el bloque de plantilla (<pre>), que Telegram deja copiar con un toque. */
   send(chatId: string, text: string, opts?: { html?: boolean }): Promise<void>;
+  /** Descarga un archivo (foto) por su file_id. Falla si pesa más de `maxBytes`. */
+  downloadFile(fileId: string, maxBytes: number): Promise<Buffer>;
 }
 
 type Fetch = typeof fetch;
@@ -18,6 +20,24 @@ export function createTelegramApi(token: string, fetchImpl: Fetch = fetch): Tele
       });
       // Nunca se incluye la URL (lleva el token) ni el texto enviado.
       if (!res.ok) throw new Error(`Telegram sendMessage respondió ${res.status}`);
+    },
+    async downloadFile(fileId, maxBytes) {
+      const info = await fetchImpl(`https://api.telegram.org/bot${token}/getFile`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ file_id: fileId }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!info.ok) throw new Error(`Telegram getFile respondió ${info.status}`);
+      const meta = (await info.json()) as { result?: { file_path?: string; file_size?: number } };
+      const path = meta.result?.file_path;
+      if (!path || !/^[\w./-]+$/.test(path)) throw new Error("Telegram no devolvió la ruta del archivo");
+      if ((meta.result?.file_size ?? 0) > maxBytes) throw new Error("El archivo es demasiado grande");
+      const file = await fetchImpl(`https://api.telegram.org/file/bot${token}/${path}`, { signal: AbortSignal.timeout(30_000) });
+      if (!file.ok) throw new Error(`Telegram file respondió ${file.status}`);
+      const bytes = Buffer.from(await file.arrayBuffer());
+      if (bytes.length > maxBytes) throw new Error("El archivo es demasiado grande");
+      return bytes;
     },
   };
 }

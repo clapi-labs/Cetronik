@@ -20,6 +20,18 @@ export interface OrderSummary {
   /** Día límite "AAAA-MM-DD" en que el cliente necesita el equipo. */
   neededBy: string | null;
   urgency: Urgency | null;
+  /** Cuántas fotos tiene el equipo y el id de la primera (miniatura en la lista). */
+  photoCount: number;
+  coverPhotoId: string | null;
+}
+
+export interface OrderPhoto {
+  id: string;
+  mimeType: string;
+  sizeBytes: number;
+  caption: string | null;
+  source: "TELEGRAM" | "PORTAL";
+  createdAt: string;
 }
 
 export interface OrderDetail {
@@ -48,6 +60,7 @@ export interface OrderDetail {
   quotes: { id: string; version: number; laborCost: number; partsCost: number; total: number; notes: string | null; status: string; clientNote: string | null; sentAt: string }[];
   events: { id: string; type: string; fromStatus: Status | null; toStatus: Status | null; note: string | null; at: string }[];
   payments: { id: string; kind: "DEPOSIT" | "BALANCE"; amount: number; paidAt: string }[];
+  photos: OrderPhoto[];
 }
 
 export interface Dashboard {

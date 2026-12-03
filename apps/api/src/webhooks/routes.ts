@@ -30,6 +30,12 @@ export interface TelegramMessage {
   callbackData: string | null;
   /** id del botón pulsado: hay que responderlo (answerCallbackQuery) para que Telegram quite el reloj del botón. */
   callbackId?: string | null;
+  /** Pie de la foto: ahí Daniel escribe el código del equipo. */
+  caption?: string | null;
+  /** La foto (o imagen enviada como archivo) de mayor tamaño, lista para descargar con getFile. */
+  photo?: { fileId: string; size: number | null } | null;
+  /** Álbum: Telegram manda cada foto por separado con el mismo id. */
+  mediaGroupId?: string | null;
 }
 
 export interface WhatsAppInbound {
@@ -61,7 +67,16 @@ const RATE = { max: 300, timeWindow: "1 minute" };
 const telegramUpdate = z.object({
   update_id: z.number().int().nonnegative(),
   message: z
-    .object({ chat: z.object({ id: z.number().int() }), text: z.string().max(4096).optional() })
+    .object({
+      chat: z.object({ id: z.number().int() }),
+      text: z.string().max(4096).optional(),
+      caption: z.string().max(1024).optional(),
+      media_group_id: z.string().max(64).optional(),
+      // Telegram manda la misma foto en varios tamaños; el último es el mayor.
+      photo: z.array(z.object({ file_id: z.string().min(1).max(300), file_size: z.number().int().nonnegative().optional() })).max(10).optional(),
+      // Una imagen enviada «como archivo» (sin comprimir) llega como documento.
+      document: z.object({ file_id: z.string().min(1).max(300), file_size: z.number().int().nonnegative().optional(), mime_type: z.string().max(100).optional() }).optional(),
+    })
     .optional(),
   callback_query: z
     .object({
@@ -112,6 +127,14 @@ const whatsappBody = z.object({
     )
     .max(50),
 });
+
+/** La foto a guardar: la de mayor tamaño, o el documento si es una imagen. */
+function pickPhoto(m: z.infer<typeof telegramUpdate>["message"]): TelegramMessage["photo"] {
+  const biggest = m?.photo?.at(-1);
+  if (biggest) return { fileId: biggest.file_id, size: biggest.file_size ?? null };
+  if (m?.document && /^image\//i.test(m.document.mime_type ?? "")) return { fileId: m.document.file_id, size: m.document.file_size ?? null };
+  return null;
+}
 
 /** Registra el evento; false si ya se había recibido (reintento o reenvío). */
 async function firstTime(prisma: PrismaClient, channel: MessageChannel, externalId: string): Promise<boolean> {
@@ -176,7 +199,16 @@ export async function registerWebhooks(
         if (!(await firstTime(prisma, "TELEGRAM", externalId))) return reply.code(200).send();
         try {
           await handlers.telegram?.(
-            { updateId: u.update_id, chatId, text: u.message?.text ?? null, callbackData: u.callback_query?.data ?? null, callbackId: u.callback_query?.id ?? null },
+            {
+              updateId: u.update_id,
+              chatId,
+              text: u.message?.text ?? null,
+              callbackData: u.callback_query?.data ?? null,
+              callbackId: u.callback_query?.id ?? null,
+              caption: u.message?.caption ?? null,
+              photo: pickPhoto(u.message),
+              mediaGroupId: u.message?.media_group_id ?? null,
+            },
             { tenantId: tenant.id },
           );
         } catch (e) {

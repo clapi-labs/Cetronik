@@ -257,13 +257,24 @@ model Reminder {
   @@index([dueAt, sentAt, cancelledAt])
 }
 
-// Fotos de la recepción (estado del equipo, serial, etiqueta).
+// Fotos del equipo (estado al recibirlo, serial, etiqueta, daños). Los bytes viven en la base: un solo respaldo
+// cubre todo y la foto se borra junto con los datos del cliente (Ley 1581). Nunca se lee `data` en listados.
 model Attachment {
   id        String   @id @default(cuid())
   orderId   String
   order     Order    @relation(fields: [orderId], references: [id])
-  url       String
+  mimeType  String // image/jpeg | image/png | image/webp, detectado por los bytes y no por lo que declare el cliente
+  sizeBytes Int
+  sha256    String // evita guardar dos veces la misma foto en un equipo (reintentos, reenvíos)
+  data      Bytes
+  caption   String?
+  source    String // TELEGRAM | PORTAL
+  groupId   String? // álbum de Telegram (media_group_id): solo la primera foto trae el pie con el código
   createdAt DateTime @default(now())
+
+  @@unique([orderId, sha256])
+  @@index([orderId, createdAt])
+  @@index([groupId])
 }
 
 // Updates de Telegram y mensajes/estados de WhatsApp ya recibidos: evita procesar dos veces un reintento

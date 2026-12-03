@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { PrismaClient, Prisma } from "@prisma/client";
+import { addPhoto, deletePhoto, getPhoto, listPhotos } from "./services/photos.js";
 import { z } from "zod";
 import type { Config } from "./config.js";
 import { hashPassword, MAX_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./auth/password.js";
@@ -59,7 +60,7 @@ export async function buildApp(
     }
   });
   app.addHook("onSend", (_req, reply, _payload, done) => {
-    reply.header("Cache-Control", "no-store");
+    if (!reply.hasHeader("Cache-Control")) reply.header("Cache-Control", "no-store");
     reply.header("X-Content-Type-Options", "nosniff");
     done();
   });
@@ -248,7 +249,12 @@ export async function buildApp(
       where,
       orderBy: { receivedAt: "desc" },
       take: q.limit,
-      include: { customer: { select: { fullName: true, phone: true } } },
+      include: {
+        customer: { select: { fullName: true, phone: true } },
+        // Solo el id de la primera foto (miniatura) y cuántas hay: nunca los bytes.
+        attachments: { select: { id: true }, orderBy: { createdAt: "asc" }, take: 1 },
+        _count: { select: { attachments: true } },
+      },
     });
     const rows = orders.map((o) => ({
       id: o.id,
@@ -265,6 +271,8 @@ export async function buildApp(
       finalPrice: o.finalPrice,
       receivedAt: o.receivedAt,
       finishedAt: o.finishedAt,
+      photoCount: o._count.attachments,
+      coverPhotoId: o.attachments[0]?.id ?? null,
       ...urgencyFields(o),
     }));
     // Lo urgente primero (vencido, hoy, pronto); dentro de cada grupo, lo más reciente.
@@ -285,7 +293,44 @@ export async function buildApp(
       },
     });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    return { ...order, ...urgencyFields(order) };
+    return { ...order, photos: await listPhotos(prisma, s.tid, order.id), ...urgencyFields(order) };
+  });
+
+  // ---------- Fotos de los equipos ----------
+  // El portal manda la foto en base64 dentro de un JSON (sin dependencias nuevas); 5 MB de imagen ≈ 7 MB en base64.
+  app.get("/orders/:id/photos", async (req) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    return listPhotos(prisma, s.tid, id);
+  });
+
+  app.post("/orders/:id/photos", { bodyLimit: 8 * 1024 * 1024, config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const body = z.object({ imageBase64: z.string().min(1).max(7_500_000), caption: z.string().max(200).optional() }).parse(req.body);
+    const bytes = Buffer.from(body.imageBase64.replace(/^data:[^,]*,/, ""), "base64");
+    const { photo, duplicate } = await addPhoto(prisma, s.tid, id, { bytes, source: "PORTAL", caption: body.caption });
+    return reply.code(duplicate ? 200 : 201).send(photo);
+  });
+
+  app.get("/photos/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const photo = await getPhoto(prisma, s.tid, id);
+    return reply
+      .header("Content-Type", photo.mimeType)
+      .header("Content-Disposition", "inline")
+      // Una foto nunca cambia (su id es único): el navegador la puede reutilizar un rato sin volver a pedirla.
+      .header("Cache-Control", "private, max-age=3600")
+      .header("Content-Security-Policy", "default-src 'none'; sandbox")
+      .send(Buffer.from(photo.data));
+  });
+
+  app.delete("/photos/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    await deletePhoto(prisma, s.tid, id);
+    return reply.code(204).send();
   });
 
   // ---------- Conversaciones de WhatsApp ----------

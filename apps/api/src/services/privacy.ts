@@ -42,7 +42,7 @@ export async function exportCustomerData(prisma: PrismaClient, tenantId: string,
   const orders = await prisma.order.findMany({
     where: { customerId, tenantId },
     orderBy: { receivedAt: "asc" },
-    include: { quotes: { orderBy: { version: "asc" } }, payments: { orderBy: { paidAt: "asc" } }, attachments: true },
+    include: { quotes: { orderBy: { version: "asc" } }, payments: { orderBy: { paidAt: "asc" } }, attachments: { select: { id: true } } },
   });
   const conversations = await prisma.conversation.findMany({
     where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] },

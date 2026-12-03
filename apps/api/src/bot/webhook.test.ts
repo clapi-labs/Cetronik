@@ -17,6 +17,7 @@ let updateId = 5_000_000 + Math.floor(Math.random() * 1e6);
 const sent: { chat: string; text: string }[] = [];
 
 const api: TelegramApi = {
+  downloadFile: () => Promise.reject(new Error("sin fotos en esta prueba")),
   send: (chat, text) => {
     sent.push({ chat, text });
     return Promise.resolve();
