@@ -1,10 +1,18 @@
 {
   "name": "cetronik",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w @cetronik/api",
     "test": "npm test -w @cetronik/api",
     "typecheck": "npm run typecheck -w @cetronik/api"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6",
+      "deepmerge-ts": "8.0.2"
+    }
   }
 }

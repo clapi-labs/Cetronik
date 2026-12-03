@@ -20,7 +20,7 @@ Estados: ✅ aplicado · 🟡 parcial · ⬜ pendiente. «Quién» indica si lo 
 |---|---|---|
 | `.env` en `.gitignore`; solo se versiona `.env.example`, sin valores | ✅ | — |
 | Historial de git revisado (27 commits): sin tokens, claves privadas ni cadenas de conexión reales. Las únicas claves son de prueba (`clave-segura-123`, `cetronik-local-2026`) y las de desarrollo del `docker-compose.yml` | ✅ | — |
-| Búsqueda de secretos en cada PR con gitleaks (`.github/workflows/ci.yml`), ya que GitHub no ofrece *secret scanning* en repos privados del plan gratuito | ✅ con este PR | Código |
+| Búsqueda de secretos en cada PR con gitleaks (`.github/workflows/ci.yml`), ya que GitHub no ofrece *secret scanning* en repos privados del plan gratuito. `.gitleaks.toml` excluye solo las claves ficticias de los archivos `*.test.ts` y de los scripts de `docs/` | ✅ con este PR | Código |
 | La API se niega a arrancar en producción con la clave de desarrollo de la base, una clave de menos de 16 caracteres o una base remota sin TLS (`src/config.ts`) | ✅ con este PR | Código |
 | `SESSION_SECRET` obligatorio de 32+ caracteres | ✅ | — |
 | Elegir el gestor de secretos (recomendado: Bitwarden Secrets Manager o 1Password; o los *secrets* de la plataforma de despliegue) y dejar ahí todos los de la tabla | ⬜ | Equipo |
@@ -72,7 +72,9 @@ Pendiente para la fase 5, cuando se elija dónde desplegar. Requisitos:
 
 | Control | Estado |
 |---|---|
-| `npm audit --omit=dev`: 0 vulnerabilidades el 2026-12-02. Los avisos que mencionaba la issue ya no aparecen | ✅ |
+| Dependencias de producción: el primer CI de este PR encontró 5 vulnerabilidades altas que salieron después de la revisión local. Se corrigieron: **zod 3 → 4.6.7** ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), sin parche en v3) y, dentro de `prisma` 6, `effect` 3.22.6 y `deepmerge-ts` 8.0.2 forzadas con `overrides` en `package.json` ([GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw), [GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)). Ahora `npm audit --omit=dev` da 0 | ✅ con este PR |
+| Quitar los `overrides` al pasar a prisma ≥ 7.10.1, que trae las versiones corregidas. Es una versión mayor con cambios incompatibles (`prisma.config.ts` y *driver adapters*), así que va en su propio PR | ⬜ |
+| Dependencias de desarrollo: `vitest` 2 arrastra avisos de `esbuild`, `tinypool` y `@vitest/mocker` (1 alto, 2 críticos). Solo afectan al servidor de pruebas local, no a producción. Se corrigen pasando a vitest 4 | ⬜ |
 | `npm audit` en CI, que falla con vulnerabilidades altas o críticas | ✅ con este PR |
 | Actualizaciones semanales con Dependabot | ✅ con este PR |
 | `package-lock.json` versionado e instalación con `npm ci` en CI | ✅ |

@@ -58,4 +58,4 @@ jobs:
       # Sustituye al secret scanning de GitHub, que no está disponible en repos privados del plan gratuito.
       # Se usa la imagen oficial (la gitleaks-action pide licencia en cuentas de organización).
       - name: gitleaks
-        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 git /repo --redact --verbose --exit-code 1
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.21.2 git /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1

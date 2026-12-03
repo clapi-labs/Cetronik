@@ -1,0 +1,10 @@
+# Reglas por defecto de gitleaks, sin contar las claves de prueba de las suites y scripts locales.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Claves ficticias de pruebas automáticas"
+paths = [
+  '''apps/api/src/.*\.test\.ts$''',
+  '''docs/(e2e|responsive)-check\.py$''',
+]
