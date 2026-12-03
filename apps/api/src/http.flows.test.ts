@@ -157,6 +157,21 @@ describe("autenticación: variantes", () => {
     expect(r.statusCode).toBe(401);
   });
 
+  it("rechaza peticiones que cambian datos desde otro sitio (CSRF), aunque traigan la cookie", async () => {
+    const b = await biz("csrf");
+    const from = (site: string) =>
+      app.inject({ method: "POST", url: "/expenses", headers: { cookie: b.cookie, "sec-fetch-site": site }, payload: { concept: "Prueba", amount: 1000 }, remoteAddress: b.ip });
+    expect((await from("cross-site")).statusCode).toBe(403);
+    expect((await from("same-site")).statusCode).toBe(403);
+    expect((await from("same-origin")).statusCode).toBe(201);
+    // Sin la cabecera (clientes que no son navegadores, pruebas) se mantiene SameSite=Lax + solo JSON.
+    expect((await call(b, "POST", "/expenses", { concept: "Prueba", amount: 1000 })).statusCode).toBe(201);
+    // Las lecturas no se bloquean y el login desde otro sitio tampoco puede fijar sesión.
+    expect((await app.inject({ method: "GET", url: "/orders", headers: { cookie: b.cookie, "sec-fetch-site": "cross-site" } })).statusCode).toBe(200);
+    const login = await app.inject({ method: "POST", url: "/auth/login", headers: { "sec-fetch-site": "cross-site" }, payload: { username: b.user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
+    expect(login.statusCode).toBe(403);
+  });
+
   it("todas las rutas protegidas exigen sesión", async () => {
     const routes: [string, string][] = [
       ["POST", "/auth/logout-all"], ["POST", "/auth/password"], ["GET", "/orders"], ["GET", "/orders/urgent"], ["GET", "/orders/abc"], ["PATCH", "/orders/abc/needed-by"],

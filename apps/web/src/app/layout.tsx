@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
+import { connection } from "next/server";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
@@ -22,7 +23,9 @@ export const viewport: Viewport = {
   themeColor: "#002f73",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Render por request: la CSP usa un nonce nuevo en cada página (src/proxy.ts) y una página estática no lo tendría.
+  await connection();
   return (
     <html lang="es-CO" className={sora.variable}>
       <body>{children}</body>

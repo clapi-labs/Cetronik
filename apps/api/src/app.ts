@@ -22,6 +22,7 @@ declare module "fastify" {
 }
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD");
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
 
@@ -42,6 +43,17 @@ export async function buildApp(
     // La firma no basta: el usuario debe existir, seguir en ese negocio y no haber revocado sus sesiones.
     const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { tenantId: true, sessionVersion: true } });
     req.session = user && user.tenantId === s.tid && user.sessionVersion === s.sv ? s : null;
+  });
+  // CSRF (R15): una petición que cambia datos debe venir del propio portal. Los navegadores envían
+  // Sec-Fetch-Site; si dice que viene de otro sitio, se rechaza aunque traiga la cookie. Los webhooks no pasan
+  // por aquí con cookie y se autentican con su firma, así que se excluyen.
+  app.addHook("onRequest", async (req, reply) => {
+    if (SAFE_METHODS.has(req.method) || req.url.startsWith("/webhooks/")) return;
+    const site = req.headers["sec-fetch-site"];
+    if (typeof site === "string" && site !== "same-origin" && site !== "none") {
+      req.log.warn({ site, url: req.url }, "petición de otro sitio rechazada");
+      return reply.code(403).send({ error: "Origen no permitido" });
+    }
   });
   app.addHook("onSend", async (_req, reply) => {
     reply.header("Cache-Control", "no-store");
