@@ -175,10 +175,21 @@
       "norm_label": "start"
     },
     {
+      "label": "coverage",
+      "file_type": "code",
+      "source_file": "apps/api/package.json",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "apps_api_package_scripts_coverage",
+      "community": 4,
+      "community_name": "Paquete de la API",
+      "norm_label": "coverage"
+    },
+    {
       "label": "dependencies",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_package_dependencies",
       "community": 4,
@@ -189,7 +200,7 @@
       "label": "@fastify/cookie",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify_cookie",
       "community": 4,
@@ -200,7 +211,7 @@
       "label": "@fastify/cookie",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "_origin": "ast",
       "id": "fastify_cookie",
       "community": 4,
@@ -211,7 +222,7 @@
       "label": "@fastify/rate-limit",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify_rate_limit",
       "community": 4,
@@ -222,7 +233,7 @@
       "label": "@fastify/rate-limit",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "fastify_rate_limit",
       "community": 4,
@@ -233,10 +244,10 @@
       "label": "@prisma/client",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_prisma_client",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "@prisma/client"
     },
@@ -244,10 +255,10 @@
       "label": "@prisma/client",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "prisma_client",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "@prisma/client"
     },
@@ -255,7 +266,7 @@
       "label": "fastify",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_fastify",
       "community": 4,
@@ -266,7 +277,7 @@
       "label": "fastify",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "fastify",
       "community": 4,
@@ -277,7 +288,7 @@
       "label": "grammy",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_grammy",
       "community": 4,
@@ -288,7 +299,7 @@
       "label": "grammy",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "grammy",
       "community": 4,
@@ -299,7 +310,7 @@
       "label": "pg-boss",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_pg_boss",
       "community": 4,
@@ -310,7 +321,7 @@
       "label": "pg-boss",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast",
       "id": "pg_boss",
       "community": 4,
@@ -321,7 +332,7 @@
       "label": "zod",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_zod",
       "community": 4,
@@ -332,7 +343,7 @@
       "label": "zod",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "_origin": "ast",
       "id": "zod",
       "community": 4,
@@ -343,7 +354,7 @@
       "label": "devDependencies",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies",
       "community": 4,
@@ -354,7 +365,7 @@
       "label": "@types/node",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_types_node",
       "community": 4,
@@ -365,7 +376,7 @@
       "label": "@types/node",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_package_json_types_node",
       "community": 4,
@@ -373,10 +384,32 @@
       "norm_label": "@types/node"
     },
     {
+      "label": "@vitest/coverage-v8",
+      "file_type": "code",
+      "source_file": "apps/api/package.json",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "apps_api_package_devdependencies_vitest_coverage_v8",
+      "community": 4,
+      "community_name": "Paquete de la API",
+      "norm_label": "@vitest/coverage-v8"
+    },
+    {
+      "label": "@vitest/coverage-v8",
+      "file_type": "concept",
+      "source_file": "apps/api/package.json",
+      "source_location": "L28",
+      "_origin": "ast",
+      "id": "vitest_coverage_v8",
+      "community": 4,
+      "community_name": "Paquete de la API",
+      "norm_label": "@vitest/coverage-v8"
+    },
+    {
       "label": "prisma",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_prisma",
       "community": 4,
@@ -387,7 +420,7 @@
       "label": "prisma",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L29",
       "_origin": "ast",
       "id": "prisma",
       "community": 4,
@@ -398,7 +431,7 @@
       "label": "tsx",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_tsx",
       "community": 4,
@@ -409,7 +442,7 @@
       "label": "tsx",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "tsx",
       "community": 4,
@@ -420,7 +453,7 @@
       "label": "typescript",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_typescript",
       "community": 4,
@@ -431,7 +464,7 @@
       "label": "typescript",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_package_json_typescript",
       "community": 4,
@@ -442,7 +475,7 @@
       "label": "vitest",
       "file_type": "code",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_package_devdependencies_vitest",
       "community": 4,
@@ -453,7 +486,7 @@
       "label": "vitest",
       "file_type": "concept",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L32",
       "_origin": "ast",
       "id": "vitest",
       "community": 4,
@@ -467,7 +500,7 @@
       "source_location": null,
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "20261202204334_init/migration.sql"
     },
@@ -478,7 +511,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_tenant",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"tenant\""
     },
@@ -489,7 +522,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_user",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"user\""
     },
@@ -500,7 +533,7 @@
       "source_location": "L42",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_customer",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"customer\""
     },
@@ -511,7 +544,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_order",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"order\""
     },
@@ -522,7 +555,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_quote",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"quote\""
     },
@@ -533,7 +566,7 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_payment",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"payment\""
     },
@@ -544,7 +577,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_expense",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"expense\""
     },
@@ -555,7 +588,7 @@
       "source_location": "L123",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_orderevent",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"orderevent\""
     },
@@ -566,7 +599,7 @@
       "source_location": "L136",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_message",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"message\""
     },
@@ -577,7 +610,7 @@
       "source_location": "L152",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_reminder",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"reminder\""
     },
@@ -588,7 +621,7 @@
       "source_location": "L164",
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_attachment",
-      "community": 11,
+      "community": 10,
       "community_name": "Esquema de base de datos",
       "norm_label": "\"attachment\""
     },
@@ -676,7 +709,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_app_test",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "app.test.ts"
     },
@@ -687,7 +720,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_app_test_prisma",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
@@ -698,7 +731,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_app_test_secret",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "secret"
     },
@@ -709,7 +742,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_app_test_suffix",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
@@ -720,7 +753,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_app_test_customer",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
@@ -731,7 +764,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_app_test_today",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "today"
     },
@@ -742,7 +775,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_app_test_login",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "login()"
     },
@@ -753,7 +786,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "apps_api_src_app_test_get",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "get()"
     },
@@ -764,7 +797,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_app",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "app.ts"
     },
@@ -772,10 +805,10 @@
       "label": "fastify",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_app_fastify",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "fastify"
     },
@@ -783,10 +816,10 @@
       "label": "FastifyRequest",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L18",
+      "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_app_fastifyrequest",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "fastifyrequest"
     },
@@ -794,10 +827,10 @@
       "label": "day",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L23",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_app_day",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "day"
     },
@@ -805,10 +838,10 @@
       "label": "buildApp()",
       "file_type": "code",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L27",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_app_buildapp",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "buildapp()"
     },
@@ -819,7 +852,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_password",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "password.ts"
     },
@@ -830,7 +863,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_scrypt",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "scrypt"
     },
@@ -841,7 +874,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_hashpassword",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "hashpassword()"
     },
@@ -852,7 +885,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_auth_password_verifypassword",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "verifypassword()"
     },
@@ -863,7 +896,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_session",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "session.ts"
     },
@@ -874,7 +907,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sessionpayload",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sessionpayload"
     },
@@ -885,7 +918,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_b64",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "b64()"
     },
@@ -896,7 +929,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sign",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sign()"
     },
@@ -907,7 +940,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_createsession",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "createsession()"
     },
@@ -918,7 +951,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_readsession",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "readsession()"
     },
@@ -929,7 +962,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_config",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config.ts"
     },
@@ -940,7 +973,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_src_config_schema",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "schema"
     },
@@ -951,7 +984,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_config_config",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config"
     },
@@ -962,7 +995,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_config_loadconfig",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "loadconfig()"
     },
@@ -973,8 +1006,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "businesshours.ts"
     },
     {
@@ -984,8 +1017,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_tobogota",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "tobogota()"
     },
     {
@@ -995,8 +1028,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_frombogota",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "frombogota()"
     },
     {
@@ -1006,8 +1039,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_iswithinbusinesshours",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "iswithinbusinesshours()"
     },
     {
@@ -1017,8 +1050,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_domain_businesshours_nextbusinesswindow",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "nextbusinesswindow()"
     },
     {
@@ -1028,8 +1061,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_domain_test",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "domain.test.ts"
     },
     {
@@ -1039,8 +1072,8 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_domain_domain_test_co",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "co()"
     },
     {
@@ -1050,8 +1083,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "ordercode.ts"
     },
     {
@@ -1061,8 +1094,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_parsecode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "parsecode()"
     },
     {
@@ -1072,8 +1105,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_formatcode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "formatcode()"
     },
     {
@@ -1083,8 +1116,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextcode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "nextcode()"
     },
     {
@@ -1094,8 +1127,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextavailablecode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "nextavailablecode()"
     },
     {
@@ -1105,8 +1138,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_normalizecode",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "normalizecode()"
     },
     {
@@ -1116,8 +1149,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "orderstatus.ts"
     },
     {
@@ -1127,8 +1160,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_order_statuses",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "order_statuses"
     },
     {
@@ -1138,8 +1171,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_orderstatus",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "orderstatus"
     },
     {
@@ -1160,8 +1193,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_cantransition",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "cantransition()"
     },
     {
@@ -1171,8 +1204,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_allowedtransitions",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "allowedtransitions()"
     },
     {
@@ -1182,8 +1215,8 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isactive",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "isactive()"
     },
     {
@@ -1193,8 +1226,8 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isawaitingpickup",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "isawaitingpickup()"
     },
     {
@@ -1204,8 +1237,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isawaitingquoteanswer",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "isawaitingquoteanswer()"
     },
     {
@@ -1215,8 +1248,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_phone",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "phone.ts"
     },
     {
@@ -1226,8 +1259,8 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "apps_api_src_domain_phone_normalizecolombianmobile",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "normalizecolombianmobile()"
     },
     {
@@ -1237,8 +1270,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "reminders.ts"
     },
     {
@@ -1248,8 +1281,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_quoteremindertimes",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "quoteremindertimes()"
     },
     {
@@ -1259,8 +1292,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_pickupreminderkind",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "pickupreminderkind"
     },
     {
@@ -1270,8 +1303,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_domain_reminders_pickupreminders",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "pickupreminders()"
     },
     {
@@ -1281,8 +1314,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "rules.exhaustive.test.ts"
     },
     {
@@ -1292,8 +1325,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bog",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "bog()"
     },
     {
@@ -1303,8 +1336,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bogparts",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "bogparts()"
     },
     {
@@ -1314,8 +1347,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_test",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "urgency.test.ts"
     },
     {
@@ -1325,8 +1358,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "urgency.ts"
     },
     {
@@ -1336,8 +1369,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgency",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "urgency"
     },
     {
@@ -1347,8 +1380,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_working",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "working"
     },
     {
@@ -1358,8 +1391,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_daynumber",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "daynumber()"
     },
     {
@@ -1369,8 +1402,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_daysuntil",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "daysuntil()"
     },
     {
@@ -1380,8 +1413,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgencyof",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "urgencyof()"
     },
     {
@@ -1391,8 +1424,8 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_urgency_rank",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "urgency_rank"
     },
     {
@@ -1403,7 +1436,7 @@
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_ispressing",
       "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "ispressing()"
     },
     {
@@ -1413,8 +1446,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_urgency_validateneededby",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "validateneededby()"
     },
     {
@@ -1424,7 +1457,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_errors",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "errors.ts"
     },
@@ -1435,7 +1468,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "apps_api_src_errors_domainerror",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "domainerror"
     },
@@ -1446,7 +1479,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_errors_notfounderror",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notfounderror"
     },
@@ -1457,7 +1490,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "http.flows.test.ts"
     },
@@ -1468,7 +1501,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_prisma",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
@@ -1479,7 +1512,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_secret",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "secret"
     },
@@ -1490,7 +1523,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_suffix",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
@@ -1501,7 +1534,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_biz",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "biz"
     },
@@ -1512,7 +1545,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_customer",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
@@ -1523,7 +1556,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dev",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dev()"
     },
@@ -1534,7 +1567,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dayfromnow",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dayfromnow()"
     },
@@ -1545,7 +1578,7 @@
       "source_location": "L35",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_call",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "call()"
     },
@@ -1556,7 +1589,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_index",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "index.ts"
     },
@@ -1567,7 +1600,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_index_config",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config"
     },
@@ -1578,7 +1611,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_index_prisma",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
@@ -1589,7 +1622,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_src_index_shutdown",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "shutdown()"
     },
@@ -1600,8 +1633,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "templates.ts"
     },
     {
@@ -1611,8 +1644,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_cop",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "cop"
     },
     {
@@ -1622,8 +1655,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_money",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "money()"
     },
     {
@@ -1633,8 +1666,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_messagecontext",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "messagecontext"
     },
     {
@@ -1644,7 +1677,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_builtmessage",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "builtmessage"
     },
@@ -1655,8 +1688,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_firstname",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "firstname()"
     },
     {
@@ -1666,8 +1699,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_device",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "device()"
     },
     {
@@ -1677,8 +1710,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_hello",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "hello()"
     },
     {
@@ -1688,8 +1721,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_receptionmessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "receptionmessage()"
     },
     {
@@ -1699,8 +1732,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quotemessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "quotemessage()"
     },
     {
@@ -1710,8 +1743,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quoteremindermessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "quoteremindermessage()"
     },
     {
@@ -1721,8 +1754,8 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_returnmessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "returnmessage()"
     },
     {
@@ -1732,8 +1765,8 @@
       "source_location": "L74",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_readymessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "readymessage()"
     },
     {
@@ -1743,8 +1776,8 @@
       "source_location": "L82",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_deliveredmessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "deliveredmessage()"
     },
     {
@@ -1754,8 +1787,8 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupremindermessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "pickupremindermessage()"
     },
     {
@@ -1765,8 +1798,8 @@
       "source_location": "L96",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupfinalmessage",
-      "community": 9,
-      "community_name": "Plantillas de mensajes",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "pickupfinalmessage()"
     },
     {
@@ -1776,7 +1809,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_seed",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "seed.ts"
     },
@@ -1787,7 +1820,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_seed_prisma",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
@@ -1798,7 +1831,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_seed_ensuretenant",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "ensuretenant()"
     },
@@ -1809,7 +1842,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_seed_demodata",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "demodata()"
     },
@@ -1820,7 +1853,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "apps_api_src_seed_resetdemo",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "resetdemo()"
     },
@@ -1832,7 +1865,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test",
       "community": 2,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversations.test.ts"
     },
     {
@@ -1843,7 +1876,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_prisma",
       "community": 2,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -1854,7 +1887,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_suffix",
       "community": 2,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -1865,7 +1898,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_customer",
       "community": 2,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customer"
     },
     {
@@ -1876,7 +1909,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_outbound",
       "community": 2,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "outbound()"
     },
     {
@@ -1886,7 +1919,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversations.ts"
     },
@@ -1897,7 +1930,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_db",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "db"
     },
@@ -1908,7 +1941,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessageinput",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordmessageinput"
     },
@@ -1919,7 +1952,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessage",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordmessage()"
     },
@@ -1930,7 +1963,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_queuecustomernotice",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "queuecustomernotice()"
     },
@@ -1941,7 +1974,7 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_conversationlistitem",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversationlistitem"
     },
@@ -1952,7 +1985,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_listconversations",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "listconversations()"
     },
@@ -1963,7 +1996,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_getthread",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "getthread()"
     },
@@ -1974,7 +2007,7 @@
       "source_location": "L165",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_updateconversation",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "updateconversation()"
     },
@@ -1985,7 +2018,7 @@
       "source_location": "L186",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_sendagentmessage",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendagentmessage()"
     },
@@ -1996,7 +2029,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboard.ts"
     },
@@ -2007,8 +2040,8 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_bogotaday",
-      "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community": 3,
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "bogotaday()"
     },
     {
@@ -2018,7 +2051,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_startofbogotaday",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "startofbogotaday()"
     },
@@ -2029,7 +2062,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboardrange",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboardrange"
     },
@@ -2040,7 +2073,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboard",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboard"
     },
@@ -2051,7 +2084,7 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_getdashboard",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "getdashboard()"
     },
@@ -2062,7 +2095,7 @@
       "source_location": "L115",
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_sum",
-      "community": 2,
+      "community": 3,
       "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sum()"
     },
@@ -2073,7 +2106,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "flows.test.ts"
     },
@@ -2084,7 +2117,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_prisma",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
@@ -2095,7 +2128,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_suffix",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
@@ -2106,7 +2139,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_made",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "made"
     },
@@ -2117,7 +2150,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_tenant",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "tenant()"
     },
@@ -2128,7 +2161,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_ana",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "ana"
     },
@@ -2139,7 +2172,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_luis",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "luis"
     },
@@ -2150,7 +2183,7 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_dev",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "dev()"
     },
@@ -2161,7 +2194,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_notices",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notices()"
     },
@@ -2172,7 +2205,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_templates",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "templates()"
     },
@@ -2183,7 +2216,7 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_reminders",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "reminders()"
     },
@@ -2194,7 +2227,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_active",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "active()"
     },
@@ -2205,7 +2238,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_paid",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "paid()"
     },
@@ -2216,7 +2249,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_statuspath",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "statuspath()"
     },
@@ -2228,7 +2261,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "orders.ts"
     },
     {
@@ -2239,7 +2272,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_tx",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "tx"
     },
     {
@@ -2250,7 +2283,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_createorderinput",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "createorderinput"
     },
     {
@@ -2260,7 +2293,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_createorder",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "createorder()"
     },
@@ -2271,7 +2304,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setdeposit",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "setdeposit()"
     },
@@ -2283,7 +2316,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_updateorderinput",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "updateorderinput"
     },
     {
@@ -2294,7 +2327,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_field_label",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "field_label"
     },
     {
@@ -2305,7 +2338,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_clean",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "clean()"
     },
     {
@@ -2316,7 +2349,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_updateorder",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "updateorder()"
     },
     {
@@ -2327,7 +2360,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setneededby",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "setneededby()"
     },
     {
@@ -2338,7 +2371,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_changestatusoptions",
       "community": 1,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "changestatusoptions"
     },
     {
@@ -2348,7 +2381,7 @@
       "source_location": "L276",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_changestatus",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "changestatus()"
     },
@@ -2359,7 +2392,7 @@
       "source_location": "L285",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_getorthrow",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "getorthrow()"
     },
@@ -2370,7 +2403,7 @@
       "source_location": "L291",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_transition",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "transition()"
     },
@@ -2381,7 +2414,7 @@
       "source_location": "L346",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_cancelreminders",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "cancelreminders()"
     },
@@ -2392,7 +2425,7 @@
       "source_location": "L353",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_schedulequotereminders",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "schedulequotereminders()"
     },
@@ -2403,7 +2436,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quotes.ts"
     },
@@ -2414,7 +2447,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquoteinput",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendquoteinput"
     },
@@ -2425,7 +2458,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_assertmoney",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "assertmoney()"
     },
@@ -2436,7 +2469,7 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquote",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendquote()"
     },
@@ -2447,7 +2480,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_quoteanswer",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quoteanswer"
     },
@@ -2458,7 +2491,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_answerquote",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "answerquote()"
     },
@@ -2469,7 +2502,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "services.test.ts"
     },
@@ -2480,7 +2513,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_prisma",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
@@ -2491,7 +2524,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_customer",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customer"
     },
@@ -2502,7 +2535,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_device",
-      "community": 1,
+      "community": 2,
       "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "device"
     },
@@ -2513,7 +2546,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_tsconfig",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "api/tsconfig.json"
     },
@@ -2524,7 +2557,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "compileroptions"
     },
@@ -2535,7 +2568,7 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_target",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "target"
     },
@@ -2546,7 +2579,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_module",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "module"
     },
@@ -2557,7 +2590,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_moduleresolution",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "moduleresolution"
     },
@@ -2568,7 +2601,7 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_strict",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "strict"
     },
@@ -2579,7 +2612,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_nouncheckedindexedaccess",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "nouncheckedindexedaccess"
     },
@@ -2590,7 +2623,7 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_esmoduleinterop",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "esmoduleinterop"
     },
@@ -2601,7 +2634,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_skiplibcheck",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "skiplibcheck"
     },
@@ -2612,7 +2645,7 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_outdir",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "outdir"
     },
@@ -2623,7 +2656,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_rootdir",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "rootdir"
     },
@@ -2634,7 +2667,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_tsconfig_include",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "include"
     },
@@ -2645,9 +2678,20 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "ref_src",
-      "community": 10,
+      "community": 9,
       "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "src"
+    },
+    {
+      "label": "vitest.config.ts",
+      "file_type": "code",
+      "source_file": "apps/api/vitest.config.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "apps_api_vitest_config",
+      "community": 20,
+      "community_name": "Configuraci\u00f3n de cobertura (vitest)",
+      "norm_label": "vitest.config.ts"
     },
     {
       "label": "next.config.mjs",
@@ -3250,8 +3294,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_web_src_app_app_layout",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "(app)/layout.tsx"
     },
     {
@@ -3261,8 +3305,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_web_src_app_app_layout_applayout",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "applayout()"
     },
     {
@@ -3305,7 +3349,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_web_src_app_layout",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "app/layout.tsx"
     },
@@ -3316,7 +3360,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "apps_web_src_app_layout_sora",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "sora"
     },
@@ -3327,7 +3371,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_web_src_app_layout_metadata",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "metadata"
     },
@@ -3338,7 +3382,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_web_src_app_layout_viewport",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "viewport"
     },
@@ -3349,7 +3393,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_web_src_app_layout_rootlayout",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "rootlayout()"
     },
@@ -3360,7 +3404,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_web_src_app_login_page",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "login/page.tsx"
     },
@@ -3371,7 +3415,7 @@
       "source_location": "L9",
       "_origin": "ast",
       "id": "apps_web_src_app_login_page_loginpage",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "loginpage()"
     },
@@ -3382,8 +3426,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "appshell.tsx"
     },
     {
@@ -3393,8 +3437,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_navitem",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "navitem"
     },
     {
@@ -3404,8 +3448,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_nav",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "nav"
     },
     {
@@ -3415,8 +3459,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_isactive",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "isactive()"
     },
     {
@@ -3426,8 +3470,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_signature",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "signature()"
     },
     {
@@ -3437,8 +3481,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_clientlogo",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "clientlogo()"
     },
     {
@@ -3448,8 +3492,8 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_livestatus",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "livestatus()"
     },
     {
@@ -3459,8 +3503,8 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_clientmenu",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "clientmenu()"
     },
     {
@@ -3470,8 +3514,8 @@
       "source_location": "L102",
       "_origin": "ast",
       "id": "apps_web_src_components_appshell_appshell",
-      "community": 7,
-      "community_name": "Layout y marca del portal",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
       "norm_label": "appshell()"
     },
     {
@@ -3657,7 +3701,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_web_src_lib_brand",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "brand.ts"
     },
@@ -3668,7 +3712,7 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_web_src_lib_brand_brand",
-      "community": 7,
+      "community": 11,
       "community_name": "Layout y marca del portal",
       "norm_label": "brand"
     },
@@ -3858,6 +3902,17 @@
       "community": 0,
       "community_name": "Pantallas del portal y Chats",
       "norm_label": "urgencytext()"
+    },
+    {
+      "label": "formText()",
+      "file_type": "code",
+      "source_file": "apps/web/src/lib/format.ts",
+      "source_location": "L68",
+      "_origin": "ast",
+      "id": "apps_web_src_lib_format_formtext",
+      "community": 0,
+      "community_name": "Pantallas del portal y Chats",
+      "norm_label": "formtext()"
     },
     {
       "label": "types.ts",
@@ -4317,7 +4372,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_e2e_check",
-      "community": 13,
+      "community": 12,
       "community_name": "Prueba de extremo a extremo",
       "norm_label": "e2e-check.py"
     },
@@ -4325,10 +4380,10 @@
       "label": "step()",
       "file_type": "code",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "_origin": "ast",
       "id": "docs_e2e_check_step",
-      "community": 13,
+      "community": 12,
       "community_name": "Prueba de extremo a extremo",
       "norm_label": "step()"
     },
@@ -4336,10 +4391,10 @@
       "label": "reseed()",
       "file_type": "code",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L27",
+      "source_location": "L28",
       "_origin": "ast",
       "id": "docs_e2e_check_reseed",
-      "community": 13,
+      "community": 12,
       "community_name": "Prueba de extremo a extremo",
       "norm_label": "reseed()"
     },
@@ -4347,10 +4402,10 @@
       "label": "run()",
       "file_type": "code",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L33",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "docs_e2e_check_run",
-      "community": 13,
+      "community": 12,
       "community_name": "Prueba de extremo a extremo",
       "norm_label": "run()"
     },
@@ -4361,7 +4416,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "docs_e2e_check_rationale_1",
-      "community": 13,
+      "community": 12,
       "community_name": "Prueba de extremo a extremo",
       "norm_label": "recorrido completo en el navegador (celular y escritorio): python docs/e2e-check"
     },
@@ -4380,7 +4435,7 @@
       "label": "login()",
       "file_type": "code",
       "source_file": "docs/responsive-check.py",
-      "source_location": "L80",
+      "source_location": "L82",
       "_origin": "ast",
       "id": "docs_responsive_check_login",
       "community": 16,
@@ -4391,12 +4446,23 @@
       "label": "check()",
       "file_type": "code",
       "source_file": "docs/responsive-check.py",
-      "source_location": "L106",
+      "source_location": "L108",
       "_origin": "ast",
       "id": "docs_responsive_check_check",
       "community": 16,
       "community_name": "Prueba responsiva",
       "norm_label": "check()"
+    },
+    {
+      "label": "eslint.config.mjs",
+      "file_type": "code",
+      "source_file": "eslint.config.mjs",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "eslint_config",
+      "community": 21,
+      "community_name": "Configuraci\u00f3n de ESLint",
+      "norm_label": "eslint.config.mjs"
     },
     {
       "label": "package.json",
@@ -4405,8 +4471,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "package",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "package.json"
     },
     {
@@ -4416,8 +4482,8 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "package_name",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "name"
     },
     {
@@ -4427,8 +4493,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "package_private",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "private"
     },
     {
@@ -4438,8 +4504,8 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "package_workspaces",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "workspaces"
     },
     {
@@ -4449,53 +4515,295 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "ref_apps",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "apps/*"
     },
     {
       "label": "scripts",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L5",
+      "source_location": "L7",
       "_origin": "ast",
       "id": "package_scripts",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "scripts"
     },
     {
       "label": "dev:api",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L6",
+      "source_location": "L8",
       "_origin": "ast",
       "id": "package_scripts_dev_api",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "dev:api"
     },
     {
       "label": "test",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L7",
+      "source_location": "L9",
       "_origin": "ast",
       "id": "package_scripts_test",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "test"
     },
     {
       "label": "typecheck",
       "file_type": "code",
       "source_file": "package.json",
-      "source_location": "L8",
+      "source_location": "L10",
       "_origin": "ast",
       "id": "package_scripts_typecheck",
-      "community": 12,
-      "community_name": "Workspace ra\u00edz",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
       "norm_label": "typecheck"
+    },
+    {
+      "label": "lint",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "package_scripts_lint",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "lint"
+    },
+    {
+      "label": "typecheck:web",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "package_scripts_typecheck_web",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "typecheck:web"
+    },
+    {
+      "label": "devDependencies",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "package_devdependencies",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "devdependencies"
+    },
+    {
+      "label": "@eslint/js",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "package_devdependencies_eslint_js",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "@eslint/js"
+    },
+    {
+      "label": "@eslint/js",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "_origin": "ast",
+      "id": "eslint_js",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "@eslint/js"
+    },
+    {
+      "label": "@next/eslint-plugin-next",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "package_devdependencies_next_eslint_plugin_next",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "@next/eslint-plugin-next"
+    },
+    {
+      "label": "@next/eslint-plugin-next",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "next_eslint_plugin_next",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "@next/eslint-plugin-next"
+    },
+    {
+      "label": "eslint",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "package_devdependencies_eslint",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint"
+    },
+    {
+      "label": "eslint",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "eslint",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint"
+    },
+    {
+      "label": "eslint-plugin-react-hooks",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "package_devdependencies_eslint_plugin_react_hooks",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint-plugin-react-hooks"
+    },
+    {
+      "label": "eslint-plugin-react-hooks",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "_origin": "ast",
+      "id": "eslint_plugin_react_hooks",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint-plugin-react-hooks"
+    },
+    {
+      "label": "eslint-plugin-security",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "package_devdependencies_eslint_plugin_security",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint-plugin-security"
+    },
+    {
+      "label": "eslint-plugin-security",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "eslint_plugin_security",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "eslint-plugin-security"
+    },
+    {
+      "label": "globals",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "package_devdependencies_globals",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "globals"
+    },
+    {
+      "label": "globals",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "globals",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "globals"
+    },
+    {
+      "label": "typescript-eslint",
+      "file_type": "code",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "package_devdependencies_typescript_eslint",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "typescript-eslint"
+    },
+    {
+      "label": "typescript-eslint",
+      "file_type": "concept",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "_origin": "ast",
+      "id": "typescript_eslint",
+      "community": 7,
+      "community_name": "Paquete ra\u00edz y herramientas de lint",
+      "norm_label": "typescript-eslint"
+    },
+    {
+      "label": "check-licenses.mjs",
+      "file_type": "code",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "scripts_check_licenses",
+      "community": 13,
+      "community_name": "Chequeo de licencias (CI)",
+      "norm_label": "check-licenses.mjs"
+    },
+    {
+      "label": "ALLOWED",
+      "file_type": "code",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L5",
+      "_origin": "ast",
+      "id": "scripts_check_licenses_allowed",
+      "community": 13,
+      "community_name": "Chequeo de licencias (CI)",
+      "norm_label": "allowed"
+    },
+    {
+      "label": "lock",
+      "file_type": "code",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "scripts_check_licenses_lock",
+      "community": 13,
+      "community_name": "Chequeo de licencias (CI)",
+      "norm_label": "lock"
+    },
+    {
+      "label": "bad",
+      "file_type": "code",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L11",
+      "_origin": "ast",
+      "id": "scripts_check_licenses_bad",
+      "community": 13,
+      "community_name": "Chequeo de licencias (CI)",
+      "norm_label": "bad"
+    },
+    {
+      "label": "ok()",
+      "file_type": "code",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L16",
+      "_origin": "ast",
+      "id": "scripts_check_licenses_ok",
+      "community": 13,
+      "community_name": "Chequeo de licencias (CI)",
+      "norm_label": "ok()"
     },
     {
       "label": "Cetronik README",
@@ -4650,8 +4958,8 @@
       "contributor": null,
       "rationale": "Cinta escrita a mano sobre el equipo; vuelve a A-00 saltando los c\u00f3digos en uso.",
       "id": "order_code_rule",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "codigo de orden a-00 ... z-99"
     },
     {
@@ -4694,8 +5002,8 @@
       "contributor": null,
       "rationale": "Al d\u00eda 60 se avisa que, sin retiro en 24 horas, el equipo va a reciclaje.",
       "id": "pickup_reminders_rule",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "recordatorios de retiro a 30 y 60 dias"
     },
     {
@@ -4708,8 +5016,8 @@
       "author": null,
       "contributor": null,
       "id": "quote_reminders_rule",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "recordatorios diarios de cotizacion (5 dias)"
     },
     {
@@ -4722,8 +5030,8 @@
       "author": null,
       "contributor": null,
       "id": "business_hours_rule",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "horario de avisos: lunes a viernes 9:30-18:00 colombia"
     },
     {
@@ -4737,8 +5045,8 @@
       "contributor": null,
       "rationale": "El sistema marca la orden como reciclada solo; Daniel no confirma nada.",
       "id": "auto_recycle_rule",
-      "community": 3,
-      "community_name": "Reglas del negocio y sus pruebas",
+      "community": 1,
+      "community_name": "Reglas del negocio y plantillas",
       "norm_label": "reciclaje automatico 24 h tras el aviso final"
     },
     {
@@ -4791,7 +5099,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package",
@@ -4802,7 +5110,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package",
@@ -4873,6 +5181,17 @@
       "_origin": "ast",
       "source": "apps_api_package_scripts",
       "target": "apps_api_package_scripts_build",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_package_scripts",
+      "target": "apps_api_package_scripts_coverage",
       "confidence_score": 1.0
     },
     {
@@ -4956,7 +5275,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -4967,7 +5286,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -4978,7 +5297,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -4989,7 +5308,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -5000,7 +5319,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -5011,7 +5330,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -5022,7 +5341,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_dependencies",
@@ -5033,7 +5352,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5045,7 +5364,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5057,7 +5376,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5165,7 +5484,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5177,7 +5496,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5189,7 +5508,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5201,7 +5520,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5213,7 +5532,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -5224,7 +5543,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -5235,7 +5554,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -5246,7 +5565,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -5257,7 +5576,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L32",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_package_devdependencies",
@@ -5265,10 +5584,21 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/package.json",
+      "source_location": "L28",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_package_devdependencies",
+      "target": "apps_api_package_devdependencies_vitest_coverage_v8",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5280,7 +5610,19 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L27",
+      "source_location": "L28",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "apps_api_package_devdependencies_vitest_coverage_v8",
+      "target": "vitest_coverage_v8",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/package.json",
+      "source_location": "L29",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5292,7 +5634,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L28",
+      "source_location": "L30",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5304,7 +5646,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L29",
+      "source_location": "L31",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5316,7 +5658,7 @@
       "relation": "imports",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/package.json",
-      "source_location": "L30",
+      "source_location": "L32",
       "weight": 1.0,
       "context": "import",
       "_origin": "ast",
@@ -5847,7 +6189,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -5858,7 +6200,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L23",
+      "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -5869,7 +6211,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -5880,7 +6222,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L18",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app",
@@ -6336,7 +6678,7 @@
       "context": "field",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_fastifyrequest",
@@ -6349,7 +6691,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L64",
+      "source_location": "L69",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6361,7 +6703,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L66",
+      "source_location": "L71",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6373,7 +6715,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L34",
+      "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6385,7 +6727,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L159",
+      "source_location": "L164",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6397,7 +6739,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L108",
+      "source_location": "L113",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6409,7 +6751,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L97",
+      "source_location": "L102",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6421,7 +6763,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L231",
+      "source_location": "L236",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6433,7 +6775,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L217",
+      "source_location": "L222",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6445,7 +6787,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L249",
+      "source_location": "L254",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6457,7 +6799,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L241",
+      "source_location": "L246",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6469,7 +6811,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L97",
+      "source_location": "L102",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6481,7 +6823,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L262",
+      "source_location": "L267",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6493,7 +6835,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L260",
+      "source_location": "L265",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6505,7 +6847,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L117",
+      "source_location": "L122",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -6517,7 +6859,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "apps/api/src/app.ts",
-      "source_location": "L140",
+      "source_location": "L145",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_app_buildapp",
@@ -9203,16 +9545,15 @@
       "confidence_score": 1.0
     },
     {
-      "relation": "indirect_call",
-      "confidence": "INFERRED",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/index.ts",
-      "source_location": "L14",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
-      "context": "argument",
       "source": "apps_api_src_index",
       "target": "apps_api_src_index_shutdown",
-      "confidence_score": 0.5
+      "confidence_score": 1.0
     },
     {
       "relation": "contains",
@@ -12868,6 +13209,18 @@
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_web_src_app_app_equipos_id_page",
+      "target": "apps_web_src_lib_format_formtext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/equipos/[id]/page.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_equipos_id_page",
       "target": "apps_web_src_lib_format_money",
       "confidence_score": 1.0
     },
@@ -13191,6 +13544,18 @@
       "_origin": "ast",
       "source": "apps_web_src_app_app_gastos_page",
       "target": "apps_web_src_lib_format_dateonly",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/app/(app)/gastos/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_app_app_gastos_page",
+      "target": "apps_web_src_lib_format_formtext",
       "confidence_score": 1.0
     },
     {
@@ -14408,6 +14773,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/web/src/lib/format.ts",
+      "source_location": "L68",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_web_src_lib_format",
+      "target": "apps_web_src_lib_format_formtext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/web/src/lib/format.ts",
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
@@ -15006,7 +15382,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_e2e_check",
@@ -15017,7 +15393,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L33",
+      "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_e2e_check",
@@ -15028,7 +15404,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_e2e_check",
@@ -15051,7 +15427,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L44",
+      "source_location": "L45",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_e2e_check_run",
@@ -15063,7 +15439,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "docs/e2e-check.py",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_e2e_check_reseed",
@@ -15074,7 +15450,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/responsive-check.py",
-      "source_location": "L106",
+      "source_location": "L108",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_responsive_check",
@@ -15085,11 +15461,22 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/responsive-check.py",
-      "source_location": "L80",
+      "source_location": "L82",
       "weight": 1.0,
       "_origin": "ast",
       "source": "docs_responsive_check",
       "target": "docs_responsive_check_login",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package",
+      "target": "package_devdependencies",
       "confidence_score": 1.0
     },
     {
@@ -15118,7 +15505,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "package.json",
-      "source_location": "L5",
+      "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
       "source": "package",
@@ -15152,7 +15539,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "package.json",
-      "source_location": "L6",
+      "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
       "source": "package_scripts",
@@ -15163,7 +15550,18 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "package.json",
-      "source_location": "L7",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_scripts",
+      "target": "package_scripts_lint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
       "source": "package_scripts",
@@ -15174,12 +15572,240 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "package.json",
-      "source_location": "L8",
+      "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
       "source": "package_scripts",
       "target": "package_scripts_typecheck",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_scripts",
+      "target": "package_scripts_typecheck_web",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_eslint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_eslint_js",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_eslint_plugin_react_hooks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_eslint_plugin_security",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_globals",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_next_eslint_plugin_next",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "package_devdependencies",
+      "target": "package_devdependencies_typescript_eslint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L15",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_eslint_js",
+      "target": "eslint_js",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_next_eslint_plugin_next",
+      "target": "next_eslint_plugin_next",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_eslint",
+      "target": "eslint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_eslint_plugin_react_hooks",
+      "target": "eslint_plugin_react_hooks",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L19",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_eslint_plugin_security",
+      "target": "eslint_plugin_security",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L20",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_globals",
+      "target": "globals",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "confidence": "EXTRACTED",
+      "source_file": "package.json",
+      "source_location": "L21",
+      "weight": 1.0,
+      "context": "import",
+      "_origin": "ast",
+      "source": "package_devdependencies_typescript_eslint",
+      "target": "typescript_eslint",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "scripts_check_licenses",
+      "target": "scripts_check_licenses_allowed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "scripts_check_licenses",
+      "target": "scripts_check_licenses_bad",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "scripts_check_licenses",
+      "target": "scripts_check_licenses_lock",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "scripts_check_licenses",
+      "target": "scripts_check_licenses_ok",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "references",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "scripts/check-licenses.mjs",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "scripts_check_licenses_ok",
+      "target": "scripts_check_licenses_allowed"
     },
     {
       "relation": "references",
@@ -15388,5 +16014,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "07603b07642d314f7c33c118a5ad71c2f1d59bc8"
+  "built_at_commit": "22fa1d89b88772dce463b216d4edc3308b81bd1c"
 }

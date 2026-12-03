@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 """Prueba de diseño responsivo (Playwright): python docs/responsive-check.py <carpeta de salida>. Requiere portal en :3000 y usuario demo."""
 OUT = Path(sys.argv[1])
 OUT.mkdir(exist_ok=True, parents=True)
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 # En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
 CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
 

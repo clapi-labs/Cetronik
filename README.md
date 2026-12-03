@@ -45,7 +45,7 @@ Todo pull request hacia `dev` o `main`, cada push a esas ramas y una corrida sem
 | Navegador | `docs/e2e-check.py` (celular y escritorio) y `docs/responsive-check.py` (12 tamaños de pantalla) contra API y portal reales; guarda capturas |
 | Secretos | gitleaks sobre todo el historial y que no haya `.env` versionado |
 | SAST | Semgrep (OWASP, TypeScript, Node, React) |
-| Dependencias | `npm audit` de producción (alta o crítica = fallo), firmas de paquetes y licencias permitidas |
+| Dependencias | `npm audit` de producción (alta o crítica = fallo), firmas de paquetes y licencias permitidas (`scripts/check-licenses.mjs`) |
 | Workflows | actionlint revisa los propios archivos del CI |
 | Higiene | sin `.only`/`.skip` en pruebas, sin marcas de conflicto, sin archivos de más de 1 MB |
 | Política de commits | ningún commit, título o descripción de PR con atribución a una IA |
@@ -54,3 +54,7 @@ Todo pull request hacia `dev` o `main`, cada push a esas ramas y una corrida sem
 Las acciones de GitHub están fijadas por hash y con permisos de solo lectura. Localmente: `npm run lint`, `npm test`, `npm run coverage -w @cetronik/api`.
 
 **Limitación del plan de GitHub:** con el repositorio privado en una organización gratuita, GitHub no permite proteger ramas ni activar CodeQL. El CI avisa, pero no impide unir un PR en rojo; la disciplina es no unirlo hasta que **CI completo** esté verde. Con GitHub Team (o repo público) se activa en *Settings → Branches* exigiendo **CI completo**.
+
+**Cómo se verificó el propio CI:** cada puerta se probó con una entrada mala (promesa sin esperar, cobertura bajo el piso, licencia no permitida, atribución a una IA, `.only`, migración con `DROP COLUMN`) para comprobar que falla. Los scripts `docs/e2e-check.py` y `docs/responsive-check.py` terminan con código de error si algo falla; y aceptan `BASE_URL` para apuntar a otro puerto.
+
+**Advisories conocidos y aceptados:** `deepmerge-ts` y `effect` (alta) llegan por el CLI de Prisma (`migrate`/`generate`, solo desarrollo y despliegue); no corren en el servidor. Se revisan en cada actualización de Prisma.

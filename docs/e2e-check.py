@@ -7,7 +7,7 @@ import sys
 import traceback
 from playwright.sync_api import sync_playwright, expect
 
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 # En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
 CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
 RESULTS = []
@@ -52,7 +52,7 @@ def run(viewport, label):
             page.fill("input[name=username]", "demo")
             page.fill("input[name=password]", "clave-equivocada")
             page.click("button.btn")
-            expect(page.locator("[role=alert]")).to_be_visible()
+            expect(page.locator(".error[role=alert]")).to_be_visible()
             assert page.url.endswith("/login")
 
         @step(S("usuario vacío no envía el formulario"))
@@ -179,7 +179,7 @@ def run(viewport, label):
             page.evaluate("document.querySelector('input[name=deviceType]').removeAttribute('required')")
             page.fill("input[name=deviceType]", "")
             page.click("form button:has-text('Guardar')")
-            expect(page.locator("[role=alert]", has_text="obligatorio")).to_be_visible()
+            expect(page.locator(".error[role=alert]", has_text="obligatorio")).to_be_visible()
             page.click("button:has-text('Cancelar')")
             assert "MarcaE2E" in page.locator(".kv").first.inner_text()
 
@@ -188,7 +188,7 @@ def run(viewport, label):
             page.click("button[aria-label='Editar cliente']")
             page.fill("input[name=customerPhone]", "12345")
             page.click("form button:has-text('Guardar')")
-            expect(page.locator("[role=alert]", has_text="Celular inválido")).to_be_visible()
+            expect(page.locator(".error[role=alert]", has_text="Celular inválido")).to_be_visible()
             page.fill("input[name=customerPhone]", "311 222 3344")
             page.fill("input[name=customerName]", "Nombre Corregido E2E")
             page.click("form button:has-text('Guardar')")
@@ -288,7 +288,7 @@ def run(viewport, label):
             page.fill("input[name=amount]", "abc")
             page.click("button:has-text('Guardar gasto')")
             page.wait_for_timeout(600)
-            assert page.locator("[role=alert]").count() >= 1 or page.locator(".expense:has-text('Prueba e2e')").count() == 0
+            assert page.locator(".error[role=alert]").count() >= 1 or page.locator(".expense:has-text('Prueba e2e')").count() == 0
 
         @step(S("Gastos: guardar un gasto válido lo lista y suma al total"))
         def _():
@@ -316,7 +316,7 @@ def run(viewport, label):
             page.click("button[aria-label='Editar Prueba e2e editada']")
             page.fill("input[name=amount]", "0")
             page.click("button:has-text('Guardar'):not(:has-text('gasto'))")
-            expect(page.locator("[role=alert]")).to_be_visible()
+            expect(page.locator(".error[role=alert]")).to_be_visible()
             page.click("button:has-text('Cancelar')")
 
         @step(S("Gastos: el botón de borrar es un ícono de caneca"))
@@ -392,3 +392,5 @@ for name, passed, msg in RESULTS:
         print("FALLA:", name, "->", msg)
 print(f"\n{ok}/{len(RESULTS)} pasos correctos")
 print("errores de consola/página:", ERRORS or "ninguno")
+# Un paso fallido debe hacer fallar el CI (antes solo se imprimía).
+sys.exit(0 if ok == len(RESULTS) else 1)

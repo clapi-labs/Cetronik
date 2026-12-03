@@ -14,6 +14,9 @@ import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.
 import { DomainError, NotFoundError } from "./errors.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
+// Los errores de validación que ve Daniel salen en español.
+z.config(z.locales.es());
+
 declare module "fastify" {
   interface FastifyRequest {
     session: SessionPayload | null;
