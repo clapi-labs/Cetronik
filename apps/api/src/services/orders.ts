@@ -8,6 +8,7 @@ import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from 
 import { validateNeededBy } from "../domain/urgency.js";
 import { bogotaDay } from "./dashboard.js";
 import { queueCustomerNotice } from "./conversations.js";
+import { recordConsent, type ConsentInput } from "./privacy.js";
 
 export { DomainError };
 
@@ -22,6 +23,8 @@ export interface CreateOrderInput {
   deposit?: { amount: number; paid: boolean };
   /** Urgencia: día límite (AAAA-MM-DD, hora de Colombia). "Para hoy" = la fecha de hoy. */
   neededBy?: string | null;
+  /** Autorización de datos (Ley 1581). El bot DEBE enviarla al registrar un cliente nuevo; ver docs/PRIVACIDAD.md. */
+  consent?: ConsentInput;
 }
 
 /** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
@@ -49,6 +52,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput)
     const customer =
       (await tx.customer.findFirst({ where: { tenantId: input.tenantId, phone, fullName } })) ??
       (await tx.customer.create({ data: { tenantId: input.tenantId, phone, fullName } }));
+    if (input.consent) await recordConsent(tx, customer.id, input.consent);
 
     const last = await tx.order.findFirst({
       where: { tenantId: input.tenantId },

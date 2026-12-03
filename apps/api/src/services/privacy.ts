@@ -1,0 +1,129 @@
+import type { Prisma, PrismaClient } from "@prisma/client";
+import { DomainError, NotFoundError } from "../errors.js";
+
+/**
+ * Ley 1581 de 2012 (habeas data). Ver docs/PRIVACIDAD.md:
+ * - prueba de la autorización del titular,
+ * - consulta de sus datos,
+ * - supresión (anonimización) por solicitud o al vencer el plazo de conservación.
+ */
+
+type Db = PrismaClient | Prisma.TransactionClient;
+
+/** Versión vigente del texto de autorización (docs/PRIVACIDAD.md §2). Cambiarla cuando cambie el texto. */
+export const CONSENT_VERSION = "2026-12";
+export const CONSENT_CHANNELS = ["VERBAL_LOCAL", "WHATSAPP", "ESCRITA"] as const;
+export type ConsentChannel = (typeof CONSENT_CHANNELS)[number];
+
+export interface ConsentInput {
+  channel: ConsentChannel;
+  version?: string;
+  at?: Date;
+}
+
+/** Meses desde el cierre del último equipo tras los cuales se anonimizan los datos del cliente. */
+export const RETENTION_MONTHS = 24;
+
+const ANON_NAME = "Titular anonimizado";
+const CLOSED = ["DELIVERED", "RECYCLED"] as const;
+
+export async function recordConsent(db: Db, customerId: string, consent: ConsentInput) {
+  if (!CONSENT_CHANNELS.includes(consent.channel)) throw new DomainError("Canal de autorización no válido");
+  return db.customer.update({
+    where: { id: customerId },
+    data: { consentAt: consent.at ?? new Date(), consentVersion: consent.version ?? CONSENT_VERSION, consentChannel: consent.channel },
+  });
+}
+
+/** Consulta del titular (art. 14): todo lo que el negocio guarda de él, para entregárselo. */
+export async function exportCustomerData(prisma: PrismaClient, tenantId: string, customerId: string) {
+  const customer = await prisma.customer.findFirst({ where: { id: customerId, tenantId } });
+  if (!customer) throw new NotFoundError("Cliente no encontrado");
+  const orders = await prisma.order.findMany({
+    where: { customerId, tenantId },
+    orderBy: { receivedAt: "asc" },
+    include: { quotes: { orderBy: { version: "asc" } }, payments: { orderBy: { paidAt: "asc" } }, attachments: true },
+  });
+  const conversations = await prisma.conversation.findMany({
+    where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] },
+    include: { messages: { orderBy: { createdAt: "asc" }, select: { createdAt: true, direction: true, role: true, body: true } } },
+  });
+  return {
+    generatedAt: new Date(),
+    customer: {
+      fullName: customer.fullName,
+      phone: customer.phone,
+      createdAt: customer.createdAt,
+      consent: customer.consentAt ? { at: customer.consentAt, version: customer.consentVersion, channel: customer.consentChannel } : null,
+    },
+    orders: orders.map((o) => ({
+      code: o.code,
+      status: o.status,
+      device: { type: o.deviceType, brand: o.brand, model: o.model, fault: o.fault, accessories: o.accessories },
+      deliveredBy: o.deliveredByName ? { name: o.deliveredByName, phone: o.deliveredByPhone } : null,
+      receivedAt: o.receivedAt,
+      finishedAt: o.finishedAt,
+      deliveredAt: o.deliveredAt,
+      recycledAt: o.recycledAt,
+      quotes: o.quotes.map((q) => ({ version: q.version, total: q.total, status: q.status, sentAt: q.sentAt, clientNote: q.clientNote })),
+      payments: o.payments.map((p) => ({ kind: p.kind, amount: p.amount, paidAt: p.paidAt })),
+      photos: o.attachments.length,
+    })),
+    messages: conversations.flatMap((c) => c.messages),
+  };
+}
+
+/**
+ * Supresión (art. 15) o fin del plazo de conservación: borra nombre, celulares, mensajes, notas del cliente y fotos.
+ * Se conservan los montos, fechas y tipos de equipo, sin nada que identifique a la persona, para la contabilidad.
+ * No se puede mientras tenga equipos en el taller: hay que entregarlos o reciclarlos primero.
+ */
+export async function anonymizeCustomer(prisma: PrismaClient, tenantId: string, customerId: string, now = new Date()) {
+  return prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.findFirst({ where: { id: customerId, tenantId } });
+    if (!customer) throw new NotFoundError("Cliente no encontrado");
+    if (customer.anonymizedAt) return customer;
+    const active = await tx.order.count({ where: { customerId, status: { notIn: [...CLOSED] } } });
+    if (active) throw new DomainError("El cliente tiene equipos en el taller; se pueden borrar sus datos cuando los retire o se reciclen");
+
+    const orders = await tx.order.findMany({ where: { customerId }, select: { id: true } });
+    const orderIds = orders.map((o) => o.id);
+    const convs = await tx.conversation.findMany({ where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] }, select: { id: true } });
+    const convIds = convs.map((c) => c.id);
+
+    // Los avisos enviados llevan el nombre del cliente: se borran junto con lo que él escribió.
+    await tx.message.deleteMany({ where: { OR: [{ conversationId: { in: convIds } }, { orderId: { in: orderIds } }] } });
+    for (const id of convIds) {
+      await tx.conversation.update({ where: { id }, data: { phone: `anon:${id}`, lastText: "", escalationReason: null, needsHelp: false } });
+    }
+    await tx.order.updateMany({ where: { id: { in: orderIds } }, data: { deliveredByName: null, deliveredByPhone: null } });
+    await tx.quote.updateMany({ where: { orderId: { in: orderIds } }, data: { clientNote: null } });
+    // TODO(fotos): al guardar fotos en un bucket, borrar también los archivos, no solo el registro.
+    await tx.attachment.deleteMany({ where: { orderId: { in: orderIds } } });
+    for (const id of orderIds) {
+      await tx.orderEvent.create({ data: { orderId: id, type: "NOTE", note: "Datos personales del cliente anonimizados (Ley 1581)" } });
+    }
+    return tx.customer.update({
+      where: { id: customerId },
+      data: { fullName: ANON_NAME, phone: `anon:${customerId}`, anonymizedAt: now },
+    });
+  });
+}
+
+/** Clientes cuyo plazo de conservación venció: sin equipos activos y con el último cerrado hace más de RETENTION_MONTHS. */
+export async function customersDueForAnonymization(prisma: PrismaClient, tenantId: string, now = new Date(), months = RETENTION_MONTHS) {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - months);
+  const candidates = await prisma.customer.findMany({
+    where: {
+      tenantId,
+      anonymizedAt: null,
+      createdAt: { lt: cutoff },
+      orders: { none: { status: { notIn: [...CLOSED] } } },
+    },
+    select: { id: true, orders: { select: { deliveredAt: true, recycledAt: true, receivedAt: true } } },
+  });
+  return candidates
+    .filter((c) => c.orders.every((o) => (o.deliveredAt ?? o.recycledAt ?? o.receivedAt) < cutoff))
+    .map((c) => c.id);
+}
