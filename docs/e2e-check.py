@@ -254,15 +254,41 @@ def run(viewport, label):
             page.wait_for_selector(".expense:has-text('Prueba e2e')")
             assert page.locator(".num").first.inner_text() != before
 
+        @step(S("Gastos: editar cambia nombre y valor, y el total se ajusta"))
+        def _():
+            page.click("button[aria-label='Editar Prueba e2e']")
+            page.fill("input[name=concept]", "Prueba e2e editada")
+            page.fill("input[name=amount]", "20000")
+            page.click("button:has-text('Guardar'):not(:has-text('gasto'))")
+            page.wait_for_selector(".expense:has-text('Prueba e2e editada')")
+            assert "20.000" in page.locator(".expense:has-text('Prueba e2e editada')").inner_text()
+            page.click("button[aria-label='Editar Prueba e2e editada']")
+            page.fill("input[name=concept]", "Prueba e2e")
+            page.click("button:has-text('Cancelar')")
+            assert page.locator(".expense:has-text('Prueba e2e editada')").count() == 1  # cancelar no cambia nada
+
+        @step(S("Gastos: editar con valor inválido muestra error"))
+        def _():
+            page.click("button[aria-label='Editar Prueba e2e editada']")
+            page.fill("input[name=amount]", "0")
+            page.click("button:has-text('Guardar'):not(:has-text('gasto'))")
+            expect(page.locator("[role=alert]")).to_be_visible()
+            page.click("button:has-text('Cancelar')")
+
+        @step(S("Gastos: el botón de borrar es un ícono de caneca"))
+        def _():
+            b = page.locator("button[aria-label='Borrar Prueba e2e editada']")
+            assert b.locator("svg").count() == 1 and b.inner_text().strip() == ""
+
         @step(S("Gastos: borrar pide confirmación y 'No' cancela"))
         def _():
-            page.click("button[aria-label='Borrar Prueba e2e']")
+            page.click("button[aria-label='Borrar Prueba e2e editada']")
             page.click("button:has-text('No')")
             assert page.locator(".expense:has-text('Prueba e2e')").count() == 1
 
         @step(S("Gastos: confirmar el borrado lo elimina"))
         def _():
-            page.click("button[aria-label='Borrar Prueba e2e']")
+            page.click("button[aria-label='Borrar Prueba e2e editada']")
             page.click("button.btn.small.danger")
             page.wait_for_timeout(800)
             assert page.locator(".expense:has-text('Prueba e2e')").count() == 0

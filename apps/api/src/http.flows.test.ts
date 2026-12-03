@@ -444,3 +444,49 @@ describe("gastos y dashboard por HTTP", () => {
     expect(d.expenses.byCategory).toEqual([{ category: "Insumos", total: 15000 }]);
   });
 });
+
+describe("editar gastos por HTTP", () => {
+  let b: Biz;
+  let id: string;
+  beforeAll(async () => {
+    b = await biz("edit");
+    id = (await call(b, "POST", "/expenses", { concept: "Fusible", category: "Repuestos", amount: 5000, spentAt: "2026-12-01" })).json().id;
+  });
+  const patch = (payload: unknown, who: Biz = b, target = id) => call(who, "PATCH", `/expenses/${target}`, payload);
+
+  it("cambia nombre y valor sin tocar lo demás", async () => {
+    const r = await patch({ concept: "  Fusible 10A ", amount: 6500 });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ concept: "Fusible 10A", amount: 6500, category: "Repuestos" });
+    expect(r.json().spentAt).toContain("2026-12-01");
+  });
+
+  it("cambia o quita la categoría y cambia la fecha", async () => {
+    expect((await patch({ category: null })).json().category).toBeNull();
+    expect((await patch({ category: "Insumos" })).json().category).toBe("Insumos");
+    expect((await patch({ spentAt: "2026-11-20" })).json().spentAt).toContain("2026-11-20");
+  });
+
+  it.each([
+    ["sin cambios", {}],
+    ["monto cero", { amount: 0 }],
+    ["monto decimal", { amount: 1.5 }],
+    ["monto exagerado", { amount: 100_000_001 }],
+    ["concepto en blanco", { concept: "   " }],
+    ["concepto larguísimo", { concept: "x".repeat(121) }],
+    ["fecha mala", { spentAt: "ayer" }],
+  ])("rechaza edición con %s y no cambia nada", async (_n, payload) => {
+    const before = (await call(b, "GET", "/expenses?from=2026-11-01&to=2026-12-31")).json();
+    expect((await patch(payload)).statusCode).toBe(400);
+    expect((await call(b, "GET", "/expenses?from=2026-11-01&to=2026-12-31")).json()).toEqual(before);
+  });
+
+  it("gasto inexistente o de otro negocio → 404; sin sesión → 401", async () => {
+    expect((await patch({ amount: 100 }, b, "no-existe")).statusCode).toBe(404);
+    const other = await biz("edit2");
+    expect((await patch({ amount: 100 }, other)).statusCode).toBe(404);
+    expect((await call(null, "PATCH", `/expenses/${id}`, { amount: 100 })).statusCode).toBe(401);
+    expect((await call(b, "GET", "/expenses?from=2026-11-01&to=2026-12-31")).json()[0].amount).toBe(6500);
+  });
+});
+

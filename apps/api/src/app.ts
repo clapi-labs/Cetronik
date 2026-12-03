@@ -274,6 +274,31 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
     return reply.code(201).send(expense);
   });
 
+  app.patch("/expenses/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const b = z
+      .object({
+        concept: z.string().trim().min(1).max(120).optional(),
+        category: z.string().trim().max(40).nullable().optional(),
+        amount: z.number().int().positive().max(100_000_000).optional(),
+        spentAt: day.optional(),
+      })
+      .refine((v) => Object.keys(v).length > 0, "No hay nada que cambiar")
+      .parse(req.body);
+    const found = await prisma.expense.findFirst({ where: { id, tenantId: s.tid } });
+    if (!found) return reply.code(404).send({ error: "Gasto no encontrado" });
+    return prisma.expense.update({
+      where: { id },
+      data: {
+        ...(b.concept !== undefined && { concept: b.concept }),
+        ...(b.amount !== undefined && { amount: b.amount }),
+        ...(b.category !== undefined && { category: b.category || null }),
+        ...(b.spentAt !== undefined && { spentAt: new Date(`${b.spentAt}T12:00:00-05:00`) }),
+      },
+    });
+  });
+
   app.delete("/expenses/:id", async (req, reply) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);

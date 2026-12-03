@@ -90,9 +90,9 @@
     "semantic_hash": "6d4a429dbf4ef952123d567cf8555f26"
   },
   "apps/api/src/app.ts": {
-    "mtime": 1796253552.1929235,
-    "ast_hash": "f0e659aea381e09500cdc50f94420ba9",
-    "semantic_hash": "f0e659aea381e09500cdc50f94420ba9"
+    "mtime": 1796257016.257606,
+    "ast_hash": "9a84b37a83e4f58632f29abc73a4117b",
+    "semantic_hash": "9a84b37a83e4f58632f29abc73a4117b"
   },
   "apps/api/src/auth/password.ts": {
     "mtime": 1796246854.185079,
@@ -145,9 +145,9 @@
     "semantic_hash": "cca96d14214d1e0754607d4749ccd3dd"
   },
   "apps/web/src/app/(app)/gastos/page.tsx": {
-    "mtime": 1796247277.9072683,
-    "ast_hash": "d2d8a3010cb0873866a6129011689db0",
-    "semantic_hash": "d2d8a3010cb0873866a6129011689db0"
+    "mtime": 1796257034.7414756,
+    "ast_hash": "74f102854b3c0e89f468d94283ac68ac",
+    "semantic_hash": "74f102854b3c0e89f468d94283ac68ac"
   },
   "apps/web/src/app/(app)/layout.tsx": {
     "mtime": 1796247220.3457417,
@@ -270,9 +270,9 @@
     "semantic_hash": "bc3941e062dad48a978d4f89ba36d774"
   },
   "apps/api/src/http.flows.test.ts": {
-    "mtime": 1796253558.667387,
-    "ast_hash": "61d724224f68e8f5c4a5e05ea4ef47bc",
-    "semantic_hash": "61d724224f68e8f5c4a5e05ea4ef47bc"
+    "mtime": 1796257016.257606,
+    "ast_hash": "66d187ed39840422bd8bf596728a1d39",
+    "semantic_hash": "66d187ed39840422bd8bf596728a1d39"
   },
   "apps/api/src/services/flows.test.ts": {
     "mtime": 1796253434.7795012,
@@ -280,9 +280,9 @@
     "semantic_hash": "e375677eebdcf79bdcdc3423098c401c"
   },
   "docs/e2e-check.py": {
-    "mtime": 1796254337.0397685,
-    "ast_hash": "71012f05582a8b65880614e0e48a7532",
-    "semantic_hash": "71012f05582a8b65880614e0e48a7532"
+    "mtime": 1796257044.202598,
+    "ast_hash": "a418c763824f7c1b65ddd18f381f180e",
+    "semantic_hash": "a418c763824f7c1b65ddd18f381f180e"
   },
   "docs/responsive-check.py": {
     "mtime": 1796252912.3837533,
