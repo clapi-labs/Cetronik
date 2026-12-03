@@ -2,6 +2,7 @@ import type { Order, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
 import { quoteMessage } from "../messages/templates.js";
 import { NotFoundError } from "../errors.js";
+import { normalizeColombianMobile } from "../domain/phone.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
 import { DomainError, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
 
@@ -68,14 +69,44 @@ export type QuoteAnswer =
   /** El cliente quiere hablar del precio: no se negocia por el bot, se avisa al portal para que Daniel intervenga. */
   | { kind: "WANTS_TO_TALK"; message: string };
 
-/** Respuesta del cliente (por WhatsApp, o registrada por Daniel). Atiende aprobar, rechazar o pedir hablar con Daniel. */
-export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer): Promise<Order> {
+/**
+ * Lo que debe cumplir una respuesta que llega por WhatsApp (R3 del modelo de amenazas):
+ * - `quoteId`: la cotización que el cliente vio (va en el payload del botón). Si Daniel ya envió otra versión,
+ *   la respuesta se rechaza: un botón viejo nunca aprueba un precio que el cliente no vio.
+ * - `fromPhone`: quien responde debe ser el cliente de la orden o quien entregó el equipo.
+ * - `tenantId`: el negocio dueño del número de WhatsApp por el que llegó la respuesta.
+ */
+export interface QuoteAnswerGuard {
+  quoteId: string;
+  fromPhone: string;
+  tenantId: string;
+}
+
+/** La respuesta no corresponde a la cotización vigente o a la persona correcta: se ignora y se avisa al portal. */
+export class QuoteAnswerRejected extends DomainError {}
+
+/**
+ * Respuesta del cliente (por WhatsApp, o registrada por Daniel). Atiende aprobar, rechazar o pedir hablar con Daniel.
+ * Todo lo que llega por WhatsApp DEBE pasar `guard`; sin él solo se usa para lo que registra Daniel.
+ */
+export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer, guard?: QuoteAnswerGuard): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new NotFoundError("Orden no encontrada");
+    if (!order || (guard && order.tenantId !== guard.tenantId)) throw new NotFoundError("Orden no encontrada");
     if (!isAwaitingQuoteAnswer(order.status)) throw new DomainError(`La orden ${order.code} no tiene una cotización pendiente`);
     const quote = await tx.quote.findFirst({ where: { orderId }, orderBy: { version: "desc" } });
     if (!quote) throw new DomainError("La orden no tiene cotización");
+    if (guard) {
+      if (quote.id !== guard.quoteId || quote.status !== "SENT") {
+        throw new QuoteAnswerRejected(`La respuesta es de una cotización que ya no está vigente en la orden ${order.code}`);
+      }
+      const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
+      const from = normalizeColombianMobile(guard.fromPhone);
+      const allowed = [customer.phone, order.deliveredByPhone].filter(Boolean).map((p) => normalizeColombianMobile(p!));
+      if (!from || !allowed.includes(from)) {
+        throw new QuoteAnswerRejected(`La respuesta a la orden ${order.code} llegó desde un número que no es del cliente`);
+      }
+    }
     const answeredAt = new Date();
 
     if (answer.kind === "APPROVE") {
