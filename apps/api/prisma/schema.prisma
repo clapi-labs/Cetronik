@@ -40,6 +40,13 @@ model Customer {
   phone         String // E.164, ej. +573001234567
   createdAt     DateTime       @default(now())
   orders        Order[]
+
+  // Ley 1581 de 2012: prueba de la autorización para tratar sus datos y contactarlo por WhatsApp (docs/PRIVACIDAD.md).
+  consentAt      DateTime?
+  consentVersion String? // versión del texto de autorización que se le leyó o mostró, ej. "2026-12"
+  consentChannel String? // VERBAL_LOCAL (Daniel la registra al recibir), WHATSAPP, ESCRITA
+  // Datos personales borrados (por plazo de conservación o por solicitud del titular). Se conservan los montos.
+  anonymizedAt   DateTime?
   conversations Conversation[]
 
   @@unique([tenantId, phone, fullName])
