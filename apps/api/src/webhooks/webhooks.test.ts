@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- los manejadores simulados deben devolver promesas */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";

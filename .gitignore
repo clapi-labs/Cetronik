@@ -10,3 +10,5 @@ apps/web/next-env.d.ts
 *.tsbuildinfo
 graphify-out/.merged.json
 __pycache__/
+apps/api/coverage/
+graphify-out/20*/

@@ -132,6 +132,8 @@ export async function registerWebhooks(
   config: WebhookConfig,
   handlers: WebhookHandlers = {},
 ): Promise<void> {
+  // Fastify exige que el plugin sea async o reciba `done`; este no espera nada.
+  // eslint-disable-next-line @typescript-eslint/require-await
   await app.register(async (scope) => {
     // En este ámbito el JSON se recibe como bytes: la firma de WhatsApp se calcula sobre el cuerpo crudo.
     scope.removeContentTypeParser("application/json");

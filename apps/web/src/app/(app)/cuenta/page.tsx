@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { formText } from "@/lib/format";
 
 const MIN_LENGTH = 12;
 
@@ -16,7 +17,7 @@ export default function CuentaPage() {
     e.preventDefault();
     const formEl = e.currentTarget;
     const form = new FormData(formEl);
-    const next = String(form.get("next") ?? "");
+    const next = formText(form, "next");
     setError(null);
     setDone(false);
     if (next !== form.get("repeat")) return setError("Las contraseñas nuevas no coinciden");
