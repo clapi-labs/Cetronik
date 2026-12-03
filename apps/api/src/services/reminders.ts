@@ -120,10 +120,12 @@ export async function completeReminder(prisma: PrismaClient, tenantId: string, i
   await prisma.$transaction(async (tx) => {
     const r = await pendingOrThrow(tx, tenantId, id);
     if (r.dueAt > now) throw new DomainError("Este recordatorio todavía no vence");
-    await tx.reminder.updateMany({
+    const closed = await tx.reminder.updateMany({
       where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } },
       data: { sentAt: now },
     });
+    // Dos toques a la vez: el segundo ya no encuentra nada pendiente y no repite el evento ni el reciclaje.
+    if (closed.count === 0) throw new DomainError("Este recordatorio ya se atendió");
     if (r.kind === "AUTO_RECYCLE") {
       await transition(tx, r.orderId, "RECYCLED", { note: "Reciclado desde el portal tras el aviso final", at: now });
     } else {
@@ -148,7 +150,8 @@ export async function snoozeReminder(prisma: PrismaClient, tenantId: string, id:
 export async function dismissReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date()): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const r = await pendingOrThrow(tx, tenantId, id);
-    await tx.reminder.updateMany({ where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } }, data: { cancelledAt: now } });
+    const closed = await tx.reminder.updateMany({ where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } }, data: { cancelledAt: now } });
+    if (closed.count === 0) throw new DomainError("Este recordatorio ya se atendió");
     await tx.orderEvent.create({ data: { orderId: r.orderId, type: "REMINDER_DISMISSED", note: `Recordatorio descartado: ${LABEL[r.kind]}`, at: now } });
   });
 }

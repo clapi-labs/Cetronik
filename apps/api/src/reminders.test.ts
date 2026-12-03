@@ -99,6 +99,26 @@ describe("recordatorios: acciones", () => {
     await expect(completeReminder(prisma, t.id, item!.id)).rejects.toThrow("ya se atendió");
   });
 
+  it("dos toques a la vez: uno se atiende y el otro se rechaza, sin eventos duplicados", async () => {
+    const t = await tenant("carrera");
+    const o = await t.mk();
+    await t.quoteReminders(o.id, [-1]);
+    const [item] = (await listReminders(prisma, t.id, "due")).items;
+    const results = await Promise.allSettled([completeReminder(prisma, t.id, item!.id), completeReminder(prisma, t.id, item!.id), dismissReminder(prisma, t.id, item!.id)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await prisma.orderEvent.count({ where: { orderId: o.id, type: { in: ["REMINDER_DONE", "REMINDER_DISMISSED"] } } })).toBe(1);
+  });
+
+  it("dos toques a la vez en el de reciclaje reciclan una sola vez", async () => {
+    const t = await tenant("carrerarec");
+    const o = await t.waiting();
+    await prisma.reminder.updateMany({ where: { orderId: o.id }, data: { dueAt: new Date(Date.now() - DAY) } });
+    const recycle = (await listReminders(prisma, t.id, "due")).items.find((d) => d.kind === "AUTO_RECYCLE")!;
+    const results = await Promise.allSettled([completeReminder(prisma, t.id, recycle.id), completeReminder(prisma, t.id, recycle.id)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    expect(await prisma.orderEvent.count({ where: { orderId: o.id, toStatus: "RECYCLED" } })).toBe(1);
+  });
+
   it("no se puede atender uno que todavía no vence", async () => {
     const t = await tenant("futuro");
     const o = await t.mk();

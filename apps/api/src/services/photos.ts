@@ -69,7 +69,7 @@ export async function listPhotos(prisma: PrismaClient, tenantId: string, orderId
 
 /** La foto con sus bytes, solo si es del negocio de quien la pide. */
 export async function getPhoto(prisma: PrismaClient, tenantId: string, id: string) {
-  const photo = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { ...META, data: true } });
+  const photo = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { ...META, sha256: true, data: true } });
   if (!photo) throw new NotFoundError("Foto no encontrada");
   return photo;
 }

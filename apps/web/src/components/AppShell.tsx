@@ -136,10 +136,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           else setOnline(false);
         });
     void tick();
-    const id = setInterval(() => void tick(), 15_000);
+    // Con la pestaña oculta no se consulta (gasta batería y datos); al volver se actualiza de inmediato.
+    const id = setInterval(() => !document.hidden && void tick(), 15_000);
+    const onVisible = () => !document.hidden && void tick();
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [ready, router]);
 

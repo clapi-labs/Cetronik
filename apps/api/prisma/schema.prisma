@@ -113,6 +113,8 @@ model Order {
 
   @@index([tenantId, status])
   @@index([tenantId, code])
+  @@index([customerId])
+  @@index([tenantId, receivedAt])
 }
 
 enum QuoteStatus {
@@ -153,6 +155,9 @@ model Payment {
   amount  Int // COP
   paidAt  DateTime    @default(now())
   note    String?
+
+  @@index([orderId])
+  @@index([paidAt])
 }
 
 // Gastos del negocio (repuestos, herramientas, local…) para el panel contable.
@@ -179,6 +184,8 @@ model OrderEvent {
   type       String // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
   note       String?
   at         DateTime     @default(now())
+
+  @@index([orderId, at])
 }
 
 enum MessageChannel {
@@ -236,6 +243,7 @@ model Message {
 
   @@index([conversationId, createdAt])
   @@index([status, scheduledAt])
+  @@index([orderId])
 }
 
 enum ReminderKind {
@@ -256,6 +264,7 @@ model Reminder {
   cancelledAt DateTime?
 
   @@index([dueAt, sentAt, cancelledAt])
+  @@index([orderId, kind])
 }
 
 // Fotos del equipo (estado al recibirlo, serial, etiqueta, daños). Los bytes viven en la base: un solo respaldo

@@ -318,13 +318,12 @@ export async function buildApp(
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
     const photo = await getPhoto(prisma, s.tid, id);
-    return reply
-      .header("Content-Type", photo.mimeType)
-      .header("Content-Disposition", "inline")
-      // Una foto nunca cambia (su id es único): el navegador la puede reutilizar un rato sin volver a pedirla.
-      .header("Cache-Control", "private, max-age=3600")
-      .header("Content-Security-Policy", "default-src 'none'; sandbox")
-      .send(Buffer.from(photo.data));
+    // El navegador la guarda pero pregunta antes de usarla (`no-cache` + ETag): la sesión y la existencia de la foto
+    // se comprueban siempre, así que tras cerrar sesión o borrarla ya no se puede volver a ver, y la respuesta es un 304 liviano.
+    const etag = `"${photo.sha256}"`;
+    reply.header("ETag", etag).header("Cache-Control", "private, no-cache").header("Content-Security-Policy", "default-src 'none'; sandbox");
+    if (req.headers["if-none-match"] === etag) return reply.code(304).send();
+    return reply.header("Content-Type", photo.mimeType).header("Content-Disposition", "inline").send(Buffer.from(photo.data));
   });
 
   app.delete("/photos/:id", async (req, reply) => {

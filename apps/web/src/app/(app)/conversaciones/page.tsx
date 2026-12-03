@@ -158,13 +158,13 @@ export default function ConversacionesPage() {
   // Bandeja y chat abierto se refrescan solos.
   useEffect(() => {
     void loadList();
-    const id = setInterval(() => void loadList(), 8_000);
+    const id = setInterval(() => !document.hidden && void loadList(), 8_000);
     return () => clearInterval(id);
   }, [loadList]);
   useEffect(() => {
     if (!selectedId) return;
     void loadThread(selectedId);
-    const id = setInterval(() => void loadThread(selectedId), 5_000);
+    const id = setInterval(() => !document.hidden && void loadThread(selectedId), 5_000);
     return () => clearInterval(id);
   }, [selectedId, loadThread]);
 

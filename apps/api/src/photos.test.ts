@@ -181,12 +181,22 @@ describe("API del portal", () => {
     expect(detail.body).not.toContain('"data"');
     expect((await get(`/orders/${sin.id}`)).json<{ photos: unknown[] }>().photos).toEqual([]);
   });
-  it("la foto se puede cachear un rato en el navegador; el resto de la API sigue en no-store", async () => {
+  it("la foto se guarda en el navegador pero se revalida siempre (ETag): borrada o sin sesión ya no se ve", async () => {
     const b = await login("cache");
     const o = await b.mk();
     const { photo } = await addPhoto(prisma, b.id, o.id, { bytes: jpeg(), source: "PORTAL" });
     const img = await app.inject({ method: "GET", url: `/photos/${photo.id}`, headers: { cookie: b.cookie }, remoteAddress: b.remoteAddress });
-    expect(img.headers["cache-control"]).toBe("private, max-age=3600");
+    expect(img.headers["cache-control"]).toBe("private, no-cache");
+    const etag = img.headers.etag as string;
+    expect(etag).toMatch(/^"[0-9a-f]{64}"$/);
+    const same = await app.inject({ method: "GET", url: `/photos/${photo.id}`, headers: { cookie: b.cookie, "if-none-match": etag }, remoteAddress: b.remoteAddress });
+    expect(same.statusCode).toBe(304);
+    expect(same.body).toBe("");
+    const stranger = await app.inject({ method: "GET", url: `/photos/${photo.id}`, headers: { "if-none-match": etag }, remoteAddress: `10.5.${++ip}.1` });
+    expect(stranger.statusCode).toBe(401); // sin sesión no hay 304 que valga
+    await app.inject({ method: "DELETE", url: `/photos/${photo.id}`, headers: { cookie: b.cookie }, remoteAddress: b.remoteAddress });
+    const gone = await app.inject({ method: "GET", url: `/photos/${photo.id}`, headers: { cookie: b.cookie, "if-none-match": etag }, remoteAddress: b.remoteAddress });
+    expect(gone.statusCode).toBe(404);
     const orders = await app.inject({ method: "GET", url: "/orders", headers: { cookie: b.cookie }, remoteAddress: b.remoteAddress });
     expect(orders.headers["cache-control"]).toBe("no-store");
     const missing = await app.inject({ method: "GET", url: "/photos/no-existe", headers: { cookie: b.cookie }, remoteAddress: b.remoteAddress });

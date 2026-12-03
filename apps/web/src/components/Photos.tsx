@@ -45,6 +45,7 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
 
   const close = useCallback(() => {
     setOpen(null);
@@ -58,16 +59,44 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
     [photos.length],
   );
 
+  const isOpen = open !== null;
+  // Accesibilidad del visor: el foco entra al visor, se queda dentro (Tab) y vuelve a la miniatura al cerrar;
+  // la página de atrás no se desplaza mientras está abierto.
   useEffect(() => {
-    if (open === null) return;
+    if (!isOpen) return;
+    const before = document.activeElement as HTMLElement | null;
+    const scroll = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.current?.querySelector<HTMLElement>("button")?.focus();
+    return () => {
+      document.body.style.overflow = scroll;
+      before?.focus?.();
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       else if (e.key === "ArrowLeft") move(-1);
       else if (e.key === "ArrowRight") move(1);
+      else if (e.key === "Tab") {
+        const items = Array.from(dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled])") ?? []);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, close, move]);
+  }, [isOpen, close, move]);
 
   async function upload(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files ?? []);
@@ -128,7 +157,7 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
       )}
 
       {current && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Foto del equipo" onClick={close}>
+        <div ref={dialog} className="lightbox" role="dialog" aria-modal="true" aria-label="Foto del equipo" onClick={close}>
           <div className="lightbox-bar" onClick={(e) => e.stopPropagation()}>
             <span className="num">{(open ?? 0) + 1} / {photos.length}</span>
             <button className="btn small ghost" onClick={close} aria-label="Cerrar"><X size={16} aria-hidden /></button>

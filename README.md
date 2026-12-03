@@ -32,11 +32,11 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 ## Bot de Telegram
 
-Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.
+Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). También guarda las **fotos** del equipo (se envían con el código en el pie de foto y se ven y gestionan en el detalle del equipo del portal) y manda **cada mañana desde las 7:00** un resumen de urgentes y equipos por retirar. Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.
 
 ## Pruebas
 
-- `npm test` (API, ~685 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
+- `npm test` (API, ~930 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
 - `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
 - `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.
 
@@ -47,7 +47,7 @@ Todo pull request hacia `dev` o `main`, cada push a esas ramas y una corrida sem
 | Chequeo | Qué verifica |
 |---|---|
 | Lint | ESLint con tipos: promesas sin esperar, conversiones inseguras, reglas de seguridad de Node, hooks de React; **cero advertencias** |
-| API (Node 22 y 24) | migraciones desde cero en Postgres limpio, tipos, compilación y todas las pruebas, **con cobertura mínima** (hoy ~98 %, piso 95 %) |
+| API (Node 22 y 24) | migraciones desde cero en Postgres limpio, tipos, compilación y todas las pruebas, **con cobertura mínima** (hoy ~97 %; pisos: 95 % en líneas, sentencias y funciones, 92 % en ramas) |
 | Portal | `next build` y tipos |
 | Migraciones | que `schema.prisma` y las migraciones no se desalineen, y que una migración nueva no borre datos sin la etiqueta `migracion-destructiva-ok` |
 | Navegador | `docs/e2e-check.py` (celular y escritorio) y `docs/responsive-check.py` (12 tamaños de pantalla) contra API y portal reales; guarda capturas |

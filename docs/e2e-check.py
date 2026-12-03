@@ -1,6 +1,7 @@
 """Recorrido completo en el navegador (celular y escritorio): python docs/e2e-check.py
 Requiere Docker (base), API en :4010 y portal en :3000. REINICIA los datos del negocio demo.
 """
+import base64
 import os
 import subprocess
 import sys
@@ -357,6 +358,33 @@ def run(viewport, label):
             dates.nth(1).fill("2026-12-02")
             page.wait_for_timeout(700)
             assert page.locator(".kpi-main").count() == 1
+
+        @step(S("Fotos: subir, abrir el visor, cerrar con Escape (el foco vuelve) y borrar"))
+        def _():
+            png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            page.locator(".order").first.click()
+            page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
+            antes = page.locator(".photo-thumb").count()
+            page.set_input_files("input[aria-label='Elegir fotos del equipo']", files=[{"name": "equipo.png", "mimeType": "image/png", "buffer": png}])
+            page.wait_for_function(f"document.querySelectorAll('.photo-thumb').length === {antes + 1}")
+            thumb = page.locator(".photo-thumb").last
+            thumb.click()
+            expect(page.locator(".lightbox")).to_be_visible()
+            assert page.evaluate("document.activeElement && document.activeElement.closest('.lightbox') !== null"), "el foco debe entrar al visor"
+            page.keyboard.press("Tab")
+            page.keyboard.press("Tab")
+            page.keyboard.press("Tab")
+            page.keyboard.press("Tab")
+            assert page.evaluate("document.activeElement.closest('.lightbox') !== null"), "Tab no debe salirse del visor"
+            page.keyboard.press("Escape")
+            expect(page.locator(".lightbox")).to_have_count(0)
+            assert page.evaluate("document.activeElement && document.activeElement.classList.contains('photo-thumb')"), "el foco debe volver a la miniatura"
+            page.locator(".photo-thumb").last.click()
+            page.get_by_role("button", name="Borrar").click()
+            page.get_by_role("button", name="Sí, borrar").click()
+            page.wait_for_function(f"document.querySelectorAll('.photo-thumb').length === {antes}")
 
         @step(S("Recordatorios: lista los vencidos, atender uno lo saca de Pendientes y queda en el Historial"))
         def _():
