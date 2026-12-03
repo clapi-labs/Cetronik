@@ -8,6 +8,7 @@ import traceback
 from playwright.sync_api import sync_playwright, expect
 
 BASE = "http://localhost:3000"
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "taller-local-2026")
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 RESULTS = []
 ERRORS = []
@@ -25,7 +26,7 @@ def step(name):
 
 
 def reseed():
-    env = dict(os.environ, CETRONIK_PASSWORD="cetronik-local-2026")
+    env = dict(os.environ, CETRONIK_PASSWORD=os.environ.get("CETRONIK_PASSWORD", "clave-real-local-2026"), DEMO_PASSWORD=DEMO_PASSWORD)
     api_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "apps", "api")
     subprocess.run("npm run seed -- --demo --reset-demo", shell=True, cwd=api_dir, env=env, capture_output=True)
 
@@ -64,7 +65,7 @@ def run(viewport, label):
         @step(S("login correcto entra a Equipos con tarjetas"))
         def _():
             page.fill("input[name=username]", "demo")
-            page.fill("input[name=password]", "cetronik-local-2026")
+            page.fill("input[name=password]", DEMO_PASSWORD)
             page.click("button.btn")
             page.wait_for_url(f"{BASE}/")
             page.wait_for_selector(".order")

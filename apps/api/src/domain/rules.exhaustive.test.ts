@@ -412,14 +412,14 @@ describe("contraseñas y sesión", () => {
 
   it("la sesión vive 14 días y no un instante más", () => {
     const now = 1_800_000_000_000;
-    const tok = createSession({ uid: "u1", tid: "t1" }, SECRET, now);
+    const tok = createSession({ uid: "u1", tid: "t1", sv: 0 }, SECRET, now);
     expect(readSession(tok, SECRET, now + 1000)?.uid).toBe("u1");
     expect(readSession(tok, SECRET, now + 14 * 86_400_000 - 1000)?.tid).toBe("t1");
     expect(readSession(tok, SECRET, now + 14 * 86_400_000 + 1000)).toBeNull();
   });
 
   it("una firma alterada, otra clave o basura no sirven", () => {
-    const tok = createSession({ uid: "u1", tid: "t1" }, SECRET);
+    const tok = createSession({ uid: "u1", tid: "t1", sv: 0 }, SECRET);
     expect(readSession(tok, "otra".repeat(10))).toBeNull();
     expect(readSession(tok.slice(0, -2) + "xx", SECRET)).toBeNull();
     const [payload, sig] = tok.split(".");

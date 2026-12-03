@@ -1,33 +1,53 @@
 /**
  * Carga inicial.
- *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api            -> negocio real + usuario "cetronik"
- *   ... -- --demo --reset-demo                                       -> borra y vuelve a cargar SOLO la demostración
- *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api -- --demo  -> además, un negocio DE DEMOSTRACIÓN
- *                                                                      aparte (usuario "demo", misma contraseña)
+ *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api                  -> negocio real + usuario "cetronik"
+ *   DEMO_PASSWORD=...      npm run seed -w @cetronik/api -- --demo        -> además, un negocio DE DEMOSTRACIÓN
+ *                                                                            aparte (usuario "demo", con SU PROPIA contraseña)
+ *   ... -- --demo --reset-demo                                             -> borra y vuelve a cargar SOLO la demostración
+ *                                                                            (y vuelve a fijar la contraseña de "demo")
+ *   CETRONIK_PASSWORD=...  npm run seed -w @cetronik/api -- --reset-password -> cambia la contraseña de "cetronik" ya creado
+ *
+ * Si un usuario ya existe, su contraseña NO se toca salvo con --reset-password ("cetronik") o --reset-demo ("demo");
+ * al cambiarla se cierran sus sesiones. CETRONIK_PASSWORD solo hace falta para crear o resetear "cetronik".
+ * La demostración no se puede crear con NODE_ENV=production.
  * Los datos de demostración viven en otro negocio y nunca se mezclan con los reales.
  */
 import { PrismaClient } from "@prisma/client";
-import { hashPassword } from "./auth/password.js";
+import { hashPassword, passwordProblem } from "./auth/password.js";
 import { changeStatus, createOrder, setDeposit } from "./services/orders.js";
 import { answerQuote, sendQuote } from "./services/quotes.js";
 import { recordMessage, sendAgentMessage } from "./services/conversations.js";
 import { bogotaDay } from "./services/dashboard.js";
 
 const prisma = new PrismaClient();
-const password = process.env.CETRONIK_PASSWORD;
-if (!password || password.length < 10) {
-  console.error("Define CETRONIK_PASSWORD con al menos 10 caracteres.");
+const wantsDemo = process.argv.includes("--demo");
+if (wantsDemo && process.env.NODE_ENV === "production") {
+  console.error("El negocio de demostración no se crea en producción.");
   process.exit(1);
 }
 
-async function ensureTenant(name: string, username: string) {
+/** Crea el negocio y su usuario. La contraseña solo se fija al crear el usuario o con --reset-password. */
+async function ensureTenant(name: string, username: string, envVar: "CETRONIK_PASSWORD" | "DEMO_PASSWORD", resetPassword: boolean) {
   const tenant = (await prisma.tenant.findFirst({ where: { name } })) ?? (await prisma.tenant.create({ data: { name } }));
+  const existing = await prisma.user.findUnique({ where: { username } });
+  if (existing && !resetPassword) {
+    if (existing.tenantId !== tenant.id) throw new Error(`El usuario ${username} pertenece a otro negocio`);
+    console.log(`Usuario ${username} ya existe; su contraseña no se cambia (usa --reset-password).`);
+    return tenant;
+  }
+  const password = process.env[envVar];
+  const problem = password ? passwordProblem(password, username) : `Falta ${envVar}`;
+  if (problem) {
+    console.error(`${envVar} no sirve para el usuario ${username}: ${problem}.`);
+    process.exit(1);
+  }
   const passwordHash = await hashPassword(password!);
   await prisma.user.upsert({
     where: { username },
-    update: { passwordHash, tenantId: tenant.id },
+    update: { passwordHash, sessionVersion: { increment: 1 } },
     create: { username, passwordHash, tenantId: tenant.id },
   });
+  console.log(existing ? `Contraseña de ${username} cambiada; sus sesiones abiertas se cerraron.` : `Usuario ${username} creado.`);
   return tenant;
 }
 
@@ -140,10 +160,10 @@ async function resetDemo(tenantId: string) {
   console.log("Negocio de demostración reiniciado.");
 }
 
-const real = await ensureTenant("Cetronik", "cetronik");
+const real = await ensureTenant("Cetronik", "cetronik", "CETRONIK_PASSWORD", process.argv.includes("--reset-password"));
 console.log(`Negocio "${real.name}" listo. Usuario: cetronik`);
-if (process.argv.includes("--demo")) {
-  const demo = await ensureTenant("Cetronik (demostración)", "demo");
+if (wantsDemo) {
+  const demo = await ensureTenant("Cetronik (demostración)", "demo", "DEMO_PASSWORD", process.argv.includes("--reset-demo"));
   if (process.argv.includes("--reset-demo")) await resetDemo(demo.id);
   await demoData(demo.id);
   console.log("Usuario de demostración: demo");

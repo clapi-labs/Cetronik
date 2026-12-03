@@ -18,6 +18,7 @@ interface Biz {
   tenantId: string;
   user: string;
   cookie: string;
+  ip: string;
 }
 const PASS = "clave-segura-123";
 const customer = { fullName: "Camila Andrea Ruiz", phone: "3002000001" };
@@ -29,11 +30,12 @@ async function biz(label: string): Promise<Biz> {
   const tenantId = (await prisma.tenant.create({ data: { name: `http-${label}-${suffix}` } })).id;
   const user = `${label}_${suffix}`;
   await prisma.user.create({ data: { username: user, passwordHash: await hashPassword(PASS), tenantId } });
-  const r = await app.inject({ method: "POST", url: "/auth/login", payload: { username: user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
-  return { tenantId, user, cookie: `${r.cookies[0]!.name}=${r.cookies[0]!.value}` };
+  const ip = `10.9.${++ipCounter}.1`;
+  const r = await app.inject({ method: "POST", url: "/auth/login", payload: { username: user, password: PASS }, remoteAddress: ip });
+  return { tenantId, user, cookie: `${r.cookies[0]!.name}=${r.cookies[0]!.value}`, ip };
 }
 const call = (b: Biz | null, method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: unknown) =>
-  app.inject({ method, url, payload: payload as never, headers: b ? { cookie: b.cookie } : {} });
+  app.inject({ method, url, payload: payload as never, headers: b ? { cookie: b.cookie } : {}, remoteAddress: b?.ip ?? `10.6.${++ipCounter}.1` });
 
 beforeAll(async () => {
   app = await buildApp(prisma, { SESSION_SECRET: SECRET, NODE_ENV: "test" });
@@ -92,18 +94,72 @@ describe("autenticación: variantes", () => {
     expect(set?.value === "" || (set?.expires && set.expires.getTime() < Date.now()) || set?.maxAge === 0).toBeTruthy();
   });
 
+  it("cerrar sesión en todos los dispositivos invalida las cookies ya emitidas", async () => {
+    const b = await biz("auth7");
+    const otherDevice = await app.inject({ method: "POST", url: "/auth/login", payload: { username: b.user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
+    const cookie2 = `${otherDevice.cookies[0]!.name}=${otherDevice.cookies[0]!.value}`;
+    expect((await call(b, "POST", "/auth/logout-all")).statusCode).toBe(200);
+    expect((await call(b, "GET", "/auth/me")).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: cookie2 } })).statusCode).toBe(401);
+    // Volver a entrar funciona.
+    const again = await app.inject({ method: "POST", url: "/auth/login", payload: { username: b.user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
+    expect(again.statusCode).toBe(200);
+  });
+
+  it("cerrar sesión normal deja vivas las de otros dispositivos", async () => {
+    const b = await biz("auth8");
+    const other = await app.inject({ method: "POST", url: "/auth/login", payload: { username: b.user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
+    await call(b, "POST", "/auth/logout");
+    expect((await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${other.cookies[0]!.name}=${other.cookies[0]!.value}` } })).statusCode).toBe(200);
+  });
+
+  it.each([
+    ["contraseña actual equivocada", { current: "otra-clave-cualquiera", next: "nueva-clave-larga-2027" }, /actual no es correcta/],
+    ["nueva muy corta", { current: PASS, next: "corta1" }, /al menos 12/],
+    ["nueva con el nombre del negocio", { current: PASS, next: "cetronik-2027-nueva" }, /usuario ni el nombre/],
+    ["nueva igual a la actual", { current: PASS, next: PASS }, /distinta de la actual/],
+    ["nueva repetitiva", { current: PASS, next: "aaaaaaaaaaaaaaab" }, /repite/],
+  ])("cambio de contraseña rechazado: %s", async (_n, payload, msg) => {
+    const b = await biz(`pw${++ipCounter}`);
+    const r = await call(b, "POST", "/auth/password", payload);
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toMatch(msg);
+    expect((await call(b, "GET", "/auth/me")).statusCode).toBe(200);
+  });
+
+  it("cambiar la contraseña cierra las otras sesiones y mantiene la actual", async () => {
+    const b = await biz("auth9");
+    const other = await app.inject({ method: "POST", url: "/auth/login", payload: { username: b.user, password: PASS }, remoteAddress: `10.9.${++ipCounter}.1` });
+    const r = await call(b, "POST", "/auth/password", { current: PASS, next: "nueva-clave-larga-2027" });
+    expect(r.statusCode).toBe(200);
+    const fresh = r.cookies.find((c) => c.name === SESSION_COOKIE)!;
+    expect((await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${SESSION_COOKIE}=${fresh.value}` } })).statusCode).toBe(200);
+    expect((await call(b, "GET", "/auth/me")).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${other.cookies[0]!.name}=${other.cookies[0]!.value}` } })).statusCode).toBe(401);
+    const login = (password: string) => app.inject({ method: "POST", url: "/auth/login", payload: { username: b.user, password }, remoteAddress: `10.9.${++ipCounter}.1` });
+    expect((await login(PASS)).statusCode).toBe(401);
+    expect((await login("nueva-clave-larga-2027")).statusCode).toBe(200);
+  });
+
+  it("una sesión sin versión (formato anterior) ya no sirve", async () => {
+    const b = await biz("auth10");
+    const user = await prisma.user.findUniqueOrThrow({ where: { username: b.user } });
+    const legacy = createSession({ uid: user.id, tid: b.tenantId } as never, SECRET);
+    expect((await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${SESSION_COOKIE}=${legacy}` } })).statusCode).toBe(401);
+  });
+
   it("una sesión firmada con otro secreto o de un usuario borrado no entra", async () => {
     const b = await biz("auth5");
-    const forged = createSession({ uid: "x", tid: b.tenantId }, "z".repeat(40));
+    const forged = createSession({ uid: "x", tid: b.tenantId, sv: 0 }, "z".repeat(40));
     expect((await app.inject({ method: "GET", url: "/orders", headers: { cookie: `${SESSION_COOKIE}=${forged}` } })).statusCode).toBe(401);
-    const orphan = createSession({ uid: "no-existe", tid: b.tenantId }, SECRET);
+    const orphan = createSession({ uid: "no-existe", tid: b.tenantId, sv: 0 }, SECRET);
     const r = await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${SESSION_COOKIE}=${orphan}` } });
     expect(r.statusCode).toBe(401);
   });
 
   it("todas las rutas protegidas exigen sesión", async () => {
     const routes: [string, string][] = [
-      ["GET", "/orders"], ["GET", "/orders/urgent"], ["GET", "/orders/abc"], ["PATCH", "/orders/abc/needed-by"],
+      ["POST", "/auth/logout-all"], ["POST", "/auth/password"], ["GET", "/orders"], ["GET", "/orders/urgent"], ["GET", "/orders/abc"], ["PATCH", "/orders/abc/needed-by"],
       ["GET", "/conversations"], ["GET", "/conversations/needs-help"], ["GET", "/conversations/abc"], ["POST", "/conversations/abc"], ["POST", "/conversations/abc/messages"],
       ["GET", "/dashboard"], ["GET", "/expenses"], ["POST", "/expenses"], ["DELETE", "/expenses/abc"],
     ];
