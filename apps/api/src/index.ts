@@ -11,7 +11,7 @@ const shutdown = async () => {
   await prisma.$disconnect();
   process.exit(0);
 };
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => void shutdown());
+process.on("SIGTERM", () => void shutdown());
 
 await app.listen({ port: config.PORT, host: "0.0.0.0" });

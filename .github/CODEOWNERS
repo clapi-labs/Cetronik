@@ -1,0 +1,6 @@
+# Quién debe revisar cada parte. Con protección de ramas activa, GitHub exige su aprobación.
+*                          @Firerob
+/apps/api/prisma/          @Firerob
+/apps/api/src/messages/    @Firerob
+/apps/api/src/domain/      @Firerob
+/.github/                  @Firerob

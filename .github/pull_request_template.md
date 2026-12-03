@@ -11,3 +11,9 @@
 ## Revisar con cuidado
 
 <!-- Reglas de negocio, mensajes al cliente, dinero, horarios. -->
+
+## Antes de unir
+
+- [ ] **CI completo** en verde
+- [ ] Si agrega una migración que borra datos: hay respaldo y el PR lleva la etiqueta `migracion-destructiva-ok`
+- [ ] Sin claves ni contraseñas reales en el código

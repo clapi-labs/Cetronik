@@ -643,7 +643,7 @@ describe("urgencia: ciclo de vida", () => {
   it.each([["ayer", -1], ["hace un año", -365]])("rechaza una fecha de %s", async (_n, n) => {
     const t = await tenant(`u3-${n}`);
     const o = await createOrder(prisma, { tenantId: t, customer: ana, device: dev() });
-    await expect(setNeededBy(prisma, o.id, day(n as number))).rejects.toThrow(/anterior a hoy/);
+    await expect(setNeededBy(prisma, o.id, day(n))).rejects.toThrow(/anterior a hoy/);
   });
 
   it("poner la misma fecha dos veces es inofensivo", async () => {

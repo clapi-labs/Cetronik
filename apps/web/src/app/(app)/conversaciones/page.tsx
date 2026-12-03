@@ -16,7 +16,7 @@ const inTab = (c: ConversationItem, t: Tab) => t === "all" || (t === "help" ? c.
 
 const TZ = "America/Bogota";
 const nameOf = (c: { name: string | null; phone: string }) => c.name ?? phoneLabel(c.phone);
-const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
 const sameDay = (a: Date, b: Date) => a.toLocaleDateString("es-CO", { timeZone: TZ }) === b.toLocaleDateString("es-CO", { timeZone: TZ });
 
 function timeLabel(iso: string) {
@@ -158,7 +158,7 @@ export default function ConversacionesPage() {
   // Bandeja y chat abierto se refrescan solos.
   useEffect(() => {
     void loadList();
-    const id = setInterval(loadList, 8_000);
+    const id = setInterval(() => void loadList(), 8_000);
     return () => clearInterval(id);
   }, [loadList]);
   useEffect(() => {
@@ -324,7 +324,7 @@ export default function ConversacionesPage() {
                 {!thread && <p className="chat-empty">Cargando…</p>}
                 {messages.map((m, i) => (
                   <Fragment key={m.id}>
-                    {(i === 0 || dayLabel(messages[i - 1]!.createdAt) !== dayLabel(m.createdAt)) && <p className="day">{dayLabel(m.createdAt)}</p>}
+                    {(i === 0 || dayLabel(messages[i - 1].createdAt) !== dayLabel(m.createdAt)) && <p className="day">{dayLabel(m.createdAt)}</p>}
                     <Bubble m={m} />
                   </Fragment>
                 ))}

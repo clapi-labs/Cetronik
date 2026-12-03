@@ -152,3 +152,4 @@ for name, dev in results.items():
             for i in issues[:8]:
                 print("  -", i)
 print("\nTOTAL de problemas:", total)
+sys.exit(1 if total else 0)

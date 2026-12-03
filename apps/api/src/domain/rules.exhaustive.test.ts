@@ -208,7 +208,10 @@ describe("máquina de estados: matriz completa", () => {
     for (const start of ORDER_STATUSES) {
       const seen = new Set<OrderStatus>([start]);
       const queue = [start];
-      while (queue.length) for (const n of allowedTransitions(queue.shift()!)) if (!seen.has(n)) (seen.add(n), queue.push(n));
+      while (queue.length) for (const n of allowedTransitions(queue.shift()!)) if (!seen.has(n)) {
+          seen.add(n);
+          queue.push(n);
+        }
       expect(seen.has("DELIVERED") || seen.has("RECYCLED"), start).toBe(true);
     }
   });

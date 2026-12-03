@@ -63,3 +63,9 @@ export function urgencyText(neededBy: string, urgency: Urgency): string {
   if (neededBy === addDays(todayBogota(), 1)) return "Para mañana";
   return `Para el ${dayLabel(neededBy)}`;
 }
+
+/** Texto de un campo de formulario (nunca un archivo ni nulo). */
+export function formText(form: FormData, name: string): string {
+  const v = form.get(name);
+  return typeof v === "string" ? v : "";
+}

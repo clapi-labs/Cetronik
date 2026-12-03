@@ -59,7 +59,7 @@ export default function DailyChart({ data }: { data: Point[] }) {
         })}
         {labelIdx.map((i) => (
           <text key={i} x={padL + slot * i + slot / 2} y={H - 5} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="#6b7280">
-            {dayLabel(data[i]!.day)}
+            {dayLabel(data[i].day)}
           </text>
         ))}
       </svg>

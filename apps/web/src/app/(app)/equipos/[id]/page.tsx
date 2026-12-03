@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Pencil } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { addDays, dateOnly, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
+import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
 import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
 
@@ -29,7 +29,7 @@ export default function EquipoPage() {
     try {
       await api(`/orders/${id}/needed-by`, { method: "PATCH", body: JSON.stringify({ neededBy: value }) });
       setDay("");
-      reload();
+      await reload();
     } catch (e) {
       setUrgencyError(e instanceof Error ? e.message : "No se pudo guardar");
     } finally {
@@ -44,15 +44,15 @@ export default function EquipoPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const body: Record<string, string | null> = {};
-    for (const k of fields) body[k] = String(f.get(k) ?? "").trim() || null;
+    for (const k of fields) body[k] = formText(f, k).trim() || null;
     // Obligatorios y de cliente: se mandan como texto (el servidor valida y explica el error).
-    for (const k of ["deviceType", "fault", "customerName", "customerPhone"]) if (k in body) body[k] = String(f.get(k) ?? "").trim();
+    for (const k of ["deviceType", "fault", "customerName", "customerPhone"]) if (k in body) body[k] = formText(f, k).trim();
     setEditBusy(true);
     setEditError(null);
     try {
       await api(`/orders/${id}`, { method: "PATCH", body: JSON.stringify(body) });
       setEditing(null);
-      reload();
+      await reload();
     } catch (err) {
       setEditError(err instanceof Error ? err.message : "No se pudo guardar");
     } finally {

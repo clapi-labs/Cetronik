@@ -108,7 +108,7 @@ describe("autenticación: variantes", () => {
       ["GET", "/dashboard"], ["GET", "/expenses"], ["POST", "/expenses"], ["DELETE", "/expenses/abc"],
     ];
     for (const [m, u] of routes) {
-      const r = await app.inject({ method: m as never, url: u, payload: m === "GET" || m === "DELETE" ? undefined : ({} as never) });
+      const r = await app.inject({ method: m as never, url: u, payload: m === "GET" || m === "DELETE" ? undefined : ({}) });
       expect(r.statusCode, `${m} ${u}`).toBe(401);
     }
   });
@@ -137,7 +137,7 @@ describe("órdenes: listado, filtros y búsqueda", () => {
     await changeStatus(prisma, ids.done!, "DELIVERED");
     await sendQuote(prisma, ids.nev!, { laborCost: 10000, partsCost: 0 });
   });
-  const list = async (qs = "") => (await call(b, "GET", `/orders${qs}`)).json() as { id: string; code: string; status: string; deviceType: string }[];
+  const list = async (qs = "") => (await call(b, "GET", `/orders${qs}`)).json<{ id: string; code: string; status: string; deviceType: string }[]>();
 
   it("por defecto lista lo que está en el taller y no los entregados", async () => {
     const codes = (await list()).map((o) => o.code).sort();
@@ -216,7 +216,7 @@ describe("urgencia por HTTP", () => {
   });
 
   it("el listado pone primero vencido, hoy, pronto y después el resto", async () => {
-    const rows = (await call(b, "GET", "/orders")).json() as { id: string; urgency: string | null; neededBy: string | null }[];
+    const rows = (await call(b, "GET", "/orders")).json<{ id: string; urgency: string | null; neededBy: string | null }[]>();
     const order = rows.map((r) => r.urgency);
     expect(order.slice(0, 4)).toEqual(["OVERDUE", "TODAY", "SOON", "SOON"]);
     const rank = { OVERDUE: 0, TODAY: 1, SOON: 2, SCHEDULED: 3 } as Record<string, number>;

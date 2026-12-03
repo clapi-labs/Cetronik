@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { dateOnly, money, todayBogota } from "@/lib/format";
+import { dateOnly, formText, money, todayBogota } from "@/lib/format";
 import type { Expense } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 
@@ -33,11 +33,11 @@ export default function GastosPage() {
       await api("/expenses", {
         method: "POST",
         body: JSON.stringify({
-          concept: f.get("concept"),
-          amount: Number(String(f.get("amount")).replace(/\D/g, "")),
-          category: f.get("category") || undefined,
-          spentAt: f.get("spentAt") || undefined,
-          orderCode: String(f.get("orderCode") ?? "").trim() || undefined,
+          concept: formText(f, "concept"),
+          amount: Number(formText(f, "amount").replace(/\D/g, "")),
+          category: formText(f, "category") || undefined,
+          spentAt: formText(f, "spentAt") || undefined,
+          orderCode: formText(f, "orderCode").trim() || undefined,
         }),
       });
       form.reset();
@@ -53,11 +53,11 @@ export default function GastosPage() {
   async function saveEdit(e: FormEvent<HTMLFormElement>, id: string) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const amount = Number(String(f.get("amount")).replace(/\D/g, ""));
+    const amount = Number(formText(f, "amount").replace(/\D/g, ""));
     setSaving(true);
     setEditError(null);
     try {
-      await api(`/expenses/${id}`, { method: "PATCH", body: JSON.stringify({ concept: f.get("concept"), amount }) });
+      await api(`/expenses/${id}`, { method: "PATCH", body: JSON.stringify({ concept: formText(f, "concept"), amount }) });
       setEditId(null);
       await reload();
     } catch (err) {

@@ -1,0 +1,16 @@
+# Configuración de la búsqueda de secretos. Se extiende la de fábrica y solo se permite
+# lo que es público a propósito: datos de prueba que viven únicamente en la base local de desarrollo.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Datos de prueba locales"
+regexes = [
+  '''cetronik-local-2026''',   # clave del usuario demo (solo base local; el seed exige definirla por variable)
+  '''clave-segura-123''',      # clave de las pruebas automáticas
+  '''cetronik:cetronik@localhost''', # base de datos desechable de desarrollo y CI
+]
+paths = [
+  '''package-lock\.json''',
+  '''graphify-out/.*''',
+]

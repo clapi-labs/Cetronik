@@ -34,16 +34,23 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 ## Revisión automática (CI)
 
-Todo pull request hacia `dev` o `main` (y cada push a esas ramas) corre `.github/workflows/ci.yml`:
+Todo pull request hacia `dev` o `main`, cada push a esas ramas y una corrida semanal (lunes) ejecutan `.github/workflows/ci.yml`. No es rápido a propósito: prioriza proteger el proyecto.
 
 | Chequeo | Qué verifica |
 |---|---|
-| API | migraciones desde cero en un Postgres limpio, tipos, compilación y las pruebas |
-| Portal | tipos y `next build` |
-| Recorrido en el navegador | `docs/e2e-check.py` en celular y escritorio contra API + portal reales |
-| Política de commits | ningún commit, título o descripción con atribución a una IA |
-| Secretos | no se cuelan claves, contraseñas ni archivos `.env` |
-| Dependencias | `npm audit` de producción (solo avisa) |
-| **CI completo** | un solo chequeo que resume los obligatorios: es el que se exige en la protección de la rama |
+| Lint | ESLint con tipos: promesas sin esperar, conversiones inseguras, reglas de seguridad de Node, hooks de React; **cero advertencias** |
+| API (Node 22 y 24) | migraciones desde cero en Postgres limpio, tipos, compilación y todas las pruebas, **con cobertura mínima** (hoy ~98 %, piso 95 %) |
+| Portal | `next build` y tipos |
+| Migraciones | que `schema.prisma` y las migraciones no se desalineen, y que una migración nueva no borre datos sin la etiqueta `migracion-destructiva-ok` |
+| Navegador | `docs/e2e-check.py` (celular y escritorio) y `docs/responsive-check.py` (12 tamaños de pantalla) contra API y portal reales; guarda capturas |
+| Secretos | gitleaks sobre todo el historial y que no haya `.env` versionado |
+| SAST | Semgrep (OWASP, TypeScript, Node, React) |
+| Dependencias | `npm audit` de producción (alta o crítica = fallo), firmas de paquetes y licencias permitidas |
+| Workflows | actionlint revisa los propios archivos del CI |
+| Higiene | sin `.only`/`.skip` en pruebas, sin marcas de conflicto, sin archivos de más de 1 MB |
+| Política de commits | ningún commit, título o descripción de PR con atribución a una IA |
+| **CI completo** | resume todos los obligatorios |
 
-Para que bloquee de verdad: en GitHub, *Settings → Branches → Add rule* para `main` y `dev`, activar "Require status checks to pass" y elegir **CI completo**.
+Las acciones de GitHub están fijadas por hash y con permisos de solo lectura. Localmente: `npm run lint`, `npm test`, `npm run coverage -w @cetronik/api`.
+
+**Limitación del plan de GitHub:** con el repositorio privado en una organización gratuita, GitHub no permite proteger ramas ni activar CodeQL. El CI avisa, pero no impide unir un PR en rojo; la disciplina es no unirlo hasta que **CI completo** esté verde. Con GitHub Team (o repo público) se activa en *Settings → Branches* exigiendo **CI completo**.

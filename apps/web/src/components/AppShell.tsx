@@ -129,7 +129,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           else setOnline(false);
         });
     void tick();
-    const id = setInterval(tick, 15_000);
+    const id = setInterval(() => void tick(), 15_000);
     return () => {
       alive = false;
       clearInterval(id);

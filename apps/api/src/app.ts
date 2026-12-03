@@ -30,12 +30,14 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
   await app.register(rateLimit, { global: false });
 
   app.decorateRequest("session", null);
-  app.addHook("onRequest", async (req) => {
+  app.addHook("onRequest", (req, _reply, done) => {
     req.session = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
+    done();
   });
-  app.addHook("onSend", async (_req, reply) => {
+  app.addHook("onSend", (_req, reply, _payload, done) => {
     reply.header("Cache-Control", "no-store");
     reply.header("X-Content-Type-Options", "nosniff");
+    done();
   });
 
   app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
@@ -52,7 +54,7 @@ export async function buildApp(prisma: PrismaClient, config: Pick<Config, "SESSI
     return req.session;
   };
 
-  app.get("/health", async () => ({ ok: true }));
+  app.get("/health", () => ({ ok: true }));
 
   // ---------- Autenticación ----------
   app.post(

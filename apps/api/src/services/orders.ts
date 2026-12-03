@@ -1,4 +1,4 @@
-import type { Order, OrderStatus as DbStatus, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
+import type { Order, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
 import { nextAvailableCode } from "../domain/orderCode.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
@@ -107,7 +107,7 @@ export async function setDeposit(
 ): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await getOrThrow(tx, orderId);
-    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada; el abono no se puede cambiar`);
+    if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada; el abono no se puede cambiar`);
     const amount = change.amount ?? order.depositAmount;
     if (amount === null || amount === undefined) {
       throw new DomainError("Esta orden no tiene un abono registrado; indica el monto");
@@ -173,7 +173,7 @@ export async function updateOrder(prisma: PrismaClient, orderId: string, input: 
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { customer: true } });
     if (!order) throw new NotFoundError("Orden no encontrada");
-    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada; no se puede editar`);
+    if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada; no se puede editar`);
 
     const data: Prisma.OrderUpdateInput = {};
     const changed: string[] = [];
@@ -255,7 +255,7 @@ export async function setNeededBy(prisma: PrismaClient, orderId: string, day: st
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError("Orden no encontrada");
-    if (!isActive(order.status as OrderStatus)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
+    if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
     const updated = await tx.order.update({ where: { id: orderId }, data: { neededBy: day ? new Date(`${day}T00:00:00Z`) : null } });
     await tx.orderEvent.create({
       data: { orderId, type: "URGENCY_CHANGE", note: day ? `Se necesita para el ${day}` : "Se quitó la fecha límite" },
@@ -290,12 +290,12 @@ async function getOrThrow(tx: Tx, orderId: string): Promise<Order> {
 
 export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts: ChangeStatusOptions = {}): Promise<Order> {
   const order = await getOrThrow(tx, orderId);
-  const from = order.status as OrderStatus;
+  const from = order.status;
   if (!canTransition(from, to)) {
     throw new DomainError(`No se puede pasar la orden ${order.code} de ${from} a ${to}`);
   }
   const now = opts.at ?? new Date();
-  const data: Prisma.OrderUpdateInput = { status: to as DbStatus };
+  const data: Prisma.OrderUpdateInput = { status: to };
 
   if (isAwaitingPickup(to)) {
     data.finishedAt = now;
@@ -306,7 +306,7 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
 
   const updated = await tx.order.update({ where: { id: orderId }, data });
   await tx.orderEvent.create({
-    data: { orderId, type: "STATUS_CHANGE", fromStatus: from as DbStatus, toStatus: to as DbStatus, note: opts.note ?? null },
+    data: { orderId, type: "STATUS_CHANGE", fromStatus: from, toStatus: to, note: opts.note ?? null },
   });
 
   // Al entregar se cobra el saldo: precio acordado menos lo ya pagado (abono). La revisión no se cobra,
