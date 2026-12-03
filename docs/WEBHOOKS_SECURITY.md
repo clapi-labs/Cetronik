@@ -26,7 +26,7 @@ A un handler solo llegan eventos que ya pasaron la firma, la validación de form
 | **WhatsApp**: el GET de verificación de Meta responde `hub.challenge` solo con el `WHATSAPP_VERIFY_TOKEN` correcto | ✅ |
 | Sin secretos configurados, las rutas `/webhooks/*` **no existen**: nunca quedan abiertas por olvido | ✅ |
 | La API no arranca con secretos cortos, con caracteres que Telegram no admite o con WhatsApp configurado a medias | ✅ |
-| Registrar el webhook de Telegram con `allowed_updates: ["message", "callback_query"]` y `drop_pending_updates: true` la primera vez | ✅ `npm run telegram:webhook` (`bot/setup.ts`) |
+| Registrar el webhook de Telegram con `allowed_updates: ["message"]` y `drop_pending_updates: true` la primera vez | ✅ `npm run telegram:webhook` (`bot/setup.ts`) |
 | Servir los webhooks solo por HTTPS (#5). Si es posible, publicar solo `/webhooks/*` y no el resto de la API | ⬜ despliegue |
 
 ## 2. Quién puede usar el bot

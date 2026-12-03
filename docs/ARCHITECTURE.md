@@ -34,20 +34,22 @@ Reglas transversales:
 
 ## Bot de Telegram (Daniel)
 
-Código en `apps/api/src/bot/`. Solo atiende los chats de `Tenant.telegramChatIds`; llega por el webhook ya verificado (ver [WEBHOOKS_SECURITY.md](WEBHOOKS_SECURITY.md)) y usa los mismos servicios que el portal, así que las reglas de negocio no se duplican.
+Código en `apps/api/src/bot/`. Es **solo para registrar equipos y pasar sus etapas**: no muestra listados ni consultas (eso es el portal) y **no usa botones**. Solo atiende los chats de `Tenant.telegramChatIds`; llega por el webhook ya verificado (ver [WEBHOOKS_SECURITY.md](WEBHOOKS_SECURITY.md)) y usa los mismos servicios que el portal, así que las reglas de negocio no se duplican.
 
-| Qué escribe o toca Daniel | Qué pasa |
+**Siempre con confirmación.** Daniel escribe lo que pasó, el bot responde con lo que va a hacer («nada cambia hasta que confirmes») y Daniel contesta **sí** o **no**. Solo con el «sí» se ejecuta y se programa el aviso de WhatsApp al cliente. Las acciones sin confirmar caducan a los 30 minutos.
+
+| Daniel escribe | Qué hace al confirmar |
 |---|---|
-| `/nuevo` | Asistente paso a paso: nombre completo, celular, equipo, marca, modelo, falla, accesorios, quién lo trae, abono (y si ya lo recibió), fecha límite, autorización de datos y confirmación. Al final entrega el código de orden. Sin la autorización de datos (Ley 1581) no registra. |
-| `A-05` (o `/orden A-05`) | Ficha del equipo con los botones de lo que se puede hacer en su etapa. |
-| Cotizar / Nueva cotización | Pide mano de obra y repuestos; al cliente queda programado solo el total. |
-| Cliente aprobó / rechazó | Registra la respuesta del cliente cuando la dio por otro medio. |
-| Reparado: listo · Devolver sin reparar · Entregado | Pasa la etapa. Entregar pide confirmación y muestra el saldo que se cobra. |
-| Abono · Abono recibido · Fecha límite | Fija el monto (no suma), lo marca recibido o cambia/quita la urgencia. |
-| `/equipos`, `/urgentes`, `/resumen` | Lista del taller con lo urgente primero, solo urgentes, y conteo por etapa. |
-| `/cancelar`, `/ayuda` | Salir de lo que esté haciendo, ayuda. |
+| `/nuevo` | El bot manda una **plantilla** (Nombre, Celular, Equipo, Marca, Modelo, Falla, Accesorios, Lo trae, Abono, Para cuándo, Autorizó datos). Daniel la copia, la llena y la envía en **un solo mensaje**; puede pegar varios equipos juntos. Registra el equipo y entrega el código. Sin «Autorizó datos: sí» (Ley 1581) no registra. |
+| `A-11 la cotización es de 190000` | Envía la cotización (al cliente le llega solo el total). También `mano de obra 120 mil repuestos 70 mil`. |
+| `A-11 el cliente aprobó` / `rechazó` | Registra la respuesta del cliente: aprobar pasa a reparación; rechazar deja el equipo para devolver. |
+| `A-11 listo` · `A-11 entregado` | Reparado (listo para retirar) · entregado (cobra el saldo y lo muestra antes de confirmar). |
+| `A-11 devolver sin reparar, motivo…` | Devolución sin reparar con su motivo. |
+| `A-11 abono 50 mil recibido` (o `pendiente`) | Fija el abono (no suma). |
+| `A-11 lo necesita para el viernes` · `A-11 quitar fecha límite` | Pone o quita la urgencia. |
+| `sí` · `no` · `sí A-11` · `no A-11` · `/cancelar` | Confirma o descarta. Sin código: todo lo del último mensaje. Con código: solo ese equipo. |
 
-La conversación a medias se guarda en `BotSession` (sobrevive a reinicios) y caduca a los 30 minutos. Los botones llevan el paso al que pertenecen: uno viejo no empuja otro paso. Si Telegram falla al enviar, la acción ya hecha no se repite.
+Se puede mandar **una instrucción por línea** (hasta 10 por mensaje) para atender varios equipos a la vez, y varios códigos en una misma línea si la acción no lleva datos (`A-11 y A-12 listos`). Las acciones que no corresponden a la etapa (por ejemplo entregar algo que no está listo) se rechazan **antes** de pedir la confirmación. Lo pendiente se guarda en `BotPending` (sobrevive a reinicios, ordenado como Daniel lo escribió) y una confirmación repetida se ejecuta una sola vez. Si Telegram falla al enviar, la acción ya hecha no se repite.
 
 Para ponerlo a andar: crear el bot con @BotFather, poner `TELEGRAM_BOT_TOKEN` y `TELEGRAM_WEBHOOK_SECRET` en `apps/api/.env`, agregar el chat de Daniel a `telegramChatIds` y registrar el webhook con `npm run telegram:webhook -w @cetronik/api -- https://tu-dominio/webhooks/telegram` (necesita dominio HTTPS, issue #5). Sin dominio, en desarrollo: `npm run telegram:poll -w @cetronik/api` recoge los mensajes con getUpdates y los reenvía al webhook local, por los mismos controles.
 

@@ -34,7 +34,7 @@ process.stdout.write("Escuchando mensajes del bot (Ctrl+C para salir)\n");
 let offset = 0;
 for (;;) {
   try {
-    const res = await api("getUpdates", { offset, timeout: 25, allowed_updates: ["message", "callback_query"] });
+    const res = await api("getUpdates", { offset, timeout: 25, allowed_updates: ["message"] });
     for (const update of (res.result as { update_id: number }[] | undefined) ?? []) {
       const r = await fetch(target, {
         method: "POST",

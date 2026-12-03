@@ -45,8 +45,8 @@
     "semantic_hash": "8c3726b78a6e1b12e0fdb8ab5d9a303d"
   },
   "README.md": {
-    "mtime": 1796277883.6834807,
-    "ast_hash": "f52150b4d7b868d6ffc6ab78dd2b07d8",
+    "mtime": 1796278814.4864945,
+    "ast_hash": "bb2c73505c0cbffd660d1969576b981c",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796277883.9778974,
-    "ast_hash": "295143a55fe38a3327373d478efc7040",
+    "mtime": 1796278814.4864945,
+    "ast_hash": "91f3cafb7e60dbf58d3a98d745d76797",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
@@ -415,8 +415,8 @@
     "semantic_hash": ""
   },
   "docs/WEBHOOKS_SECURITY.md": {
-    "mtime": 1796276592.3431177,
-    "ast_hash": "5fe0a4d74060b939c71a780e5ce11057",
+    "mtime": 1796278821.003367,
+    "ast_hash": "369b65ced5d8db6b8d1ee342e6de065c",
     "semantic_hash": ""
   },
   "apps/web/public/brand/cetronik.png": {
@@ -455,18 +455,18 @@
     "semantic_hash": ""
   },
   "apps/api/src/bot/engine.test.ts": {
-    "mtime": 1796276538.0559626,
-    "ast_hash": "f85aac46c99b46283cd7586b13528d89",
+    "mtime": 1796278706.0274534,
+    "ast_hash": "02151f9e3aa75748abcc215325abf0c0",
     "semantic_hash": ""
   },
   "apps/api/src/bot/engine.ts": {
-    "mtime": 1796277861.5680504,
-    "ast_hash": "a4713dcee7fa1eb87c1d189ff8d5409c",
+    "mtime": 1796278750.0904472,
+    "ast_hash": "ae8e5c1b73c557386214b8891a2c7b1a",
     "semantic_hash": ""
   },
   "apps/api/src/bot/format.ts": {
-    "mtime": 1796276261.4206991,
-    "ast_hash": "f3b08d80b1e611b95f1da5ea0536e52c",
+    "mtime": 1796278562.1710875,
+    "ast_hash": "4f7f1d07f5eb0d144a862920a1b1eb0e",
     "semantic_hash": ""
   },
   "apps/api/src/bot/parse.test.ts": {
@@ -485,23 +485,48 @@
     "semantic_hash": ""
   },
   "apps/api/src/bot/telegram.test.ts": {
-    "mtime": 1796276524.3769326,
-    "ast_hash": "fe92e050518073b9334cc50b0efc629a",
+    "mtime": 1796278528.8280478,
+    "ast_hash": "05772b7093dac08453c0868a33417fc1",
     "semantic_hash": ""
   },
   "apps/api/src/bot/telegram.ts": {
-    "mtime": 1796276222.682983,
-    "ast_hash": "0b66773b0a19b71beb2554861511db09",
+    "mtime": 1796278335.2348218,
+    "ast_hash": "6bfa9823ea258f49578be82c8706c73b",
     "semantic_hash": ""
   },
   "apps/api/src/bot/webhook.test.ts": {
-    "mtime": 1796276524.3914764,
-    "ast_hash": "1255ded9905b155e098dd2b4ccb17132",
+    "mtime": 1796278559.6230276,
+    "ast_hash": "a586643d8a1788cacc8509f565a20754",
     "semantic_hash": ""
   },
   "apps/api/src/bot/poll.ts": {
-    "mtime": 1796277677.4985414,
-    "ast_hash": "2e15f4dede08246b7e9446b02c2e8ffb",
+    "mtime": 1796278335.2658567,
+    "ast_hash": "4bf036a9e51a32a60556f9aabc4c3f2c",
+    "semantic_hash": ""
+  },
+  "apps/api/prisma/migrations/20261203060000_bot_pending/migration.sql": {
+    "mtime": 1796278750.089909,
+    "ast_hash": "02f43d2b090cde4da0123dffff5c8755",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/intent.test.ts": {
+    "mtime": 1796278419.6109383,
+    "ast_hash": "f3999fb397fd8c226aa65ef76ea11edd",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/intent.ts": {
+    "mtime": 1796278566.9146593,
+    "ast_hash": "ecc41651883fb089d6bda11444bc0809",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/template.test.ts": {
+    "mtime": 1796278450.5670073,
+    "ast_hash": "85b9e4bbb4023b74a90a2e93f60d9ad1",
+    "semantic_hash": ""
+  },
+  "apps/api/src/bot/template.ts": {
+    "mtime": 1796278553.822065,
+    "ast_hash": "8eb50aac19b60ae910de43f53d1215fa",
     "semantic_hash": ""
   }
 }

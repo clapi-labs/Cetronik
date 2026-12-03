@@ -13,27 +13,17 @@ const fakeFetch = (status = 200) => {
 };
 
 describe("cliente de la Bot API", () => {
-  it("send arma sendMessage con botones en línea", async () => {
-    const f = fakeFetch();
-    await createTelegramApi(TOKEN, f.impl).send("42", "hola", [[{ text: "Sí", data: "w:x:yes" }, { text: "No", data: "w:x:no" }]]);
-    expect(f.calls).toHaveLength(1);
-    expect(f.calls[0]!.url).toBe(`https://api.telegram.org/bot${TOKEN}/sendMessage`);
-    expect(f.calls[0]!.body).toEqual({
-      chat_id: "42",
-      text: "hola",
-      reply_markup: { inline_keyboard: [[{ text: "Sí", callback_data: "w:x:yes" }, { text: "No", callback_data: "w:x:no" }]] },
-    });
-  });
-  it("sin botones no manda reply_markup", async () => {
+  it("send arma sendMessage de texto plano, sin botones", async () => {
     const f = fakeFetch();
     await createTelegramApi(TOKEN, f.impl).send("42", "hola");
+    expect(f.calls).toHaveLength(1);
+    expect(f.calls[0]!.url).toBe(`https://api.telegram.org/bot${TOKEN}/sendMessage`);
     expect(f.calls[0]!.body).toEqual({ chat_id: "42", text: "hola" });
   });
-  it("answerCallback usa answerCallbackQuery", async () => {
+  it("html:true solo agrega parse_mode HTML (para la plantilla copiable)", async () => {
     const f = fakeFetch();
-    await createTelegramApi(TOKEN, f.impl).answerCallback("cb1");
-    expect(f.calls[0]!.url).toContain("/answerCallbackQuery");
-    expect(f.calls[0]!.body).toEqual({ callback_query_id: "cb1" });
+    await createTelegramApi(TOKEN, f.impl).send("42", "<pre>x</pre>", { html: true });
+    expect(f.calls[0]!.body).toEqual({ chat_id: "42", text: "<pre>x</pre>", parse_mode: "HTML" });
   });
   it("un error HTTP falla sin mostrar el token ni la URL", async () => {
     const f = fakeFetch(429);
@@ -49,14 +39,14 @@ describe("token y webhook", () => {
     expect(isBotToken(TOKEN)).toBe(true);
     for (const bad of ["", "abc", "123:short", `x${TOKEN}`, `${TOKEN} `, "123456789:" + "!".repeat(35)]) expect(isBotToken(bad)).toBe(false);
   });
-  it("setWebhook manda el secreto, solo message y callback_query y descarta lo pendiente", async () => {
+  it("setWebhook manda el secreto, solo «message» y descarta lo pendiente", async () => {
     const f = fakeFetch();
     await setWebhook(TOKEN, "https://cetronik.example/webhooks/telegram", "s".repeat(40), f.impl);
     expect(f.calls[0]!.url).toContain("/setWebhook");
     expect(f.calls[0]!.body).toEqual({
       url: "https://cetronik.example/webhooks/telegram",
       secret_token: "s".repeat(40),
-      allowed_updates: ["message", "callback_query"],
+      allowed_updates: ["message"],
       drop_pending_updates: true,
     });
   });

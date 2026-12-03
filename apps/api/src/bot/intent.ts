@@ -1,0 +1,126 @@
+import { cleanText, parseDay, parseMoney, parseOrderCode } from "./parse.js";
+
+/**
+ * Lo que Daniel escribe, en lenguaje natural: "para el equipo A-11 la cotización es de 190000",
+ * "A-12 listo", "A-13 abono 50 mil recibido". Una instrucción por línea; cada línea trae un código de equipo.
+ */
+
+export type Intent =
+  | { kind: "quote"; labor: number; parts: number }
+  | { kind: "approve" }
+  | { kind: "reject" }
+  | { kind: "ready" }
+  | { kind: "deliver" }
+  | { kind: "return"; reason: string }
+  | { kind: "deposit"; amount?: number; paid?: boolean }
+  | { kind: "needed"; day: string | null };
+
+export interface Instruction {
+  code: string;
+  intent: Intent;
+}
+export type LineResult = { instructions: Instruction[] } | { error: string };
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+// eslint-disable-next-line security/detect-unsafe-regex -- el texto se recorta a 400 caracteres antes de usarla
+const CODE_RE = /\b([a-z])(?:\s?-\s?)?(\d{1,2})\b/gi;
+// eslint-disable-next-line security/detect-unsafe-regex -- el texto se recorta a 400 caracteres antes de usarla
+const AMOUNT_RE = /\$?\s*\d(?:[\d.,]*\d)?\s*(?:mil\b|k\b|millon(?:es)?\b)?/gi;
+
+/** Montos que aparecen en el texto, en orden. */
+function amounts(text: string): number[] {
+  const out: number[] = [];
+  for (const m of text.match(AMOUNT_RE) ?? []) {
+    const v = parseMoney(m);
+    if (v) out.push(v);
+  }
+  return out;
+}
+
+/** El monto que sigue a una etiqueta ("mano de obra 90 mil", "repuestos: 60.000"). */
+function amountAfter(text: string, label: RegExp): number | null | undefined {
+  const m = label.exec(text);
+  if (!m) return undefined;
+  const after = text.slice(m.index + m[0].length, m.index + m[0].length + 30);
+  if (/^\W*(?:es|de|son|:)?\W*(?:0\b|sin\b|nada\b|ninguno\b|ninguna\b)/.test(after)) return 0;
+  const first = after.match(AMOUNT_RE)?.[0];
+  return first ? parseMoney(first) : null;
+}
+
+/** Entiende una línea. Puede traer varios códigos si la acción no lleva datos ("A-11 y A-12 listos"). */
+export function parseInstruction(line: string, today: string): LineResult {
+  const original = cleanText(line, 400);
+  const codes: string[] = [];
+  for (const m of original.matchAll(CODE_RE)) {
+    const c = parseOrderCode(`${m[1]}-${m[2]}`);
+    if (c && !codes.includes(c)) codes.push(c);
+  }
+  if (!codes.length) return { error: "No encontré el código del equipo (ej. A-11)." };
+  const text = norm(original.replace(CODE_RE, " ")).replace(/\s+/g, " ").trim();
+
+  const withData = (intent: Intent): LineResult =>
+    codes.length > 1 ? { error: `Esa acción va de a un equipo por línea (veo ${codes.join(", ")}).` } : { instructions: [{ code: codes[0]!, intent }] };
+  const plain = (intent: Intent): LineResult => ({ instructions: codes.map((code) => ({ code, intent })) });
+
+  if (/\b(rechaz\w*|no acept\w*|no quiso|no aprob\w*|no la quiere)\b/.test(text)) return plain({ kind: "reject" });
+  if (/\b(aprob\w*|acept\w*|dio el visto|dijo que si)\b/.test(text)) return plain({ kind: "approve" });
+
+  if (/cotiz|precio|valor|costo/.test(text) && !/abono/.test(text)) {
+    const labor = amountAfter(text, /mano de obra/);
+    const parts = amountAfter(text, /repuestos?/);
+    if (labor !== undefined || parts !== undefined) {
+      if (labor === null || parts === null) return { error: "No entendí el monto de la cotización. Ej: A-11 cotización 190000" };
+      return withData({ kind: "quote", labor: labor ?? 0, parts: parts ?? 0 });
+    }
+    const list = amounts(text);
+    if (list.length !== 1) {
+      return { error: list.length ? "Veo varios montos. Dime el total, o «mano de obra X repuestos Y»." : "¿De cuánto es la cotización? Ej: A-11 cotización 190000" };
+    }
+    return withData({ kind: "quote", labor: list[0]!, parts: 0 });
+  }
+
+  if (/\b(devol\w*|sin reparar|sin arreglo|no tiene arreglo|no se pudo)\b/.test(text)) {
+    const reason = cleanText(text.replace(/\b(devolver|devolucion|devolverlo|devolverla|sin reparar|el|la|lo|para|equipo)\b/g, " "), 200);
+    if (reason.length < 3) return { error: "Dime el motivo de la devolución. Ej: A-11 devolver sin reparar, el repuesto no se consigue" };
+    return withData({ kind: "return", reason: cleanText(original.replace(CODE_RE, " ").replace(/\b(devolver|devolución|devolucion|devolverlo|devolverla|sin reparar)\b[,:]?/gi, " "), 200) });
+  }
+
+  if (/\babono\b/.test(text)) {
+    const paid = /\b(recibid\w*|pagad\w*|pago|cobrad\w*|ya lo dio)\b/.test(text) ? true : /\b(pendiente|falta|despues|no ha)\b/.test(text) ? false : undefined;
+    const list = amounts(text);
+    if (list.length > 1) return { error: "Veo varios montos en el abono. Escribe uno solo. Ej: A-11 abono 50 mil recibido" };
+    if (list.length === 0 && paid === undefined) return { error: "¿De cuánto es el abono? Ej: A-11 abono 50 mil recibido" };
+    if (list.length === 1 && paid === undefined) return { error: "¿El abono ya está «recibido» o «pendiente»? Ej: A-11 abono 50 mil recibido" };
+    return withData({ kind: "deposit", amount: list[0], paid });
+  }
+
+  if (/\b(fecha|necesita|urgente|urgencia|plazo)\b/.test(text)) {
+    if (/\b(quitar|sin fecha|no es urgente|ya no)\b/.test(text)) return withData({ kind: "needed", day: null });
+    const rest = text.replace(/\b(fecha|limite|lo necesita|necesita|urgente|urgencia|plazo|es|para|el|la|del|de|equipo|cliente|antes)\b/g, " ").replace(/\s+/g, " ").trim();
+    const day = parseDay(rest, today);
+    return day ? withData({ kind: "needed", day }) : { error: "No entendí la fecha. Ej: A-11 lo necesita para el viernes (hoy, mañana, 25/12)" };
+  }
+
+  const ready = /\b(listo|lista|listos|listas|termin\w*|reparad\w*|arreglad\w*)\b/.test(text);
+  const deliver = /\b(entregad\w*|entregu\w*|se entrego|recogi\w*|retiro|retiraron)\b/.test(text);
+  if (ready && deliver) return { error: "¿Quedó listo o ya se entregó? Escríbelo en mensajes separados." };
+  if (ready) return plain({ kind: "ready" });
+  if (deliver) return plain({ kind: "deliver" });
+  return { error: "No entendí qué pasó con el equipo. Mira /ayuda para ver ejemplos." };
+}
+
+/** Separa el mensaje en líneas con instrucciones (máximo 10). */
+export function instructionLines(text: string): string[] {
+  return text
+    .slice(0, 4096)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 10);
+}
+

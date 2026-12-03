@@ -278,15 +278,18 @@ model InboundEvent {
   @@index([receivedAt])
 }
 
-// Conversación en curso de un chat autorizado con el bot de Telegram (el asistente que pregunta paso a paso).
-// Se guarda en la base para que sobreviva a reinicios y a varias instancias; caduca sola (ver bot/engine.ts).
-model BotSession {
+// Acciones que Daniel escribió por Telegram y están esperando su confirmación («sí» / «no»).
+// Nada cambia (ni se avisa al cliente) hasta que confirma. Varias pueden estar pendientes a la vez; caducan solas.
+model BotPending {
   id        String   @id @default(cuid())
   tenantId  String
   chatId    String
-  state     String // paso actual, ej. "new.phone"; "idle" si no hay nada en curso
-  data      Json     @default("{}")
-  updatedAt DateTime @updatedAt
+  batchId   String // las acciones de un mismo mensaje se confirman juntas
+  position  Int      @default(0) // orden en que Daniel las escribió: se ejecutan en ese orden
+  code      String? // código del equipo; vacío en los registros nuevos
+  kind      String // quote, approve, reject, ready, deliver, return, deposit, needed, register
+  payload   Json     @default("{}")
+  createdAt DateTime @default(now())
 
-  @@unique([tenantId, chatId])
+  @@index([tenantId, chatId, createdAt])
 }

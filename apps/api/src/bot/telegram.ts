@@ -1,42 +1,24 @@
-/** Cliente mínimo de la Bot API de Telegram (solo lo que usa el bot). Sin dependencias: fetch. */
-
-export interface Button {
-  text: string;
-  /** Máximo 64 bytes (límite de Telegram). */
-  data: string;
-}
+/** Cliente mínimo de la Bot API de Telegram (solo lo que usa el bot). Sin dependencias: fetch. Sin botones: el bot solo conversa con texto. */
 
 export interface TelegramApi {
-  send(chatId: string, text: string, buttons?: Button[][]): Promise<void>;
-  /** Quita el «cargando» del botón pulsado. */
-  answerCallback(callbackId: string): Promise<void>;
+  /** `html: true` solo para el bloque de plantilla (<pre>), que Telegram deja copiar con un toque. */
+  send(chatId: string, text: string, opts?: { html?: boolean }): Promise<void>;
 }
 
 type Fetch = typeof fetch;
 
 export function createTelegramApi(token: string, fetchImpl: Fetch = fetch): TelegramApi {
-  const call = async (method: string, body: Record<string, unknown>) => {
-    const res = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) {
-      // Nunca se incluye la URL (lleva el token) ni el cuerpo enviado.
-      throw new Error(`Telegram ${method} respondió ${res.status}`);
-    }
-  };
   return {
-    send: (chatId, text, buttons) =>
-      call("sendMessage", {
-        chat_id: chatId,
-        text,
-        ...(buttons?.length
-          ? { reply_markup: { inline_keyboard: buttons.map((row) => row.map((b) => ({ text: b.text, callback_data: b.data }))) } }
-          : {}),
-      }),
-    answerCallback: (callbackId) => call("answerCallbackQuery", { callback_query_id: callbackId }),
+    async send(chatId, text, opts) {
+      const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, text, ...(opts?.html ? { parse_mode: "HTML" } : {}) }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      // Nunca se incluye la URL (lleva el token) ni el texto enviado.
+      if (!res.ok) throw new Error(`Telegram sendMessage respondió ${res.status}`);
+    },
   };
 }
 
@@ -49,7 +31,7 @@ export async function setWebhook(token: string, url: string, secret: string, fet
   const res = await fetchImpl(`https://api.telegram.org/bot${token}/setWebhook`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ url, secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true }),
+    body: JSON.stringify({ url, secret_token: secret, allowed_updates: ["message"], drop_pending_updates: true }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Telegram setWebhook respondió ${res.status}`);

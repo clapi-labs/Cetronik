@@ -15,15 +15,10 @@ let app: FastifyInstance;
 let tenantId: string;
 let updateId = 5_000_000 + Math.floor(Math.random() * 1e6);
 const sent: { chat: string; text: string }[] = [];
-const answered: string[] = [];
 
 const api: TelegramApi = {
   send: (chat, text) => {
     sent.push({ chat, text });
-    return Promise.resolve();
-  },
-  answerCallback: (id) => {
-    answered.push(id);
     return Promise.resolve();
   },
 };
@@ -55,26 +50,29 @@ describe("bot detrás del webhook", () => {
     expect(sent.at(-1)!.text).toContain("/nuevo");
   });
 
-  it("registra un equipo completo solo con updates del webhook", async () => {
-    for (const t of ["/nuevo", "Ana María Torres", "3001000001", "Lavadora", "-", "-", "No enciende", "-", "-", "-", "-", "sí", "sí"]) {
-      expect((await post(text(t))).statusCode).toBe(200);
-    }
-    expect(sent.at(-1)!.text).toContain("Código: A-00");
+  it("registra un equipo con la plantilla y lo confirma, todo con updates del webhook", async () => {
+    const tpl = ["Nombre: Ana María Torres", "Celular: 3001000001", "Equipo: Lavadora", "Falla: No enciende", "Autorizó datos: sí"].join("\n");
+    expect((await post(text(tpl))).statusCode).toBe(200);
+    expect(sent.at(-1)!.text).toContain("nada se registra hasta que confirmes");
+    expect(await prisma.order.count({ where: { tenantId } })).toBe(0);
+    expect((await post(text("sí"))).statusCode).toBe(200);
+    expect(sent.at(-1)!.text).toContain("Equipo registrado: A-00");
     expect(await prisma.order.count({ where: { tenantId } })).toBe(1);
   });
 
-  it("el botón pulsado (callback_query) se procesa y se responde", async () => {
-    const res = await post({ update_id: ++updateId, callback_query: { id: "cbq-1", data: "a:view:A-00", message: { chat: { id: Number(CHAT) } } } });
-    expect(res.statusCode).toBe(200);
-    expect(answered).toContain("cbq-1");
-    expect(sent.at(-1)!.text).toContain("A-00 · Lavadora");
+  it("una instrucción en lenguaje natural pasa por confirmación", async () => {
+    await post(text("para el equipo A-00 la cotización es de 190000"));
+    expect(sent.at(-1)!.text).toContain("nada cambia hasta que confirmes");
+    expect((await prisma.order.findFirstOrThrow({ where: { tenantId, code: "A-00" } })).status).toBe("RECEIVED");
+    await post(text("sí"));
+    expect((await prisma.order.findFirstOrThrow({ where: { tenantId, code: "A-00" } })).status).toBe("QUOTE_SENT");
   });
 
   it("el mismo update reenviado por Telegram no se procesa dos veces", async () => {
     const id = ++updateId;
-    await post(text("/orden A-00", CHAT, id));
+    await post(text("/start", CHAT, id));
     const before = sent.length;
-    const again = await post(text("/orden A-00", CHAT, id));
+    const again = await post(text("/start", CHAT, id));
     expect(again.statusCode).toBe(200);
     expect(sent.length).toBe(before);
   });
