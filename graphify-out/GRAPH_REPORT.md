@@ -10,21 +10,21 @@
 
 ## Community Hubs (Navigation)
 - Pantallas del portal y Chats
-- API Fastify y pruebas HTTP
 - Servicios, errores y datos de ejemplo
+- API Fastify y pruebas HTTP
 - Reglas del negocio y sus pruebas
 - Paquete de la API
 - Configuración TypeScript del portal
 - Paquete del portal
 - Layout y marca del portal
 - Arquitectura y reglas del negocio
+- Plantillas de mensajes
 - Configuración TypeScript de la API
 - Esquema de base de datos
 - Workspace raíz
 - Prueba de extremo a extremo
 - Migración de conversaciones
-- Configuración de Next (proxy)
-- Índice único de código activo
+- Migración: urgencia (neededBy)
 
 ## God Nodes (most connected - your core abstractions)
 1. `buildApp()` - 20 edges
@@ -62,11 +62,11 @@
 Cohesion: 0.08
 Nodes (60): ContabilidadPage(), Preset, presetRange(), Bubble(), ConversacionesPage(), dayLabel(), initials(), inTab() (+52 more)
 
-### Community 1 - "API Fastify y pruebas HTTP"
+### Community 1 - "Servicios, errores y datos de ejemplo"
 Cohesion: 0.08
 Nodes (45): @prisma/client, DomainError, NotFoundError, BuiltMessage, demoData(), prisma, ConversationListItem, Db (+37 more)
 
-### Community 2 - "Servicios, errores y datos de ejemplo"
+### Community 2 - "API Fastify y pruebas HTTP"
 Cohesion: 0.07
 Nodes (39): buildApp(), day, fastify, FastifyRequest, customer, prisma, SECRET, suffix (+31 more)
 
@@ -94,23 +94,23 @@ Nodes (9): metadata, sora, viewport, AppShell(), ClientMenu(), isActive(), NAV, 
 Cohesion: 0.16
 Nodes (16): Panel contable, TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose), Cetronik: flujo y arquitectura (+8 more)
 
-### Community 9 - "Configuración TypeScript de la API"
+### Community 9 - "Plantillas de mensajes"
 Cohesion: 0.31
 Nodes (14): cop, deliveredMessage(), device(), firstName(), hello(), MessageContext, money(), pickupFinalMessage() (+6 more)
 
-### Community 10 - "Esquema de base de datos"
+### Community 10 - "Configuración TypeScript de la API"
 Cohesion: 0.15
 Nodes (12): compilerOptions, esModuleInterop, module, moduleResolution, noUncheckedIndexedAccess, outDir, rootDir, skipLibCheck (+4 more)
 
-### Community 11 - "Workspace raíz"
+### Community 11 - "Esquema de base de datos"
 Cohesion: 0.33
 Nodes (11): "Attachment", "Customer", "Expense", "Message", "Order", "OrderEvent", "Payment", "Quote" (+3 more)
 
-### Community 12 - "Prueba de extremo a extremo"
+### Community 12 - "Workspace raíz"
 Cohesion: 0.22
 Nodes (8): name, private, scripts, dev:api, test, typecheck, workspaces, apps/*
 
-### Community 13 - "Migración de conversaciones"
+### Community 13 - "Prueba de extremo a extremo"
 Cohesion: 0.60
 Nodes (4): Recorrido completo en el navegador (celular y escritorio): python docs/e2e-check, reseed(), run(), step()
 
@@ -122,17 +122,17 @@ Nodes (4): Recorrido completo en el navegador (celular y escritorio): python doc
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@prisma/client` connect `API Fastify y pruebas HTTP` to `Servicios, errores y datos de ejemplo`, `Paquete de la API`?**
+- **Why does `@prisma/client` connect `Servicios, errores y datos de ejemplo` to `API Fastify y pruebas HTTP`, `Paquete de la API`?**
   _High betweenness centrality (0.082) - this node is a cross-community bridge._
-- **Why does `dependencies` connect `Paquete de la API` to `API Fastify y pruebas HTTP`?**
+- **Why does `dependencies` connect `Paquete de la API` to `Servicios, errores y datos de ejemplo`?**
   _High betweenness centrality (0.081) - this node is a cross-community bridge._
-- **Why does `normalizeColombianMobile()` connect `Reglas del negocio y sus pruebas` to `Arquitectura y reglas del negocio`, `API Fastify y pruebas HTTP`?**
+- **Why does `normalizeColombianMobile()` connect `Reglas del negocio y sus pruebas` to `Arquitectura y reglas del negocio`, `Servicios, errores y datos de ejemplo`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _138 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Pantallas del portal y Chats` be split into smaller, more focused modules?**
   _Cohesion score 0.07534246575342465 - nodes in this community are weakly interconnected._
-- **Should `API Fastify y pruebas HTTP` be split into smaller, more focused modules?**
-  _Cohesion score 0.08408953418027829 - nodes in this community are weakly interconnected._
 - **Should `Servicios, errores y datos de ejemplo` be split into smaller, more focused modules?**
+  _Cohesion score 0.08408953418027829 - nodes in this community are weakly interconnected._
+- **Should `API Fastify y pruebas HTTP` be split into smaller, more focused modules?**
   _Cohesion score 0.06531986531986532 - nodes in this community are weakly interconnected._

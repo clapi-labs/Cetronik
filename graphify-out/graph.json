@@ -237,7 +237,7 @@
       "_origin": "ast",
       "id": "apps_api_package_dependencies_prisma_client",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "@prisma/client"
     },
     {
@@ -248,7 +248,7 @@
       "_origin": "ast",
       "id": "prisma_client",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "@prisma/client"
     },
     {
@@ -468,7 +468,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "20261202204334_init/migration.sql"
     },
     {
@@ -479,7 +479,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_tenant",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"tenant\""
     },
     {
@@ -490,7 +490,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_user",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"user\""
     },
     {
@@ -501,7 +501,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_customer",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"customer\""
     },
     {
@@ -512,7 +512,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_order",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"order\""
     },
     {
@@ -523,7 +523,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_quote",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"quote\""
     },
     {
@@ -534,7 +534,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_payment",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"payment\""
     },
     {
@@ -545,7 +545,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_expense",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"expense\""
     },
     {
@@ -556,7 +556,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_orderevent",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"orderevent\""
     },
     {
@@ -567,7 +567,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_message",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"message\""
     },
     {
@@ -578,7 +578,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_reminder",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"reminder\""
     },
     {
@@ -589,7 +589,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204334_init_migration_attachment",
       "community": 11,
-      "community_name": "Workspace ra\u00edz",
+      "community_name": "Esquema de base de datos",
       "norm_label": "\"attachment\""
     },
     {
@@ -600,7 +600,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202204342_active_code_unique_migration",
       "community": 18,
-      "community_name": "Migraci\u00f3n: quitar negociaci\u00f3n",
+      "community_name": "\u00cdndice \u00fanico de c\u00f3digo activo",
       "norm_label": "20261202204342_active_code_unique/migration.sql"
     },
     {
@@ -611,7 +611,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202215736_conversations_migration",
       "community": 14,
-      "community_name": "Configuraci\u00f3n de Next (proxy)",
+      "community_name": "Migraci\u00f3n de conversaciones",
       "norm_label": "20261202215736_conversations/migration.sql"
     },
     {
@@ -622,7 +622,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202215736_conversations_migration_message",
       "community": 14,
-      "community_name": "Configuraci\u00f3n de Next (proxy)",
+      "community_name": "Migraci\u00f3n de conversaciones",
       "norm_label": "\"message\""
     },
     {
@@ -633,7 +633,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261202215736_conversations_migration_conversation",
       "community": 14,
-      "community_name": "Configuraci\u00f3n de Next (proxy)",
+      "community_name": "Migraci\u00f3n de conversaciones",
       "norm_label": "\"conversation\""
     },
     {
@@ -644,7 +644,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261203000000_remove_negotiating_migration",
       "community": 19,
-      "community_name": "Community 19",
+      "community_name": "Migraci\u00f3n: quitar negociaci\u00f3n",
       "norm_label": "20261203000000_remove_negotiating/migration.sql"
     },
     {
@@ -655,7 +655,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261203010000_needed_by_migration",
       "community": 17,
-      "community_name": "\u00cdndice \u00fanico de c\u00f3digo activo",
+      "community_name": "Migraci\u00f3n: urgencia (neededBy)",
       "norm_label": "20261203010000_needed_by/migration.sql"
     },
     {
@@ -666,7 +666,7 @@
       "_origin": "ast",
       "id": "apps_api_prisma_migrations_20261203010000_needed_by_migration_order",
       "community": 17,
-      "community_name": "\u00cdndice \u00fanico de c\u00f3digo activo",
+      "community_name": "Migraci\u00f3n: urgencia (neededBy)",
       "norm_label": "\"order\""
     },
     {
@@ -677,7 +677,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "app.test.ts"
     },
     {
@@ -688,7 +688,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_prisma",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
     {
@@ -699,7 +699,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_secret",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "secret"
     },
     {
@@ -710,7 +710,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_suffix",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
     {
@@ -721,7 +721,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_customer",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
     {
@@ -732,7 +732,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_today",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "today"
     },
     {
@@ -743,7 +743,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_login",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "login()"
     },
     {
@@ -754,7 +754,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_test_get",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "get()"
     },
     {
@@ -765,7 +765,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "app.ts"
     },
     {
@@ -776,7 +776,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_fastify",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "fastify"
     },
     {
@@ -787,7 +787,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_fastifyrequest",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "fastifyrequest"
     },
     {
@@ -798,7 +798,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_day",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "day"
     },
     {
@@ -809,7 +809,7 @@
       "_origin": "ast",
       "id": "apps_api_src_app_buildapp",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "buildapp()"
     },
     {
@@ -820,7 +820,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_password",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "password.ts"
     },
     {
@@ -831,7 +831,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_password_scrypt",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "scrypt"
     },
     {
@@ -842,7 +842,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_password_hashpassword",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "hashpassword()"
     },
     {
@@ -853,7 +853,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_password_verifypassword",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "verifypassword()"
     },
     {
@@ -864,7 +864,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "session.ts"
     },
     {
@@ -875,7 +875,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sessionpayload",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sessionpayload"
     },
     {
@@ -886,7 +886,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session_b64",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "b64()"
     },
     {
@@ -897,7 +897,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sign",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sign()"
     },
     {
@@ -908,7 +908,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session_createsession",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "createsession()"
     },
     {
@@ -919,7 +919,7 @@
       "_origin": "ast",
       "id": "apps_api_src_auth_session_readsession",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "readsession()"
     },
     {
@@ -930,7 +930,7 @@
       "_origin": "ast",
       "id": "apps_api_src_config",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config.ts"
     },
     {
@@ -941,7 +941,7 @@
       "_origin": "ast",
       "id": "apps_api_src_config_schema",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "schema"
     },
     {
@@ -952,7 +952,7 @@
       "_origin": "ast",
       "id": "apps_api_src_config_config",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config"
     },
     {
@@ -963,7 +963,7 @@
       "_origin": "ast",
       "id": "apps_api_src_config_loadconfig",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "loadconfig()"
     },
     {
@@ -1425,7 +1425,7 @@
       "_origin": "ast",
       "id": "apps_api_src_errors",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "errors.ts"
     },
     {
@@ -1436,7 +1436,7 @@
       "_origin": "ast",
       "id": "apps_api_src_errors_domainerror",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "domainerror"
     },
     {
@@ -1447,7 +1447,7 @@
       "_origin": "ast",
       "id": "apps_api_src_errors_notfounderror",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notfounderror"
     },
     {
@@ -1458,7 +1458,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "http.flows.test.ts"
     },
     {
@@ -1469,7 +1469,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_prisma",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
     {
@@ -1480,7 +1480,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_secret",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "secret"
     },
     {
@@ -1491,7 +1491,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_suffix",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
     {
@@ -1502,7 +1502,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_biz",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "biz"
     },
     {
@@ -1513,7 +1513,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_customer",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
     {
@@ -1524,7 +1524,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dev",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dev()"
     },
     {
@@ -1535,7 +1535,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dayfromnow",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dayfromnow()"
     },
     {
@@ -1546,7 +1546,7 @@
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_call",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "call()"
     },
     {
@@ -1557,7 +1557,7 @@
       "_origin": "ast",
       "id": "apps_api_src_index",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "index.ts"
     },
     {
@@ -1568,7 +1568,7 @@
       "_origin": "ast",
       "id": "apps_api_src_index_config",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "config"
     },
     {
@@ -1579,7 +1579,7 @@
       "_origin": "ast",
       "id": "apps_api_src_index_prisma",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
     {
@@ -1590,7 +1590,7 @@
       "_origin": "ast",
       "id": "apps_api_src_index_shutdown",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "shutdown()"
     },
     {
@@ -1601,7 +1601,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "templates.ts"
     },
     {
@@ -1612,7 +1612,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_cop",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "cop"
     },
     {
@@ -1623,7 +1623,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_money",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "money()"
     },
     {
@@ -1634,7 +1634,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_messagecontext",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "messagecontext"
     },
     {
@@ -1645,7 +1645,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_builtmessage",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "builtmessage"
     },
     {
@@ -1656,7 +1656,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_firstname",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "firstname()"
     },
     {
@@ -1667,7 +1667,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_device",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "device()"
     },
     {
@@ -1678,7 +1678,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_hello",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "hello()"
     },
     {
@@ -1689,7 +1689,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_receptionmessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "receptionmessage()"
     },
     {
@@ -1700,7 +1700,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quotemessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "quotemessage()"
     },
     {
@@ -1711,7 +1711,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_quoteremindermessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "quoteremindermessage()"
     },
     {
@@ -1722,7 +1722,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_returnmessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "returnmessage()"
     },
     {
@@ -1733,7 +1733,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_readymessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "readymessage()"
     },
     {
@@ -1744,7 +1744,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_deliveredmessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "deliveredmessage()"
     },
     {
@@ -1755,7 +1755,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupremindermessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "pickupremindermessage()"
     },
     {
@@ -1766,7 +1766,7 @@
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_pickupfinalmessage",
       "community": 9,
-      "community_name": "Configuraci\u00f3n TypeScript de la API",
+      "community_name": "Plantillas de mensajes",
       "norm_label": "pickupfinalmessage()"
     },
     {
@@ -1777,7 +1777,7 @@
       "_origin": "ast",
       "id": "apps_api_src_seed",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "seed.ts"
     },
     {
@@ -1788,7 +1788,7 @@
       "_origin": "ast",
       "id": "apps_api_src_seed_prisma",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -1799,7 +1799,7 @@
       "_origin": "ast",
       "id": "apps_api_src_seed_ensuretenant",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "ensuretenant()"
     },
     {
@@ -1810,7 +1810,7 @@
       "_origin": "ast",
       "id": "apps_api_src_seed_demodata",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "demodata()"
     },
     {
@@ -1821,7 +1821,7 @@
       "_origin": "ast",
       "id": "apps_api_src_seed_resetdemo",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "resetdemo()"
     },
     {
@@ -1832,7 +1832,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "conversations.test.ts"
     },
     {
@@ -1843,7 +1843,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_prisma",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "prisma"
     },
     {
@@ -1854,7 +1854,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_suffix",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "suffix"
     },
     {
@@ -1865,7 +1865,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_customer",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "customer"
     },
     {
@@ -1876,7 +1876,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_outbound",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "outbound()"
     },
     {
@@ -1887,7 +1887,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversations.ts"
     },
     {
@@ -1898,7 +1898,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_db",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "db"
     },
     {
@@ -1909,7 +1909,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessageinput",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordmessageinput"
     },
     {
@@ -1920,7 +1920,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessage",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "recordmessage()"
     },
     {
@@ -1931,7 +1931,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_queuecustomernotice",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "queuecustomernotice()"
     },
     {
@@ -1942,7 +1942,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_conversationlistitem",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "conversationlistitem"
     },
     {
@@ -1953,7 +1953,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_listconversations",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "listconversations()"
     },
     {
@@ -1964,7 +1964,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_getthread",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "getthread()"
     },
     {
@@ -1975,7 +1975,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_updateconversation",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "updateconversation()"
     },
     {
@@ -1986,7 +1986,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_sendagentmessage",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendagentmessage()"
     },
     {
@@ -1997,7 +1997,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboard.ts"
     },
     {
@@ -2008,7 +2008,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_bogotaday",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "bogotaday()"
     },
     {
@@ -2019,7 +2019,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_startofbogotaday",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "startofbogotaday()"
     },
     {
@@ -2030,7 +2030,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboardrange",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboardrange"
     },
     {
@@ -2041,7 +2041,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_dashboard",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "dashboard"
     },
     {
@@ -2052,7 +2052,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_getdashboard",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "getdashboard()"
     },
     {
@@ -2063,7 +2063,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_dashboard_sum",
       "community": 2,
-      "community_name": "Servicios, errores y datos de ejemplo",
+      "community_name": "API Fastify y pruebas HTTP",
       "norm_label": "sum()"
     },
     {
@@ -2074,7 +2074,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "flows.test.ts"
     },
     {
@@ -2085,7 +2085,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_prisma",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -2096,7 +2096,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_suffix",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "suffix"
     },
     {
@@ -2107,7 +2107,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_made",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "made"
     },
     {
@@ -2118,7 +2118,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_tenant",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "tenant()"
     },
     {
@@ -2129,7 +2129,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_ana",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "ana"
     },
     {
@@ -2140,7 +2140,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_luis",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "luis"
     },
     {
@@ -2151,7 +2151,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_dev",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "dev()"
     },
     {
@@ -2162,7 +2162,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_notices",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "notices()"
     },
     {
@@ -2173,7 +2173,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_templates",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "templates()"
     },
     {
@@ -2184,7 +2184,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_reminders",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "reminders()"
     },
     {
@@ -2195,7 +2195,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_active",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "active()"
     },
     {
@@ -2206,7 +2206,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_paid",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "paid()"
     },
     {
@@ -2217,7 +2217,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_statuspath",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "statuspath()"
     },
     {
@@ -2228,7 +2228,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "orders.ts"
     },
     {
@@ -2239,7 +2239,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_tx",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "tx"
     },
     {
@@ -2250,7 +2250,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_createorderinput",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "createorderinput"
     },
     {
@@ -2261,7 +2261,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_createorder",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "createorder()"
     },
     {
@@ -2272,7 +2272,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setdeposit",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "setdeposit()"
     },
     {
@@ -2283,7 +2283,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_updateorderinput",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "updateorderinput"
     },
     {
@@ -2294,7 +2294,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_field_label",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "field_label"
     },
     {
@@ -2305,7 +2305,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_clean",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "clean()"
     },
     {
@@ -2316,7 +2316,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_updateorder",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "updateorder()"
     },
     {
@@ -2327,7 +2327,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setneededby",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "setneededby()"
     },
     {
@@ -2338,7 +2338,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_changestatusoptions",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "changestatusoptions"
     },
     {
@@ -2349,7 +2349,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_changestatus",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "changestatus()"
     },
     {
@@ -2360,7 +2360,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_getorthrow",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "getorthrow()"
     },
     {
@@ -2371,7 +2371,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_transition",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "transition()"
     },
     {
@@ -2382,7 +2382,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_cancelreminders",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "cancelreminders()"
     },
     {
@@ -2393,7 +2393,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_orders_schedulequotereminders",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "schedulequotereminders()"
     },
     {
@@ -2404,7 +2404,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quotes.ts"
     },
     {
@@ -2415,7 +2415,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquoteinput",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendquoteinput"
     },
     {
@@ -2426,7 +2426,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_assertmoney",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "assertmoney()"
     },
     {
@@ -2437,7 +2437,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquote",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "sendquote()"
     },
     {
@@ -2448,7 +2448,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_quoteanswer",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "quoteanswer"
     },
     {
@@ -2459,7 +2459,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_answerquote",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "answerquote()"
     },
     {
@@ -2470,7 +2470,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_services_test",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "services.test.ts"
     },
     {
@@ -2481,7 +2481,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_prisma",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "prisma"
     },
     {
@@ -2492,7 +2492,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_customer",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "customer"
     },
     {
@@ -2503,7 +2503,7 @@
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_device",
       "community": 1,
-      "community_name": "API Fastify y pruebas HTTP",
+      "community_name": "Servicios, errores y datos de ejemplo",
       "norm_label": "device"
     },
     {
@@ -2514,7 +2514,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "api/tsconfig.json"
     },
     {
@@ -2525,7 +2525,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "compileroptions"
     },
     {
@@ -2536,7 +2536,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_target",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "target"
     },
     {
@@ -2547,7 +2547,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_module",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "module"
     },
     {
@@ -2558,7 +2558,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_moduleresolution",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "moduleresolution"
     },
     {
@@ -2569,7 +2569,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_strict",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "strict"
     },
     {
@@ -2580,7 +2580,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_nouncheckedindexedaccess",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "nouncheckedindexedaccess"
     },
     {
@@ -2591,7 +2591,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_esmoduleinterop",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "esmoduleinterop"
     },
     {
@@ -2602,7 +2602,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_skiplibcheck",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "skiplibcheck"
     },
     {
@@ -2613,7 +2613,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_outdir",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "outdir"
     },
     {
@@ -2624,7 +2624,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_compileroptions_rootdir",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "rootdir"
     },
     {
@@ -2635,7 +2635,7 @@
       "_origin": "ast",
       "id": "apps_api_tsconfig_include",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "include"
     },
     {
@@ -2646,7 +2646,7 @@
       "_origin": "ast",
       "id": "ref_src",
       "community": 10,
-      "community_name": "Esquema de base de datos",
+      "community_name": "Configuraci\u00f3n TypeScript de la API",
       "norm_label": "src"
     },
     {
@@ -2657,7 +2657,7 @@
       "_origin": "ast",
       "id": "apps_web_next_config",
       "community": 15,
-      "community_name": "Prueba responsiva",
+      "community_name": "Configuraci\u00f3n de Next (proxy)",
       "norm_label": "next.config.mjs"
     },
     {
@@ -2668,7 +2668,7 @@
       "_origin": "ast",
       "id": "apps_web_next_config_rewrites",
       "community": 15,
-      "community_name": "Prueba responsiva",
+      "community_name": "Configuraci\u00f3n de Next (proxy)",
       "norm_label": "rewrites()"
     },
     {
@@ -2679,7 +2679,7 @@
       "_origin": "ast",
       "id": "apps_web_next_config_headers",
       "community": 15,
-      "community_name": "Prueba responsiva",
+      "community_name": "Configuraci\u00f3n de Next (proxy)",
       "norm_label": "headers()"
     },
     {
@@ -4318,7 +4318,7 @@
       "_origin": "ast",
       "id": "docs_e2e_check",
       "community": 13,
-      "community_name": "Migraci\u00f3n de conversaciones",
+      "community_name": "Prueba de extremo a extremo",
       "norm_label": "e2e-check.py"
     },
     {
@@ -4329,7 +4329,7 @@
       "_origin": "ast",
       "id": "docs_e2e_check_step",
       "community": 13,
-      "community_name": "Migraci\u00f3n de conversaciones",
+      "community_name": "Prueba de extremo a extremo",
       "norm_label": "step()"
     },
     {
@@ -4340,7 +4340,7 @@
       "_origin": "ast",
       "id": "docs_e2e_check_reseed",
       "community": 13,
-      "community_name": "Migraci\u00f3n de conversaciones",
+      "community_name": "Prueba de extremo a extremo",
       "norm_label": "reseed()"
     },
     {
@@ -4351,7 +4351,7 @@
       "_origin": "ast",
       "id": "docs_e2e_check_run",
       "community": 13,
-      "community_name": "Migraci\u00f3n de conversaciones",
+      "community_name": "Prueba de extremo a extremo",
       "norm_label": "run()"
     },
     {
@@ -4362,7 +4362,7 @@
       "_origin": "ast",
       "id": "docs_e2e_check_rationale_1",
       "community": 13,
-      "community_name": "Migraci\u00f3n de conversaciones",
+      "community_name": "Prueba de extremo a extremo",
       "norm_label": "recorrido completo en el navegador (celular y escritorio): python docs/e2e-check"
     },
     {
@@ -4373,7 +4373,7 @@
       "_origin": "ast",
       "id": "docs_responsive_check",
       "community": 16,
-      "community_name": "Migraci\u00f3n: urgencia (neededBy)",
+      "community_name": "Prueba responsiva",
       "norm_label": "responsive-check.py"
     },
     {
@@ -4384,7 +4384,7 @@
       "_origin": "ast",
       "id": "docs_responsive_check_login",
       "community": 16,
-      "community_name": "Migraci\u00f3n: urgencia (neededBy)",
+      "community_name": "Prueba responsiva",
       "norm_label": "login()"
     },
     {
@@ -4395,7 +4395,7 @@
       "_origin": "ast",
       "id": "docs_responsive_check_check",
       "community": 16,
-      "community_name": "Migraci\u00f3n: urgencia (neededBy)",
+      "community_name": "Prueba responsiva",
       "norm_label": "check()"
     },
     {
@@ -4406,7 +4406,7 @@
       "_origin": "ast",
       "id": "package",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "package.json"
     },
     {
@@ -4417,7 +4417,7 @@
       "_origin": "ast",
       "id": "package_name",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "name"
     },
     {
@@ -4428,7 +4428,7 @@
       "_origin": "ast",
       "id": "package_private",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "private"
     },
     {
@@ -4439,7 +4439,7 @@
       "_origin": "ast",
       "id": "package_workspaces",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "workspaces"
     },
     {
@@ -4450,7 +4450,7 @@
       "_origin": "ast",
       "id": "ref_apps",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "apps/*"
     },
     {
@@ -4461,7 +4461,7 @@
       "_origin": "ast",
       "id": "package_scripts",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "scripts"
     },
     {
@@ -4472,7 +4472,7 @@
       "_origin": "ast",
       "id": "package_scripts_dev_api",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "dev:api"
     },
     {
@@ -4483,7 +4483,7 @@
       "_origin": "ast",
       "id": "package_scripts_test",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "test"
     },
     {
@@ -4494,7 +4494,7 @@
       "_origin": "ast",
       "id": "package_scripts_typecheck",
       "community": 12,
-      "community_name": "Prueba de extremo a extremo",
+      "community_name": "Workspace ra\u00edz",
       "norm_label": "typecheck"
     },
     {
@@ -15388,5 +15388,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "7d5b9804da293b51f7405a373f5a6d0467a2b777"
+  "built_at_commit": "07603b07642d314f7c33c118a5ad71c2f1d59bc8"
 }
