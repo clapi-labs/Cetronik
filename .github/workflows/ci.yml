@@ -69,10 +69,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
-      - name: Tipos (tsc)
-        run: npm run typecheck -w @cetronik/web
+      # Primero compila: Next genera next-env.d.ts (tipos de los .svg), que no está en el repositorio.
       - name: Compilar (next build)
         run: npm run build -w @cetronik/web
+      - name: Tipos (tsc)
+        run: npm run typecheck -w @cetronik/web
 
   e2e:
     name: Recorrido en el navegador (celular y escritorio)

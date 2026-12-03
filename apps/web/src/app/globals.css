@@ -15,10 +15,10 @@
   --ink-3: #7a8088;
   --line: #e3e6eb;
 
-  --brand: #002f78;        /* azul de Cetronik, oscurecido para que se vea firme */
+  --brand: #00266a;        /* azul de Cetronik, oscurecido para que se vea firme */
   --brand-soft: #e3ebf7;
-  --brand-deep: #00143a;   /* azul profundo: tarjetas y avisos flotantes */
-  --shell: #00255e;        /* cabecera y riel */
+  --brand-deep: #000e2b;   /* azul profundo: tarjetas y avisos flotantes */
+  --shell: #001d4d;        /* cabecera y riel */
   --grey: #a7a7a7;         /* gris de los íconos del logo */
   --label: #0a0a0a;        /* negro de la etiqueta TECH COMPANY */
 
