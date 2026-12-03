@@ -7,7 +7,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "graphify-out/**", "**/next-env.d.ts", "docs/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "graphify-out/**", "**/next-env.d.ts", "docs/**", "apps/api/vitest.config.ts"] },
   js.configs.recommended,
 
   // ---- Todo el código TypeScript (con información de tipos) ----

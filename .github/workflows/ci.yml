@@ -212,7 +212,7 @@ jobs:
           (cd apps/api && nohup npx tsx --env-file=.env src/index.ts > ../../api.log 2>&1 &)
           npm run build -w @cetronik/web
           (cd apps/web && nohup npx next start -p 3000 > ../../web.log 2>&1 &)
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             curl -fs http://127.0.0.1:4010/health >/dev/null && curl -fs http://localhost:3000/login >/dev/null && exit 0
             sleep 2
           done
@@ -221,10 +221,11 @@ jobs:
         run: |
           python -m pip install playwright==1.49.1
           python -m playwright install --with-deps chromium
-      - name: Recorrido completo (celular y escritorio)
-        run: python docs/e2e-check.py
+      # El responsivo va primero: necesita los datos demo intactos (el recorrido los modifica y los reinicia al empezar).
       - name: Diseño responsivo en 12 tamaños de pantalla
         run: python docs/responsive-check.py responsive-shots
+      - name: Recorrido completo (celular y escritorio)
+        run: python docs/e2e-check.py
       - name: Guardar capturas y registros
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -294,9 +295,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Firmas de los paquetes instalados
         run: npm audit signatures
+      # Lo que corre en el servidor. Se excluyen las dependencias opcionales porque Prisma declara su CLI
+      # ("prisma", solo migrate/generate en desarrollo y despliegue) como peer opcional de @prisma/client;
+      # sus avisos actuales (deepmerge-ts y effect, cargador de configuración del CLI) no se ejecutan en producción.
       - name: Vulnerabilidades en producción (alta o crítica = fallo)
-        run: npm audit --omit=dev --audit-level=high
-      - name: Vulnerabilidades en herramientas de desarrollo (reporte, no bloquea)
+        run: npm audit --omit=dev --omit=optional --audit-level=high
+      - name: Todas las vulnerabilidades, incluidas herramientas de desarrollo (reporte, no bloquea)
         continue-on-error: true
         run: npm audit --audit-level=high
       - name: Licencias no permitidas en producción
