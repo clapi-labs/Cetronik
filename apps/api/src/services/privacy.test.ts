@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { changeStatus, createOrder } from "./orders.js";
 import { answerQuote, sendQuote } from "./quotes.js";
 import { recordMessage } from "./conversations.js";
-import { anonymizeCustomer, CONSENT_VERSION, customersDueForAnonymization, exportCustomerData } from "./privacy.js";
+import { anonymizeCustomer, CONSENT_VERSION, customersDueForAnonymization, exportCustomerData, runRetention } from "./privacy.js";
 
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
@@ -108,5 +108,18 @@ describe("plazo de conservación", () => {
     expect(due).toContain(old.order.customerId);
     expect(due).not.toContain(recent.order.customerId);
     expect(due).not.toContain(inShop.customerId);
+  });
+  it("el trabajo automático anonimiza solo a los vencidos y no repite", async () => {
+    const old = await delivered();
+    const recent = await delivered();
+    const longAgo = new Date(Date.now() - 25 * 30 * 86_400_000);
+    await prisma.customer.update({ where: { id: old.order.customerId }, data: { createdAt: longAgo } });
+    await prisma.order.update({ where: { id: old.order.id }, data: { receivedAt: longAgo, deliveredAt: longAgo } });
+    const logs: string[] = [];
+    expect(await runRetention(prisma, new Date(), (m) => logs.push(m))).toBeGreaterThanOrEqual(1);
+    expect((await prisma.customer.findUniqueOrThrow({ where: { id: old.order.customerId } })).anonymizedAt).not.toBeNull();
+    expect((await prisma.customer.findUniqueOrThrow({ where: { id: recent.order.customerId } })).anonymizedAt).toBeNull();
+    expect(logs.join()).toContain("anonimizado");
+    expect(await runRetention(prisma)).toBe(0);
   });
 });

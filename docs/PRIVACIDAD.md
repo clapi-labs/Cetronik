@@ -104,5 +104,5 @@ En la plantilla de recepción (#4), al final:
 - [ ] Comandos o vistas para consultar, corregir y borrar los datos de un cliente.
 
 **Para la fase 2 y la 5**
-- [ ] Trabajo mensual de anonimización por plazo.
+- [x] Anonimización por plazo: `runRetention()` corre al arrancar la API y cada 6 horas (`index.ts`); anonimiza a los clientes vencidos de todos los negocios y deja el registro en el log.
 - [ ] Retención de los backups.

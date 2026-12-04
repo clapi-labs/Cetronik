@@ -111,19 +111,49 @@ export async function anonymizeCustomer(prisma: PrismaClient, tenantId: string, 
 }
 
 /** Clientes cuyo plazo de conservación venció: sin equipos activos y con el último cerrado hace más de RETENTION_MONTHS. */
-export async function customersDueForAnonymization(prisma: PrismaClient, tenantId: string, now = new Date(), months = RETENTION_MONTHS) {
+export async function customersDueForAnonymization(prisma: PrismaClient, tenantId: string | undefined, now = new Date(), months = RETENTION_MONTHS) {
   const cutoff = new Date(now);
   cutoff.setMonth(cutoff.getMonth() - months);
   const candidates = await prisma.customer.findMany({
     where: {
-      tenantId,
+      ...(tenantId ? { tenantId } : {}),
       anonymizedAt: null,
       createdAt: { lt: cutoff },
       orders: { none: { status: { notIn: [...CLOSED] } } },
     },
-    select: { id: true, orders: { select: { deliveredAt: true, recycledAt: true, receivedAt: true } } },
+    select: { id: true, tenantId: true, orders: { select: { deliveredAt: true, recycledAt: true, receivedAt: true } } },
   });
   return candidates
     .filter((c) => c.orders.every((o) => (o.deliveredAt ?? o.recycledAt ?? o.receivedAt) < cutoff))
     .map((c) => c.id);
+}
+
+/** Igual que customersDueForAnonymization pero de todos los negocios a la vez, con su negocio. */
+async function dueEverywhere(prisma: PrismaClient, now: Date) {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - RETENTION_MONTHS);
+  const rows = await prisma.customer.findMany({
+    where: { anonymizedAt: null, createdAt: { lt: cutoff }, orders: { none: { status: { notIn: [...CLOSED] } } } },
+    select: { id: true, tenantId: true, orders: { select: { deliveredAt: true, recycledAt: true, receivedAt: true } } },
+  });
+  return rows.filter((c) => c.orders.every((o) => (o.deliveredAt ?? o.recycledAt ?? o.receivedAt) < cutoff));
+}
+
+/**
+ * Trabajo automático de conservación: anonimiza a los clientes de todos los negocios cuyo plazo venció.
+ * Es idempotente (un cliente ya anonimizado no vuelve a salir) y un fallo con uno no detiene a los demás.
+ * Devuelve cuántos clientes se anonimizaron.
+ */
+export async function runRetention(prisma: PrismaClient, now = new Date(), log?: (m: string) => void): Promise<number> {
+  let done = 0;
+  for (const c of await dueEverywhere(prisma, now)) {
+    try {
+      await anonymizeCustomer(prisma, c.tenantId, c.id, now);
+      done++;
+    } catch (e) {
+      log?.(`No se pudo anonimizar al cliente ${c.id}: ${(e as Error).message}`);
+    }
+  }
+  if (done) log?.(`Conservación de datos: ${done} cliente(s) anonimizado(s) por vencer el plazo de ${RETENTION_MONTHS} meses.`);
+  return done;
 }

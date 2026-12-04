@@ -5,6 +5,7 @@ import { loadWebhookConfig } from "./webhooks/config.js";
 import { registerWebhooks } from "./webhooks/routes.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
 import { sendMorningDigests } from "./services/digest.js";
+import { runRetention } from "./services/privacy.js";
 import { createTelegramApi, isBotToken } from "./bot/telegram.js";
 
 const config = loadConfig();
@@ -28,7 +29,13 @@ const digestTimer = telegramApi
   ? setInterval(() => void sendMorningDigests(prisma, telegramApi, new Date(), (m) => app.log.warn(m)).catch((e: unknown) => app.log.error(e)), 60_000)
   : null;
 
+// Conservación de datos (Ley 1581): al arrancar y cada 6 horas se anonimizan los clientes cuyo plazo venció.
+const retention = () => void runRetention(prisma, new Date(), (m) => app.log.info(m)).catch((e: unknown) => app.log.error(e));
+retention();
+const retentionTimer = setInterval(retention, 6 * 3_600_000);
+
 const shutdown = async () => {
+  clearInterval(retentionTimer);
   if (digestTimer) clearInterval(digestTimer);
   await app.close();
   await prisma.$disconnect();
