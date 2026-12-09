@@ -71,7 +71,7 @@ h1, h2, h3, p { margin: 0; }
 .rail .foot { margin-top: auto; display: grid; gap: 12px; }
 .navlink { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 500; color: rgb(255 255 255 / 0.78); transition: all 180ms ease-out; }
 .navlink:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
-.navlink[aria-current="page"] { background: #fff; color: var(--brand); font-weight: 600; }
+.navlink[aria-current="page"] { transition: none; background: #fff; color: var(--brand); font-weight: 600; }
 .navlink .pill { margin-left: auto; }
 .pill { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--gold); color: var(--brand-deep); font-size: 0.7rem; font-weight: 700; text-align: center; }
 
