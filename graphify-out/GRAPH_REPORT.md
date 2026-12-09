@@ -1,16 +1,16 @@
 # Graph Report - Cetronik  (2026-12-09)
 
 ## Corpus Check
-- 159 files · ~131,470 words
+- 159 files · ~131,863 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1137 nodes · 2651 edges · 90 communities (76 shown, 14 thin omitted)
+- 1139 nodes · 2654 edges · 93 communities (78 shown, 15 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 35 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0ec7696e`
+- Built from commit: `1f269ff0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,6 +31,7 @@
 - Chequeo de licencias (CI)
 - Migración de conversaciones
 - Migración: urgencia (neededBy)
+- Configuración de cobertura (vitest)
 - webhooks.test.ts
 - Cetronik: seguridad de webhooks y del bot de Telegram
 - Cetronik: protección de datos personales (Ley 1581 de 2012)
@@ -94,12 +95,15 @@
 - 20261209020000_user_roles/migration.sql
 - 20261209010000_user_sessions/migration.sql
 - 20261209030000_message_sender/migration.sql
+- users.test.ts
+- conversations.ts
+- orderCode.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `buildApp()` - 64 edges
 2. `createOrder()` - 39 edges
-3. `hashPassword()` - 29 edges
-4. `bogotaDay()` - 29 edges
+3. `bogotaDay()` - 30 edges
+4. `hashPassword()` - 29 edges
 5. `registerStoreRoutes()` - 25 edges
 6. `@prisma/client` - 23 edges
 7. `sendQuote()` - 23 edges
@@ -110,14 +114,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Código de orden A-00 … Z-99` --references--> `normalizeCode()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
+- `Flujo de 5 etapas de reparación` --implements--> `canTransition()`  [INFERRED]
+  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 - `Recordatorios diarios de cotización (5 días)` --references--> `isAwaitingQuoteAnswer()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
 - `Cetronik (gestión de reparaciones)` --references--> `normalizeColombianMobile()`  [INFERRED]
   docs/ARCHITECTURE.md → apps/api/src/domain/phone.ts
-- `Código de orden A-00 … Z-99` --implements--> `nextAvailableCode()`  [EXTRACTED]
-  docs/ARCHITECTURE.md → apps/api/src/domain/orderCode.ts
-- `Regateo de la cotización` --references--> `TRANSITIONS`  [INFERRED]
-  docs/ARCHITECTURE.md → apps/api/src/domain/orderStatus.ts
+- `Recordatorios diarios de cotización (5 días)` --implements--> `quoteReminderTimes()`  [EXTRACTED]
+  docs/ARCHITECTURE.md → apps/api/src/domain/reminders.ts
 
 ## Import Cycles
 - None detected.
@@ -125,7 +129,7 @@
 ## Hyperedges (group relationships)
 - **Programación de recordatorios** — quote_reminders_rule, pickup_reminders_rule, auto_recycle_rule, business_hours_rule [EXTRACTED 1.00]
 
-## Communities (90 total, 14 thin omitted)
+## Communities (93 total, 15 thin omitted)
 
 ### Community 0 - "Pantallas del portal y Chats"
 Cohesion: 0.14
@@ -156,8 +160,8 @@ Cohesion: 0.07
 Nodes (27): axe-core, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-security, globals, @next/eslint-plugin-next, devDependencies (+19 more)
 
 ### Community 8 - "Arquitectura y reglas del negocio"
-Cohesion: 0.19
-Nodes (13): Panel contable, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose), Cetronik: flujo y arquitectura, Cola de trabajos pg-boss (+5 more)
+Cohesion: 0.16
+Nodes (16): Panel contable, TRANSITIONS, Identidad: Cetronik manda, CLAPI SOLUTIONS firma, Cetronik (gestión de reparaciones), Pestaña Chats (seguimiento de WhatsApp), Abono (monto y si fue recibido), PostgreSQL 16 (docker-compose), Cetronik: flujo y arquitectura (+8 more)
 
 ### Community 9 - "Configuración TypeScript de la API"
 Cohesion: 0.15
@@ -168,8 +172,8 @@ Cohesion: 0.33
 Nodes (11): "Attachment", "Customer", "Expense", "Message", "Order", "OrderEvent", "Payment", "Quote" (+3 more)
 
 ### Community 11 - "Layout y marca del portal"
-Cohesion: 0.07
-Nodes (65): barcodeModules(), barcodeSvg(), C128, CODE128_TABLE, code128Modules(), code128Symbols(), ean13Modules(), ean8Modules() (+57 more)
+Cohesion: 0.06
+Nodes (73): @prisma/client, barcodeModules(), barcodeSvg(), C128, CODE128_TABLE, code128Modules(), code128Symbols(), ean13Modules() (+65 more)
 
 ### Community 12 - "Prueba de extremo a extremo"
 Cohesion: 0.38
@@ -181,7 +185,7 @@ Nodes (4): ALLOWED, bad, lock, ok()
 
 ### Community 22 - "webhooks.test.ts"
 Cohesion: 0.18
-Nodes (12): clean(), firstTime(), forget(), pickPhoto(), RATE, registerWebhooks(), telegramUpdate, waMessage (+4 more)
+Nodes (15): clean(), firstTime(), forget(), pickPhoto(), RATE, registerWebhooks(), TelegramMessage, telegramUpdate (+7 more)
 
 ### Community 23 - "Cetronik: seguridad de webhooks y del bot de Telegram"
 Cohesion: 0.20
@@ -208,36 +212,36 @@ Cohesion: 0.18
 Nodes (8): Ctx, prisma, S, Scenario, Setup, Stage, Step, suffix
 
 ### Community 34 - "app.ts"
-Cohesion: 0.14
-Nodes (26): buildApp(), fastify, FastifyRequest, SAFE_METHODS, Session, buildReport(), Report, reportFileName() (+18 more)
+Cohesion: 0.20
+Nodes (20): buildApp(), fastify, FastifyRequest, SAFE_METHODS, Session, buildReport(), Report, reportFileName() (+12 more)
 
 ### Community 35 - "engine.test.ts"
-Cohesion: 0.13
-Nodes (27): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), formatCode(), nextAvailableCode(), nextCode(), normalizeCode() (+19 more)
+Cohesion: 0.28
+Nodes (11): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), isAwaitingPickup(), PickupReminderKind, pickupReminders(), quoteReminderTimes() (+3 more)
 
 ### Community 36 - "app.test.ts"
-Cohesion: 0.09
-Nodes (28): customer, prisma, SECRET, suffix, today, deviceLabel(), b64(), createSession() (+20 more)
+Cohesion: 0.15
+Nodes (14): customer, prisma, SECRET, suffix, today, b64(), createSession(), readSession() (+6 more)
 
 ### Community 38 - "flows.test.ts"
-Cohesion: 0.11
-Nodes (18): Doc, pdfText(), pesos(), reportToPdf(), trunc(), width(), summaryRows(), login() (+10 more)
+Cohesion: 0.17
+Nodes (12): summaryRows(), login(), prisma, RANGE, suffix, Cell, col(), esc() (+4 more)
 
 ### Community 40 - "LoginThrottle"
-Cohesion: 0.13
-Nodes (35): cannot(), CLOSED, Env, execute(), findOrder(), handleConfirmation(), handleInstructions(), handlePhoto() (+27 more)
+Cohesion: 0.12
+Nodes (37): cannot(), CLOSED, Env, execute(), findOrder(), handleConfirmation(), handleInstructions(), handlePhoto() (+29 more)
 
 ### Community 41 - "webhooks.test.ts"
 Cohesion: 0.18
-Nodes (15): DomainError, NotFoundError, ConversationListItem, Db, queueCustomerNotice(), recordMessage(), RecordMessageInput, sendAgentMessage() (+7 more)
+Nodes (16): DomainError, NotFoundError, queueCustomerNotice(), cancelReminders(), getOrThrow(), scheduleQuoteReminders(), transition(), assertMoney() (+8 more)
 
 ### Community 42 - "telegram.ts"
 Cohesion: 0.33
 Nodes (4): createTelegramApi(), Fetch, isBotToken(), setWebhook()
 
 ### Community 43 - "webhook.test.ts"
-Cohesion: 0.17
-Nodes (11): config, prisma, retentionTimer, shutdown(), watchdog, watchdogTimer, webhookConfig, loadWebhookConfig() (+3 more)
+Cohesion: 0.15
+Nodes (12): config, prisma, retention(), retentionTimer, shutdown(), watchdog, watchdogTimer, webhookConfig (+4 more)
 
 ### Community 48 - "lib/format.ts"
 Cohesion: 0.15
@@ -256,36 +260,36 @@ Cohesion: 0.10
 Nodes (26): Line, METHODS, VenderPage(), Filter, ProductosPage(), BarcodeDetectorCtor, BarcodeDetectorLike, CameraButton() (+18 more)
 
 ### Community 52 - "hashPassword"
-Cohesion: 0.22
-Nodes (5): Biz, customer, prisma, SECRET, suffix
+Cohesion: 0.19
+Nodes (13): deviceLabel(), SessionPayload, expiry(), extendSession(), listSessions(), liveSessionUser(), openSession(), revokeSession() (+5 more)
 
 ### Community 53 - "DailyChart.tsx"
 Cohesion: 0.26
 Nodes (10): CATEGORIES, GastosPage(), DailyChart(), dayLabel(), niceCeil(), Point, dateOnly(), money() (+2 more)
 
 ### Community 54 - "Photos.tsx"
-Cohesion: 0.14
-Nodes (26): hashPassword(), passwordProblem(), scrypt, verifyPassword(), forbiddenReason(), OWNER_ONLY, ROLE_LABEL, SAFE_METHODS (+18 more)
+Cohesion: 0.17
+Nodes (20): hashPassword(), passwordProblem(), scrypt, verifyPassword(), revokeOtherSessions(), NUL, prisma, suffix (+12 more)
 
 ### Community 55 - "engine.test.ts"
 Cohesion: 0.11
-Nodes (17): BotDeps, chat(), chatFor(), mk(), person(), prisma, suffix, newCtx() (+9 more)
+Nodes (15): BotDeps, chat(), chatFor(), mk(), person(), prisma, suffix, newCtx() (+7 more)
 
 ### Community 56 - "src/config.ts"
-Cohesion: 0.30
-Nodes (14): BuiltMessage, cop, deliveredMessage(), device(), firstName(), hello(), MessageContext, pickupFinalMessage() (+6 more)
+Cohesion: 0.20
+Nodes (19): allowedTransitions(), canTransition(), isAwaitingQuoteAnswer(), ORDER_STATUSES, OrderStatus, cop, deliveredMessage(), device() (+11 more)
 
 ### Community 57 - "webhook.test.ts"
 Cohesion: 0.29
 Nodes (5): api, CHAT, prisma, sent, suffix
 
 ### Community 58 - "flows.test.ts"
-Cohesion: 0.17
-Nodes (7): ana, luis, made, notices(), prisma, suffix, templates()
+Cohesion: 0.15
+Nodes (8): ana, luis, made, notices(), paid(), prisma, suffix, templates()
 
 ### Community 59 - "privacy.ts"
-Cohesion: 0.20
-Nodes (13): retention(), anonymizeCustomer(), CLOSED, CONSENT_CHANNELS, ConsentChannel, customersDueForAnonymization(), Db, dueEverywhere() (+5 more)
+Cohesion: 0.22
+Nodes (12): anonymizeCustomer(), CLOSED, CONSENT_CHANNELS, ConsentChannel, customersDueForAnonymization(), Db, dueEverywhere(), exportCustomerData() (+4 more)
 
 ### Community 60 - "orders.ts"
 Cohesion: 0.24
@@ -296,8 +300,8 @@ Cohesion: 0.24
 Nodes (7): bogotaHour(), dbIsUp(), Watchdog, brokenDb, hangingDb, prisma, suffix
 
 ### Community 62 - "webhooks.test.ts"
-Cohesion: 0.17
-Nodes (11): TelegramMessage, WhatsAppStatus, safeEqual(), signWhatsAppBody(), verifyTelegramSecret(), verifyWhatsAppSignature(), CHAT, prisma (+3 more)
+Cohesion: 0.18
+Nodes (8): WhatsAppInbound, WhatsAppStatus, signWhatsAppBody(), CHAT, prisma, seen, suffix, wa()
 
 ### Community 63 - "photos.ts"
 Cohesion: 0.11
@@ -312,8 +316,8 @@ Cohesion: 0.36
 Nodes (6): assertProductionSafe(), Config, loadConfig(), schema, prod(), SECRET
 
 ### Community 66 - "createOrder"
-Cohesion: 0.15
-Nodes (23): @prisma/client, seed(), tenant(), demoData(), prisma, wantsDemo, paid(), cancelReminders() (+15 more)
+Cohesion: 0.16
+Nodes (16): seed(), Biz, customer, prisma, SECRET, suffix, tenant(), demoData() (+8 more)
 
 ### Community 67 - "Reminders.tsx"
 Cohesion: 0.18
@@ -360,16 +364,16 @@ Cohesion: 0.40
 Nodes (5): Altos, Bajos, Críticos, Medios, Riesgos por prioridad
 
 ### Community 81 - "template.ts"
-Cohesion: 0.23
-Nodes (19): addDays(), cleanText(), isSkip(), norm(), parseDay(), parseMoney(), parseOrderCode(), parseYesNo() (+11 more)
+Cohesion: 0.24
+Nodes (18): addDays(), cleanText(), isSkip(), norm(), parseDay(), parseMoney(), parseYesNo(), splitNameAndPhone() (+10 more)
 
 ### Community 82 - "urgency.ts"
-Cohesion: 0.31
-Nodes (11): register(), dayText(), dayNumber(), daysUntil(), isPressing(), Urgency, URGENCY_RANK, urgencyOf() (+3 more)
+Cohesion: 0.27
+Nodes (13): register(), dayText(), dayNumber(), daysUntil(), isPressing(), Urgency, URGENCY_RANK, urgencyOf() (+5 more)
 
 ### Community 83 - "intent.ts"
-Cohesion: 0.27
-Nodes (11): amountAfter(), amounts(), Instruction, instructionLines(), Intent, LineResult, norm(), parseInstruction() (+3 more)
+Cohesion: 0.24
+Nodes (13): amountAfter(), amounts(), findOrderCodes(), Instruction, instructionLines(), Intent, LineResult, norm() (+5 more)
 
 ### Community 84 - "app/layout.tsx"
 Cohesion: 0.28
@@ -387,24 +391,36 @@ Nodes (4): "Product", "ProductSale", "ProductSaleItem", "StockMovement"
 Cohesion: 0.70
 Nodes (4): "OrderEvent", "ProductSale", "StockMovement", "User"
 
+### Community 90 - "users.test.ts"
+Cohesion: 0.21
+Nodes (11): forbiddenReason(), OWNER_ONLY, ROLE_LABEL, SAFE_METHODS, business(), Call, login(), member() (+3 more)
+
+### Community 91 - "conversations.ts"
+Cohesion: 0.20
+Nodes (9): BuiltMessage, ConversationListItem, Db, listConversations(), RecordMessageInput, customer, prisma, suffix (+1 more)
+
+### Community 92 - "orderCode.ts"
+Cohesion: 0.48
+Nodes (6): formatCode(), nextAvailableCode(), nextCode(), normalizeCode(), parseCode(), Código de orden A-00 … Z-99
+
 ## Knowledge Gaps
-- **360 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+355 more)
+- **361 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+356 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `esc()` connect `flows.test.ts` to `Pantallas del portal y Chats`, `types.ts`?**
-  _High betweenness centrality (0.184) - this node is a cross-community bridge._
+  _High betweenness centrality (0.170) - this node is a cross-community bridge._
 - **Why does `ClientMenu()` connect `Pantallas del portal y Chats` to `thumbs.test.ts`, `flows.test.ts`?**
   _High betweenness centrality (0.151) - this node is a cross-community bridge._
 - **Why does `api()` connect `thumbs.test.ts` to `Pantallas del portal y Chats`, `Reminders.tsx`, `lib/format.ts`, `conversaciones/page.tsx`, `types.ts`, `app/layout.tsx`, `DailyChart.tsx`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.087) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `buildApp()` (e.g. with `user()` and `err()`) actually correct?**
   _`buildApp()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _360 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _361 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Pantallas del portal y Chats` be split into smaller, more focused modules?**
   _Cohesion score 0.13970588235294118 - nodes in this community are weakly interconnected._
 - **Should `Paquete de la API` be split into smaller, more focused modules?**

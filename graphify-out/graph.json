@@ -269,8 +269,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_package_dependencies_prisma_client",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "@prisma/client"
     },
     {
@@ -280,8 +280,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "prisma_client",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "@prisma/client"
     },
     {
@@ -1281,8 +1281,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_device",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "device.ts"
     },
     {
@@ -1292,8 +1292,8 @@
       "source_location": "L5",
       "_origin": "ast",
       "id": "apps_api_src_auth_device_devicelabel",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "devicelabel()"
     },
     {
@@ -1490,8 +1490,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_roles",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "roles.ts"
     },
     {
@@ -1501,8 +1501,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_auth_roles_role_label",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "role_label"
     },
     {
@@ -1512,8 +1512,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_auth_roles_owner_only",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "owner_only"
     },
     {
@@ -1523,8 +1523,8 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_auth_roles_safe_methods",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "safe_methods"
     },
     {
@@ -1534,8 +1534,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_auth_roles_forbiddenreason",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "forbiddenreason()"
     },
     {
@@ -1556,8 +1556,8 @@
       "source_location": "L3",
       "_origin": "ast",
       "id": "apps_api_src_auth_session_sessionpayload",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "sessionpayload"
     },
     {
@@ -1611,8 +1611,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "sessions.ts"
     },
     {
@@ -1622,8 +1622,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_expiry",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "expiry()"
     },
     {
@@ -1633,8 +1633,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_opensession",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "opensession()"
     },
     {
@@ -1644,8 +1644,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_sessionuser",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "sessionuser"
     },
     {
@@ -1666,8 +1666,8 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_user_fields",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "user_fields"
     },
     {
@@ -1677,8 +1677,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_userrow",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "userrow"
     },
     {
@@ -1688,8 +1688,8 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_valid",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "valid()"
     },
     {
@@ -1699,8 +1699,8 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_tosessionuser",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "tosessionuser()"
     },
     {
@@ -1710,8 +1710,8 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_livesessionuser",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "livesessionuser()"
     },
     {
@@ -1721,8 +1721,8 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_extendsession",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "extendsession()"
     },
     {
@@ -1732,8 +1732,8 @@
       "source_location": "L67",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_listsessions",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "listsessions()"
     },
     {
@@ -1743,8 +1743,8 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "apps_api_src_auth_sessions_revokesession",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 52,
+      "community_name": "hashPassword",
       "norm_label": "revokesession()"
     },
     {
@@ -2359,8 +2359,8 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "apps_api_src_bot_intent_findordercodes",
-      "community": 40,
-      "community_name": "LoginThrottle",
+      "community": 83,
+      "community_name": "intent.ts",
       "norm_label": "findordercodes()"
     },
     {
@@ -2491,8 +2491,8 @@
       "source_location": "L86",
       "_origin": "ast",
       "id": "apps_api_src_bot_parse_parseordercode",
-      "community": 81,
-      "community_name": "template.ts",
+      "community": 83,
+      "community_name": "intent.ts",
       "norm_label": "parseordercode()"
     },
     {
@@ -2983,7 +2983,7 @@
       "label": "CHAT",
       "file_type": "code",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L13",
+      "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_chat",
       "community": 57,
@@ -2994,7 +2994,7 @@
       "label": "sent",
       "file_type": "code",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L17",
+      "source_location": "L20",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_sent",
       "community": 57,
@@ -3005,7 +3005,7 @@
       "label": "api",
       "file_type": "code",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L19",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_api",
       "community": 57,
@@ -3016,7 +3016,7 @@
       "label": "post()",
       "file_type": "code",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L27",
+      "source_location": "L30",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_post",
       "community": 57,
@@ -3027,7 +3027,7 @@
       "label": "text()",
       "file_type": "code",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L34",
+      "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_bot_webhook_test_text",
       "community": 55,
@@ -3514,8 +3514,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "ordercode.ts"
     },
     {
@@ -3525,8 +3525,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_parsecode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "parsecode()"
     },
     {
@@ -3536,8 +3536,8 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_formatcode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "formatcode()"
     },
     {
@@ -3547,8 +3547,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextcode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "nextcode()"
     },
     {
@@ -3558,8 +3558,8 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_nextavailablecode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "nextavailablecode()"
     },
     {
@@ -3569,8 +3569,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_ordercode_normalizecode",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "normalizecode()"
     },
     {
@@ -3580,8 +3580,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "orderstatus.ts"
     },
     {
@@ -3591,8 +3591,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_order_statuses",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "order_statuses"
     },
     {
@@ -3602,8 +3602,8 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_orderstatus",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "orderstatus"
     },
     {
@@ -3613,8 +3613,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_transitions",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 8,
+      "community_name": "Arquitectura y reglas del negocio",
       "norm_label": "transitions"
     },
     {
@@ -3624,8 +3624,8 @@
       "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_cantransition",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "cantransition()"
     },
     {
@@ -3635,8 +3635,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_allowedtransitions",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "allowedtransitions()"
     },
     {
@@ -3646,8 +3646,8 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isactive",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "isactive()"
     },
     {
@@ -3668,8 +3668,8 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "apps_api_src_domain_orderstatus_isawaitingquoteanswer",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "isawaitingquoteanswer()"
     },
     {
@@ -3745,8 +3745,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "rules.exhaustive.test.ts"
     },
     {
@@ -3756,8 +3756,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bog",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "bog()"
     },
     {
@@ -3767,8 +3767,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_domain_rules_exhaustive_test_bogparts",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "bogparts()"
     },
     {
@@ -4009,8 +4009,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "pdf.ts"
     },
     {
@@ -4020,8 +4020,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_pesos",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "pesos()"
     },
     {
@@ -4031,8 +4031,8 @@
       "source_location": "L22",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_width",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "width()"
     },
     {
@@ -4042,8 +4042,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_pdftext",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "pdftext()"
     },
     {
@@ -4053,8 +4053,8 @@
       "source_location": "L40",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "doc"
     },
     {
@@ -4064,8 +4064,8 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_page",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".page()"
     },
     {
@@ -4075,8 +4075,8 @@
       "source_location": "L49",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_ensure",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".ensure()"
     },
     {
@@ -4086,8 +4086,8 @@
       "source_location": "L56",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_text",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".text()"
     },
     {
@@ -4097,8 +4097,8 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_rule",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".rule()"
     },
     {
@@ -4108,8 +4108,8 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_next",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".next()"
     },
     {
@@ -4119,8 +4119,8 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_doc_build",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": ".build()"
     },
     {
@@ -4130,8 +4130,8 @@
       "source_location": "L95",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_trunc",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "trunc()"
     },
     {
@@ -4141,8 +4141,8 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "apps_api_src_export_pdf_reporttopdf",
-      "community": 38,
-      "community_name": "flows.test.ts",
+      "community": 11,
+      "community_name": "Layout y marca del portal",
       "norm_label": "reporttopdf()"
     },
     {
@@ -4383,8 +4383,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "http.flows.test.ts"
     },
     {
@@ -4394,8 +4394,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_prisma",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "prisma"
     },
     {
@@ -4405,8 +4405,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_secret",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "secret"
     },
     {
@@ -4416,8 +4416,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_suffix",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "suffix"
     },
     {
@@ -4427,8 +4427,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_biz",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "biz"
     },
     {
@@ -4438,8 +4438,8 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_customer",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "customer"
     },
     {
@@ -4449,8 +4449,8 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dev",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "dev()"
     },
     {
@@ -4460,8 +4460,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_dayfromnow",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "dayfromnow()"
     },
     {
@@ -4471,8 +4471,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_http_flows_test_call",
-      "community": 52,
-      "community_name": "hashPassword",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "call()"
     },
     {
@@ -4581,8 +4581,8 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "apps_api_src_index_retention",
-      "community": 59,
-      "community_name": "privacy.ts",
+      "community": 43,
+      "community_name": "webhook.test.ts",
       "norm_label": "retention()"
     },
     {
@@ -4658,8 +4658,8 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "apps_api_src_messages_templates_builtmessage",
-      "community": 56,
-      "community_name": "src/config.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "builtmessage"
     },
     {
@@ -4944,8 +4944,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_robustness_test",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "robustness.test.ts"
     },
     {
@@ -4955,8 +4955,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_robustness_test_prisma",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "prisma"
     },
     {
@@ -4966,8 +4966,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_robustness_test_suffix",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "suffix"
     },
     {
@@ -4977,8 +4977,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_robustness_test_nul",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "nul"
     },
     {
@@ -4988,8 +4988,8 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_robustness_test_weird",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "weird"
     },
     {
@@ -5175,8 +5175,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "conversations.test.ts"
     },
     {
@@ -5186,8 +5186,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_prisma",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "prisma"
     },
     {
@@ -5197,8 +5197,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_suffix",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "suffix"
     },
     {
@@ -5208,8 +5208,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_customer",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "customer"
     },
     {
@@ -5219,8 +5219,8 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_test_outbound",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "outbound()"
     },
     {
@@ -5230,8 +5230,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "conversations.ts"
     },
     {
@@ -5241,8 +5241,8 @@
       "source_location": "L6",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_db",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "db"
     },
     {
@@ -5252,8 +5252,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessageinput",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "recordmessageinput"
     },
     {
@@ -5263,8 +5263,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_recordmessage",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "recordmessage()"
     },
     {
@@ -5285,8 +5285,8 @@
       "source_location": "L98",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_conversationlistitem",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "conversationlistitem"
     },
     {
@@ -5296,8 +5296,8 @@
       "source_location": "L112",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_listconversations",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "listconversations()"
     },
     {
@@ -5318,8 +5318,8 @@
       "source_location": "L170",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_updateconversation",
-      "community": 34,
-      "community_name": "app.ts",
+      "community": 91,
+      "community_name": "conversations.ts",
       "norm_label": "updateconversation()"
     },
     {
@@ -5329,8 +5329,8 @@
       "source_location": "L191",
       "_origin": "ast",
       "id": "apps_api_src_services_conversations_sendagentmessage",
-      "community": 41,
-      "community_name": "webhooks.test.ts",
+      "community": 66,
+      "community_name": "createOrder",
       "norm_label": "sendagentmessage()"
     },
     {
@@ -5428,8 +5428,8 @@
       "source_location": "L10",
       "_origin": "ast",
       "id": "apps_api_src_services_digest_bogotahour",
-      "community": 55,
-      "community_name": "engine.test.ts",
+      "community": 82,
+      "community_name": "urgency.ts",
       "norm_label": "bogotahour()"
     },
     {
@@ -5450,8 +5450,8 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_services_digest_sendmorningdigests",
-      "community": 55,
-      "community_name": "engine.test.ts",
+      "community": 82,
+      "community_name": "urgency.ts",
       "norm_label": "sendmorningdigests()"
     },
     {
@@ -5593,8 +5593,8 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "apps_api_src_services_flows_test_paid",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 58,
+      "community_name": "flows.test.ts",
       "norm_label": "paid()"
     },
     {
@@ -5703,8 +5703,8 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setdeposit",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "setdeposit()"
     },
     {
@@ -5758,8 +5758,8 @@
       "source_location": "L254",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_setneededby",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 40,
+      "community_name": "LoginThrottle",
       "norm_label": "setneededby()"
     },
     {
@@ -5791,8 +5791,8 @@
       "source_location": "L291",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_getorthrow",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "getorthrow()"
     },
     {
@@ -5802,8 +5802,8 @@
       "source_location": "L297",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_transition",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "transition()"
     },
     {
@@ -5813,8 +5813,8 @@
       "source_location": "L352",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_cancelreminders",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "cancelreminders()"
     },
     {
@@ -5824,8 +5824,8 @@
       "source_location": "L359",
       "_origin": "ast",
       "id": "apps_api_src_services_orders_schedulequotereminders",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "schedulequotereminders()"
     },
     {
@@ -6165,8 +6165,8 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_assertmoney",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "assertmoney()"
     },
     {
@@ -6176,8 +6176,8 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_services_quotes_sendquote",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "sendquote()"
     },
     {
@@ -6429,8 +6429,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "services.test.ts"
     },
     {
@@ -6440,8 +6440,8 @@
       "source_location": "L8",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_prisma",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "prisma"
     },
     {
@@ -6451,8 +6451,8 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_customer",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "customer"
     },
     {
@@ -6462,8 +6462,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_services_services_test_device",
-      "community": 66,
-      "community_name": "createOrder",
+      "community": 41,
+      "community_name": "webhooks.test.ts",
       "norm_label": "device"
     },
     {
@@ -7034,8 +7034,8 @@
       "source_location": "L31",
       "_origin": "ast",
       "id": "apps_api_src_sessions_test_newuser",
-      "community": 36,
-      "community_name": "app.test.ts",
+      "community": 54,
+      "community_name": "Photos.tsx",
       "norm_label": "newuser()"
     },
     {
@@ -7199,8 +7199,8 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_users_test",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "users.test.ts"
     },
     {
@@ -7210,8 +7210,8 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "apps_api_src_users_test_prisma",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "prisma"
     },
     {
@@ -7221,8 +7221,8 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "apps_api_src_users_test_secret",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "secret"
     },
     {
@@ -7232,8 +7232,8 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "apps_api_src_users_test_suffix",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "suffix"
     },
     {
@@ -7243,8 +7243,8 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_users_test_call",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "call"
     },
     {
@@ -7254,8 +7254,8 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "apps_api_src_users_test_login",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "login()"
     },
     {
@@ -7265,8 +7265,8 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "apps_api_src_users_test_business",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "business()"
     },
     {
@@ -7276,8 +7276,8 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "apps_api_src_users_test_member",
-      "community": 54,
-      "community_name": "Photos.tsx",
+      "community": 90,
+      "community_name": "users.test.ts",
       "norm_label": "member()"
     },
     {
@@ -7408,7 +7408,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_routes_telegrammessage",
-      "community": 62,
+      "community": 22,
       "community_name": "webhooks.test.ts",
       "norm_label": "telegrammessage"
     },
@@ -7419,7 +7419,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_routes_whatsappinbound",
-      "community": 22,
+      "community": 62,
       "community_name": "webhooks.test.ts",
       "norm_label": "whatsappinbound"
     },
@@ -7595,7 +7595,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_verify",
-      "community": 62,
+      "community": 22,
       "community_name": "webhooks.test.ts",
       "norm_label": "verify.ts"
     },
@@ -7606,7 +7606,7 @@
       "source_location": "L4",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_verify_safeequal",
-      "community": 62,
+      "community": 22,
       "community_name": "webhooks.test.ts",
       "norm_label": "safeequal()"
     },
@@ -7617,7 +7617,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_verify_verifytelegramsecret",
-      "community": 62,
+      "community": 22,
       "community_name": "webhooks.test.ts",
       "norm_label": "verifytelegramsecret()"
     },
@@ -7628,7 +7628,7 @@
       "source_location": "L23",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_verify_verifywhatsappsignature",
-      "community": 62,
+      "community": 22,
       "community_name": "webhooks.test.ts",
       "norm_label": "verifywhatsappsignature()"
     },
@@ -7680,7 +7680,7 @@
       "label": "CHAT",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_chat",
       "community": 62,
@@ -7691,7 +7691,7 @@
       "label": "seen",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_seen",
       "community": 62,
@@ -7702,7 +7702,7 @@
       "label": "tg()",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L25",
+      "source_location": "L27",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_tg",
       "community": 62,
@@ -7713,7 +7713,7 @@
       "label": "wa()",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L32",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_wa",
       "community": 62,
@@ -7724,7 +7724,7 @@
       "label": "waBody()",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L41",
+      "source_location": "L43",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_wabody",
       "community": 62,
@@ -7735,7 +7735,7 @@
       "label": "waText()",
       "file_type": "code",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L45",
+      "source_location": "L47",
       "_origin": "ast",
       "id": "apps_api_src_webhooks_webhooks_test_watext",
       "community": 62,
@@ -7895,6 +7895,28 @@
       "community": 20,
       "community_name": "Configuraci\u00f3n de cobertura (vitest)",
       "norm_label": "vitest.config.ts"
+    },
+    {
+      "label": "testDatabaseUrl()",
+      "file_type": "code",
+      "source_file": "apps/api/vitest.config.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "apps_api_vitest_config_testdatabaseurl",
+      "community": 20,
+      "community_name": "Configuraci\u00f3n de cobertura (vitest)",
+      "norm_label": "testdatabaseurl()"
+    },
+    {
+      "label": "databaseUrl",
+      "file_type": "code",
+      "source_file": "apps/api/vitest.config.ts",
+      "source_location": "L22",
+      "_origin": "ast",
+      "id": "apps_api_vitest_config_databaseurl",
+      "community": 20,
+      "community_name": "Configuraci\u00f3n de cobertura (vitest)",
+      "norm_label": "databaseurl"
     },
     {
       "label": "next.config.mjs",
@@ -12496,8 +12518,8 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 8,
+      "community_name": "Arquitectura y reglas del negocio",
       "norm_label": "flujo de 5 etapas de reparacion",
       "id": "repair_flow"
     },
@@ -12511,8 +12533,8 @@
       "author": null,
       "contributor": null,
       "rationale": "Cinta escrita a mano sobre el equipo; vuelve a A-00 saltando los c\u00f3digos en uso.",
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 92,
+      "community_name": "orderCode.ts",
       "norm_label": "codigo de orden a-00 ... z-99",
       "id": "order_code_rule"
     },
@@ -12540,8 +12562,8 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 8,
+      "community_name": "Arquitectura y reglas del negocio",
       "norm_label": "regateo de la cotizacion",
       "id": "quote_negotiation"
     },
@@ -12569,8 +12591,8 @@
       "captured_at": null,
       "author": null,
       "contributor": null,
-      "community": 35,
-      "community_name": "engine.test.ts",
+      "community": 56,
+      "community_name": "src/config.ts",
       "norm_label": "recordatorios diarios de cotizacion (5 dias)",
       "id": "quote_reminders_rule"
     },
@@ -21726,7 +21748,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_bot_webhook_test",
@@ -21737,7 +21759,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L13",
+      "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_bot_webhook_test",
@@ -21748,7 +21770,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L27",
+      "source_location": "L30",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_bot_webhook_test",
@@ -21770,7 +21792,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_bot_webhook_test",
@@ -21792,7 +21814,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/bot/webhook.test.ts",
-      "source_location": "L34",
+      "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_bot_webhook_test",
@@ -30138,6 +30160,18 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "apps/api/src/services/flows.test.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_src_services_flows_test",
+      "target": "apps_api_src_services_dashboard_bogotaday",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "apps/api/src/services/orders.ts",
       "source_location": "L9",
       "weight": 1.0,
@@ -34493,7 +34527,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test_wa",
@@ -34504,7 +34538,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34526,7 +34560,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34548,7 +34582,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34559,7 +34593,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L32",
+      "source_location": "L34",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34570,7 +34604,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L41",
+      "source_location": "L43",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34581,7 +34615,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "apps/api/src/webhooks/webhooks.test.ts",
-      "source_location": "L45",
+      "source_location": "L47",
       "weight": 1.0,
       "_origin": "ast",
       "source": "apps_api_src_webhooks_webhooks_test",
@@ -34719,6 +34753,28 @@
       "_origin": "ast",
       "source": "apps_api_tsconfig_include",
       "target": "ref_src",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/vitest.config.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_vitest_config",
+      "target": "apps_api_vitest_config_databaseurl",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "apps/api/vitest.config.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "apps_api_vitest_config",
+      "target": "apps_api_vitest_config_testdatabaseurl",
       "confidence_score": 1.0
     },
     {
@@ -43474,5 +43530,5 @@
       "source_file": "docs/ARCHITECTURE.md"
     }
   ],
-  "built_at_commit": "0ec7696edf664d0af93a261bcd5834f060c4ce88"
+  "built_at_commit": "1f269ff025e7105a5ab85610080065ef307430e3"
 }
