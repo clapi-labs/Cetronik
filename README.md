@@ -4,7 +4,7 @@ Gestión de reparaciones de electrodomésticos. Daniel registra los equipos desd
 
 ## Correr en local
 
-Requisitos: Node 22+ y Docker.
+Requisitos: Node 22.12+ (o 24) y Docker.
 
 ```bash
 docker compose up -d db
@@ -39,7 +39,8 @@ Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las e
 
 ## Pruebas
 
-- `npm test` (API, ~930 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
+- `npm test` (API, ~1 020 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
+- Las pruebas corren en paralelo contra la misma base y cada archivo usa su propio negocio, con chats e ids basados en la hora: la base local se puede reutilizar sin borrarla. En Windows con Docker Desktop puede salir, muy de vez en cuando, «Can't reach database server»: el reenvío de puertos de Docker rechaza alguna conexión en las ráfagas (Postgres ni la registra y en el CI no pasa, ver #27). Volver a correr basta.
 - `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
 - `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.
 
