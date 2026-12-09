@@ -22,6 +22,18 @@
 | Peso por foto guardada | ≈ 0,35 MB (el servidor la reduce a máx. 1 600 px; la del portal ya llega así) |
 | Miniatura | ≈ 15 KB por foto |
 
+**Medición del proceso de guardado** (2026-12-09, imágenes sintéticas de 12 MP / 4 000 × 3 000 pasadas por
+`shrinkIfLarge` y `makeThumb`, las mismas funciones del servidor):
+
+| Imagen | Llega | Se guarda |
+|---|---|---|
+| Poco detalle (fondo liso) | 370 KB | 9 KB |
+| Detalle normal | 1,9 MB | 95 KB |
+| Mucho detalle (placa, cables) | 5,7 MB | 269 KB |
+
+Una foto real de celular reducida a 1 600 px suele quedar entre 150 y 450 KB, así que los 0,35 MB del supuesto son
+conservadores. Cuando haya uso real, la consulta de «Cómo medirlo» reemplaza estas cifras.
+
 ≈ 120 fotos/semana × 0,35 MB ≈ **42 MB/semana ≈ 2,2 GB al año**. Se llega a 10 GB en unos **4–5 años**, y menos si el negocio crece o se suben fotos más grandes. Cada respaldo diario pesa lo que la base (comprimida, algo menos); con 7 diarios + 4 semanales, el espacio de respaldos ≈ 11 × el tamaño de la base.
 
 ## Lo que ya se hizo para que crezca despacio

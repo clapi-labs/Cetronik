@@ -19,6 +19,8 @@ export interface RecordMessageInput {
   /** Solo para mensajes del cliente: si necesita que una persona lo atienda. Por defecto, sí. */
   needsHelp?: boolean;
   escalationReason?: string | null;
+  /** Mensajes escritos desde el portal: quién los mandó. */
+  sentById?: string;
 }
 
 /** Guarda un mensaje en la conversación del cliente (la crea si no existe) y actualiza su resumen. */
@@ -43,6 +45,7 @@ export async function recordMessage(db: Db, input: RecordMessageInput): Promise<
       status: input.status ?? (inbound ? "RECEIVED" : "QUEUED"),
       scheduledAt: input.scheduledAt ?? now,
       sentAt: inbound ? now : null,
+      sentById: input.sentById ?? null,
     },
   });
 
@@ -145,7 +148,7 @@ export async function getThread(prisma: PrismaClient, tenantId: string, conversa
     where: { conversationId, ...(before ? { createdAt: { lt: before } } : {}) },
     orderBy: { createdAt: "desc" },
     take: THREAD_PAGE + 1,
-    include: { order: { select: { code: true } } },
+    include: { order: { select: { code: true } }, sentBy: { select: { name: true, username: true } } },
   });
   const hasOlder = rows.length > THREAD_PAGE;
   const messages = rows.slice(0, THREAD_PAGE).reverse().map((m) => ({
@@ -155,6 +158,8 @@ export async function getThread(prisma: PrismaClient, tenantId: string, conversa
     status: m.status,
     template: m.template,
     orderCode: m.order?.code ?? null,
+    /** Quién lo escribió desde el portal (solo mensajes de una persona). */
+    by: m.sentBy ? (m.sentBy.name ?? m.sentBy.username) : null,
     createdAt: m.createdAt,
     scheduledAt: m.scheduledAt,
   }));
@@ -183,11 +188,11 @@ export async function updateConversation(
 }
 
 /** Mensaje escrito por una persona del taller desde el portal. Sale en cuanto el proveedor de WhatsApp esté conectado. */
-export async function sendAgentMessage(prisma: PrismaClient, tenantId: string, conversationId: string, text: string) {
+export async function sendAgentMessage(prisma: PrismaClient, tenantId: string, conversationId: string, text: string, sentById?: string) {
   const body = text.trim();
   if (!body) throw new DomainError("Escribe un mensaje");
   if (body.length > 4000) throw new DomainError("El mensaje es demasiado largo");
   const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
   if (!c) throw new NotFoundError("Conversación no encontrada");
-  return recordMessage(prisma, { tenantId, phone: c.phone, customerId: c.customerId, role: "AGENT", body });
+  return recordMessage(prisma, { tenantId, phone: c.phone, customerId: c.customerId, role: "AGENT", body, sentById });
 }

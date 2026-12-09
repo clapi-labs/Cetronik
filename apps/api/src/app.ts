@@ -481,7 +481,7 @@ export async function buildApp(
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
     const { text } = z.object({ text: z.string().max(4000) }).parse(req.body);
-    const m = await sendAgentMessage(prisma, s.tid, id, text);
+    const m = await sendAgentMessage(prisma, s.tid, id, text, s.uid);
     return reply.code(201).send({ id: m.id, status: m.status });
   });
 

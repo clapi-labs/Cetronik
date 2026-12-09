@@ -21,6 +21,9 @@ ERRORS = []
 # con una etiqueta <script>, porque la CSP del portal bloquea los scripts en línea.
 AXE_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "node_modules", "axe-core", "axe.min.js")
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+# Encabezados: axe los marca como «buenas prácticas» de impacto moderado, así que el filtro de arriba no los vería.
+# Un lector de pantalla navega por encabezados: aquí cualquier problema hace fallar la prueba (#26).
+HEADING_RULES = ["empty-heading", "heading-order", "page-has-heading-one"]
 
 
 def axe_check(page, where):
@@ -34,6 +37,11 @@ def axe_check(page, where):
         AXE_TAGS,
     )
     serious = [v for v in found if v["impact"] in ("serious", "critical")]
+    serious += page.evaluate(
+        "rules => axe.run(document, { runOnly: { type: 'rule', values: rules }, resultTypes: ['violations'] })"
+        ".then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, count: v.nodes.length, first: v.nodes[0].target.join(' '), help: v.help })))",
+        HEADING_RULES,
+    )
     assert not serious, f"{where}: " + "; ".join(f"{v['id']} ({v['impact']}, {v['count']}x, {v['first']}): {v['help']}" for v in serious)
 
 
@@ -58,7 +66,9 @@ def run(viewport, label):
     reseed()
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME, headless=True)
-        ctx = browser.new_context(viewport=viewport, is_mobile=viewport["width"] < 900, has_touch=viewport["width"] < 900, locale="es-CO", timezone_id="America/Bogota")
+        # Movimiento reducido: la hoja de estilos anula las transiciones (el estado final es el mismo). axe mide el contraste
+        # en un instante, y un color a mitad de una transición hacía fallar la prueba de vez en cuando.
+        ctx = browser.new_context(viewport=viewport, is_mobile=viewport["width"] < 900, has_touch=viewport["width"] < 900, locale="es-CO", timezone_id="America/Bogota", reduced_motion="reduce")
         page = ctx.new_page()
         page.set_default_timeout(8000)
         page.on("pageerror", lambda e: ERRORS.append(f"[{label}] {e}"))

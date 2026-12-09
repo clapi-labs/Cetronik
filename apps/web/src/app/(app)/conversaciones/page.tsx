@@ -73,7 +73,7 @@ function Bubble({ m }: { m: ChatMessage }) {
         {mine && (
           <p className={`who${m.role === "AGENT" ? " agent" : ""}`}>
             {m.role === "BOT" ? <Bot size={12} /> : <Headset size={12} />}
-            {m.role === "BOT" ? "Automático" : "Taller"}
+            {m.role === "BOT" ? "Automático" : m.by ? `Taller · ${m.by}` : "Taller"}
           </p>
         )}
         {m.orderCode && <span className="ord">Equipo {m.orderCode}</span>}

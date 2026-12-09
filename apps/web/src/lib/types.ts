@@ -109,6 +109,8 @@ export interface ChatMessage {
   status: string;
   template: string | null;
   orderCode: string | null;
+  /** Quién lo escribió desde el portal (mensajes de una persona del taller). */
+  by: string | null;
   createdAt: string;
   scheduledAt: string;
 }

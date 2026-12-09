@@ -113,6 +113,19 @@ describe("usuarios del negocio (#30)", () => {
     expect(moves.find((m) => m.kind === "VOID")?.actor?.name).toBe("Ana Dueña");
   });
 
+  it("un mensaje escrito a un cliente desde el portal queda a nombre de quien lo mandó (R11)", async () => {
+    const { tenant, call: owner } = await business();
+    const daniel = await member(owner, "OPERATOR", "Daniel");
+    const conv = await prisma.conversation.create({ data: { tenantId: tenant.id, phone: `+57300${String(++n).padStart(7, "0")}` } });
+    expect((await daniel.call("POST", `/conversations/${conv.id}/messages`, { text: "Hola, su equipo está listo" })).statusCode).toBe(201);
+    expect((await owner("POST", `/conversations/${conv.id}/messages`, { text: "Le esperamos" })).statusCode).toBe(201);
+    const thread = (await owner("GET", `/conversations/${conv.id}`)).json<{ messages: { text: string; by: string | null }[] }>();
+    expect(thread.messages.map((m) => [m.text, m.by])).toEqual([
+      ["Hola, su equipo está listo", "Daniel"],
+      ["Le esperamos", "Ana Dueña"],
+    ]);
+  });
+
   it("el operador trabaja el día a día pero no ve el dinero del negocio ni los usuarios", async () => {
     const { call: owner } = await business();
     const op = await member(owner, "OPERATOR", "Daniel");

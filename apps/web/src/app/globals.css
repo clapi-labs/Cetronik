@@ -69,9 +69,11 @@ h1, h2, h3, p { margin: 0; }
 .rail .logo { margin: 4px 0 36px; }
 .rail nav { display: grid; gap: 10px; }
 .rail .foot { margin-top: auto; display: grid; gap: 12px; }
-.navlink { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 500; color: rgb(255 255 255 / 0.78); transition: background-color 180ms ease-out; }
+.navlink { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; font-size: 0.88rem; font-weight: 500; color: rgb(255 255 255 / 0.78); }
 .navlink:hover { background: rgb(255 255 255 / 0.12); color: #fff; }
-.navlink[aria-current="page"] { transition: none; background: #fff; color: var(--brand); font-weight: 600; }
+/* Sin transición, ni al entrar ni al salir de la página actual: el fondo blanco desvaneciéndose bajo el texto ya blanco
+   deja un instante sin contraste, y axe lo mide justo después de navegar. */
+.navlink[aria-current="page"] { background: #fff; color: var(--brand); font-weight: 600; }
 .navlink .pill { margin-left: auto; }
 .pill { min-width: 20px; padding: 1px 7px; border-radius: 999px; background: var(--gold); color: var(--brand-deep); font-size: 0.7rem; font-weight: 700; text-align: center; }
 

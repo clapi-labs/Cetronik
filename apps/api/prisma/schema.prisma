@@ -55,6 +55,7 @@ model User {
   stockMovements StockMovement[]
   salesMade      ProductSale[]   @relation("soldBy")
   salesVoided    ProductSale[]   @relation("voidedBy")
+  messagesSent   Message[]
 }
 
 enum UserRole {
@@ -287,6 +288,9 @@ model Message {
   scheduledAt    DateTime         @default(now())
   sentAt         DateTime?
   createdAt      DateTime         @default(now())
+  // Quién lo escribió desde el portal (mensajes AGENT): rastro ante un mensaje indebido a un cliente (R11).
+  sentById       String?
+  sentBy         User?            @relation(fields: [sentById], references: [id])
 
   @@index([conversationId, createdAt])
   @@index([status, scheduledAt])
