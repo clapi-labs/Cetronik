@@ -26,7 +26,7 @@ Estados: ✅ aplicado · 🟡 parcial · ⬜ pendiente. «Quién» indica si lo 
 | Elegir el gestor de secretos (recomendado: Bitwarden Secrets Manager o 1Password; o los *secrets* de la plataforma de despliegue) y dejar ahí todos los de la tabla | ⬜ | Equipo |
 | Los secretos se comparten solo por el gestor, nunca por chat, correo, issues ni PR (#1 y #3 ya lo exigen) | ⬜ | Equipo |
 | Rotar todos los secretos si sale alguien del equipo con acceso, y al menos una vez al año | ⬜ | Equipo |
-| No registrar en logs headers ni cuerpos de los webhooks (#8) | ⬜ | Código (fase 1–2) |
+| No registrar en logs headers ni cuerpos de los webhooks (#8). Cada petición se registra solo con método, ruta sin la consulta e IP (`app.ts`), y los webhooks rechazados solo con la IP, el chat o el número (`webhooks/routes.ts`) | ✅ | Código (fase 1–2) |
 
 ## 2. GitHub: organización `clapi-labs` y repositorio
 
@@ -62,18 +62,19 @@ Implementado en `scripts/ops/` (guía en [ops/BACKUPS.md](ops/BACKUPS.md), despl
 
 | Control | Estado |
 |---|---|
-| Backup diario con `pg_dump -Fc` hecho con `cetronik_readonly`, más los backups automáticos del proveedor si la base es administrada | ⬜ |
-| Cifrado antes de salir del servidor (por ejemplo `age -r <clave pública>`). La clave privada vive fuera del servidor, en el gestor de secretos | ⬜ |
-| Guardado en otra cuenta o proveedor, con retención de 30 copias diarias y 12 mensuales. Las copias de clientes eliminados por solicitud (#10) vencen con esa retención | ⬜ |
-| **Prueba de restauración mensual** en una base desechable: restaurar, correr las migraciones y comparar el conteo de órdenes. Queda anotada con la fecha | ⬜ |
-| Alerta si un backup falla o no se hace | ⬜ |
+| Backup diario con `pg_dump -Fc` hecho con `cetronik_readonly`, más los backups automáticos del proveedor si la base es administrada. *Script listo (`backup.sh`); falta programarlo en el servidor* | 🟡 |
+| Cifrado antes de salir del servidor (por ejemplo `age -r <clave pública>`). La clave privada vive fuera del servidor, en el gestor de secretos. *Cifrado AES-256 con clave en archivo y verificado byte a byte; falta guardar la clave en el gestor* | 🟡 |
+| Guardado en otra cuenta o proveedor, con retención de 30 copias diarias y 12 mensuales. Las copias de clientes eliminados por solicitud (#10) vencen con esa retención. *La retención quedó en 7 + 4 (ver arriba); la copia externa la hace `BACKUP_SYNC_CMD`, falta elegir el destino* | 🟡 |
+| **Prueba de restauración mensual** en una base desechable: restaurar, correr las migraciones y comparar el conteo de órdenes. Queda anotada con la fecha. *`restore-test.sh` compara todas las tablas, el dinero y las fotos; corre en cada CI y la guía la programa cada semana; falta programarla en el servidor* | 🟡 |
+| Alerta si un backup falla o no se hace. *Aviso por Telegram si falla y `BACKUP_PING_URL` (healthchecks) si no corre; falta configurarlos* | 🟡 |
 
 ## 5. Dependencias
 
 | Control | Estado |
 |---|---|
-| Dependencias de producción: el primer CI de este PR encontró 5 vulnerabilidades altas que salieron después de la revisión local. Se corrigieron: **zod 3 → 4.6.7** ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), sin parche en v3) y, dentro de `prisma` 6, `effect` 3.22.6 y `deepmerge-ts` 8.0.2 forzadas con `overrides` en `package.json` ([GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw), [GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)). Ahora `npm audit --omit=dev` da 0 | ✅ con este PR |
-| Quitar los `overrides` al pasar a prisma ≥ 7.10.1, que trae las versiones corregidas. Es una versión mayor con cambios incompatibles (`prisma.config.ts` y *driver adapters*), así que va en su propio PR | ⬜ |
+| Dependencias de producción: el primer CI de este PR encontró 5 vulnerabilidades altas que salieron después de la revisión local. Se corrigieron: **zod 3 → 4.6.7** ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), sin parche en v3) | ✅ |
+| Dentro de `prisma` 6, `effect` < 3.22.1 y `deepmerge-ts` < 8 ([GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw), [GHSA-ggr8-5vv4-36mx](https://github.com/advisories/GHSA-ggr8-5vv4-36mx)), 4 avisos altos en `npm audit --omit=dev`. **Corrección: hasta el 2026-12-09 esta fila decía que estaban forzadas con `overrides` y que el audit daba 0, pero ese cambio (36ca6ee) se quedó en la rama `chore/secrets-infra` y nunca llegó a `dev`.** Con npm 11 los `overrides` tampoco se aplican: npm quita los paquetes en vez de reemplazarlos. Riesgo real bajo: los dos solo los usa el CLI de `prisma` para leer su propio archivo de configuración, que es local y confiable; la API no los carga. Se corrige pasando a prisma 7 (fila siguiente) | 🟡 |
+| Pasar a prisma ≥ 7.10.1, que trae `effect` y `deepmerge-ts` corregidas (fila anterior). Es una versión mayor con cambios incompatibles (`prisma.config.ts` y *driver adapters*), así que va en su propio PR | ⬜ |
 | Dependencias de desarrollo: `vitest` 2 arrastra avisos de `esbuild`, `tinypool` y `@vitest/mocker` (1 alto, 2 críticos). Solo afectan al servidor de pruebas local, no a producción. Se corrigen pasando a vitest 4 | ⬜ |
 | `npm audit` en CI, que falla con vulnerabilidades altas o críticas | ✅ con este PR |
 | Actualizaciones semanales con Dependabot | ✅ con este PR |
