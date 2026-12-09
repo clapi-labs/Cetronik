@@ -15,15 +15,34 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
 1. **Clave de cifrado.** `head -c 32 /dev/urandom | base64 > /etc/cetronik/clave-respaldo && chmod 600 /etc/cetronik/clave-respaldo`.
    **Guarda una copia en el gestor de secretos, fuera del servidor.** Sin la clave, los respaldos no se pueden abrir, y si la clave solo está en el servidor que se perdió, tampoco.
 2. **Usuario de lectura.** El respaldo usa `cetronik_readonly` (ver `docs/ops/db-roles.sql`), no el dueño de la base.
-3. **Programarlo** a una hora tranquila (por ejemplo 02:00, hora de Colombia = 07:00 UTC):
+3. **Secretos fuera de la línea de comando.** Cron ejecuta cada línea como `sh -c "<línea>"`: lo que se escriba ahí
+   (contraseña de la base, token del bot) queda visible en `ps` para cualquier usuario del servidor mientras dura el
+   respaldo. Por eso van en archivos con permisos 600 del usuario que corre el respaldo:
+
+   ```bash
+   # La contraseña de la base, en ~/.pgpass (pg_dump y psql la leen solos; la URL va sin contraseña)
+   echo 'db:5432:cetronik:cetronik_readonly:<contraseña>' >> ~/.pgpass && chmod 600 ~/.pgpass
+   # El resto de la configuración, en un archivo que solo lee ese usuario
+   install -m 600 /dev/null /etc/cetronik/respaldo.env
+   ```
+
+   `/etc/cetronik/respaldo.env`:
+
+   ```bash
+   DATABASE_URL='postgresql://cetronik_readonly@db:5432/cetronik?sslmode=require'
+   BACKUP_DIR=/var/respaldos/cetronik
+   BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo
+   BACKUP_SYNC_CMD='rclone copy /var/respaldos/cetronik remoto:cetronik-respaldos'
+   BACKUP_PING_URL='https://hc-ping.com/<uuid>'
+   TELEGRAM_BOT_TOKEN=…
+   ALERT_TELEGRAM_CHAT_ID=…
+   ```
+
+4. **Programarlo** a una hora tranquila (por ejemplo 02:00, hora de Colombia = 07:00 UTC). La línea del cron no lleva
+   ningún secreto:
 
    ```cron
-   0 7 * * *  DATABASE_URL='postgresql://cetronik_readonly:…@db:5432/cetronik?sslmode=require' \
-              BACKUP_DIR=/var/respaldos/cetronik BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo \
-              BACKUP_SYNC_CMD='rclone copy /var/respaldos/cetronik remoto:cetronik-respaldos' \
-              BACKUP_PING_URL='https://hc-ping.com/<uuid>' \
-              TELEGRAM_BOT_TOKEN=… ALERT_TELEGRAM_CHAT_ID=… \
-              /opt/cetronik/scripts/ops/backup.sh >> /var/log/cetronik-respaldo.log 2>&1
+   0 7 * * *  set -a && . /etc/cetronik/respaldo.env && /opt/cetronik/scripts/ops/backup.sh >> /var/log/cetronik-respaldo.log 2>&1
    ```
 
    Con el `docker-compose.prod.yml`, `pg_dump` puede correr en el contenedor de la base:
@@ -43,14 +62,30 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
 
 ### Probar un respaldo (se hace cada semana, automatizado)
 
+Las contraseñas, otra vez en `~/.pgpass` y no en la línea de comando. El usuario dueño va con `*` en el campo de la
+base: la prueba se conecta a una base nueva, `cetronik_restore_test_…`, y con el nombre fijo no encontraría la contraseña.
+
 ```bash
-ADMIN_DATABASE_URL='postgresql://cetronik_owner:…@db:5432/cetronik?sslmode=require' \
-SOURCE_DATABASE_URL='postgresql://cetronik_readonly:…@db:5432/cetronik?sslmode=require' \
-BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo \
-  scripts/ops/restore-test.sh /var/respaldos/cetronik/daily/cetronik-AAAAMMDDTHHMMSSZ.dump.enc
+echo 'db:5432:*:cetronik_owner:<contraseña>' >> ~/.pgpass && chmod 600 ~/.pgpass
 ```
 
-Crea una base `cetronik_restore_test_…`, restaura, compara y **la borra** (con `KEEP_RESTORED=1` se queda para revisarla). Programa esto semanalmente (cron o timer) con el mismo aviso por Telegram; debe terminar con `OK: el respaldo se restauró…`.
+`/etc/cetronik/restauracion.env` (permisos 600):
+
+```bash
+ADMIN_DATABASE_URL='postgresql://cetronik_owner@db:5432/cetronik?sslmode=require'
+SOURCE_DATABASE_URL='postgresql://cetronik_readonly@db:5432/cetronik?sslmode=require'
+BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo
+TELEGRAM_BOT_TOKEN=…
+ALERT_TELEGRAM_CHAT_ID=…
+```
+
+Cada lunes, con el respaldo más reciente:
+
+```cron
+0 8 * * 1  set -a && . /etc/cetronik/restauracion.env && /opt/cetronik/scripts/ops/restore-test.sh "$(ls -1 /var/respaldos/cetronik/daily/cetronik-*.dump.enc | sort | tail -n 1)" >> /var/log/cetronik-restauracion.log 2>&1
+```
+
+Crea una base `cetronik_restore_test_…`, restaura, compara y **la borra** (con `KEEP_RESTORED=1` se queda para revisarla). Debe terminar con `OK: el respaldo se restauró…`.
 
 ### Recuperación real (se perdió la base)
 
