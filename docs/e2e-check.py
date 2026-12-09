@@ -647,6 +647,28 @@ def run(viewport, label):
             page.goto(f"{BASE}/equipos/no-existe")
             page.wait_for_selector(".error")
 
+        @step(S("Cuenta: lista los dispositivos y cerrar otro lo saca del portal"))
+        def _():
+            other_ctx = browser.new_context(viewport={"width": 1280, "height": 800}, locale="es-CO", timezone_id="America/Bogota")
+            other = other_ctx.new_page()
+            other.goto(f"{BASE}/login")
+            other.fill("input[name=username]", "demo")
+            other.fill("input[name=password]", DEMO_PASSWORD)
+            other.click("button.btn")
+            other.wait_for_url(f"{BASE}/")
+            page.goto(f"{BASE}/cuenta")
+            rows = page.locator(".device-list li")
+            expect(rows.filter(has_text="Este dispositivo")).to_have_count(1)
+            assert rows.count() >= 2, rows.count()
+            axe_check(page, "cuenta con los dispositivos")
+            before = rows.count()
+            rows.filter(has_not_text="Este dispositivo").first.get_by_role("button").click()
+            expect(page.get_by_role("status").filter(has_text="Sesión cerrada")).to_be_visible()
+            expect(rows).to_have_count(before - 1)
+            other.goto(f"{BASE}/")
+            other.wait_for_url(f"{BASE}/login")
+            other_ctx.close()
+
         @step(S("cerrar sesión vuelve al login y protege las rutas"))
         def _():
             page.goto(f"{BASE}/")

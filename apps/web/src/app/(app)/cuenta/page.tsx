@@ -2,7 +2,17 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { formText } from "@/lib/format";
+import { dateTime, formText } from "@/lib/format";
+import { useApi } from "@/lib/useApi";
+import { ErrorBox } from "@/components/ui";
+
+interface DeviceSession {
+  id: string;
+  device: string;
+  createdAt: string;
+  lastSeenAt: string;
+  current: boolean;
+}
 
 const MIN_LENGTH = 12;
 
@@ -12,6 +22,24 @@ export default function CuentaPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
+  const sessions = useApi<DeviceSession[]>("/auth/sessions");
+  const [closing, setClosing] = useState<string | null>(null);
+  const [sessionMsg, setSessionMsg] = useState<string | null>(null);
+
+  async function closeSession(s: DeviceSession) {
+    setClosing(s.id);
+    setSessionMsg(null);
+    try {
+      await api(`/auth/sessions/${s.id}`, { method: "DELETE" });
+      if (s.current) return router.replace("/login");
+      setSessionMsg(`Sesión cerrada en ${s.device}.`);
+      await sessions.reload();
+    } catch (err) {
+      setSessionMsg(err instanceof Error ? err.message : "No se pudo cerrar la sesión");
+    } finally {
+      setClosing(null);
+    }
+  }
 
   async function changePassword(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -71,10 +99,32 @@ export default function CuentaPage() {
         </form>
 
         <div className="card stack">
-          <h2>Sesiones</h2>
+          <h2>Dispositivos con la sesión abierta</h2>
           <p className="muted" style={{ fontSize: "0.9rem" }}>
-            Si perdiste el celular o entraste desde un equipo ajeno, cierra la sesión en todos los dispositivos, incluido este.
+            Si ves uno que no reconoces, ciérralo. Si perdiste el celular, cierra su sesión desde aquí o cierra todas.
           </p>
+          {sessions.error && <ErrorBox message={sessions.error} onRetry={sessions.reload} />}
+          {sessionMsg && <p role="status">{sessionMsg}</p>}
+          {sessions.data && (
+            <ul className="device-list" aria-label="Dispositivos">
+              {sessions.data.map((d) => (
+                <li key={d.id} className="expense">
+                  <div className="what">
+                    <b>
+                      {d.device}
+                      {d.current && <span className="stock" style={{ marginLeft: 8 }}>Este dispositivo</span>}
+                    </b>
+                    <span className="muted" style={{ fontSize: "0.85rem" }}>
+                      Usado {dateTime(d.lastSeenAt)} · entró {dateTime(d.createdAt)}
+                    </span>
+                  </div>
+                  <button className="btn small ghost" onClick={() => closeSession(d)} disabled={closing !== null} aria-label={`Cerrar la sesión de ${d.device}${d.current ? " (este dispositivo)" : ""}`}>
+                    {closing === d.id ? "Cerrando…" : "Cerrar"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {confirmAll ? (
             <div className="row" style={{ gap: 8 }}>
               <button className="btn danger" onClick={logoutAll} disabled={busy}>Sí, cerrar todas</button>

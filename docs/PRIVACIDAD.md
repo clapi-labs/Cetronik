@@ -13,6 +13,8 @@ Normas de referencia: Ley 1581 de 2012 y su reglamentación (Decreto 1377 de 201
 | Mensajes de WhatsApp | Cliente | Atender sus preguntas y respuestas a cotizaciones | `Message`, `Conversation` |
 | Fotos del equipo al recibirlo | Cliente (pueden mostrar seriales, direcciones o personas) | Dejar constancia del estado en que llegó | `Attachment` (bytes en la base) |
 | Montos, abonos y pagos | Cliente | Contabilidad del negocio | `Order`, `Payment` |
+| Ventas del Almacén (productos, cantidades, precio, medio de pago) | Nadie en particular: no se guarda quién compra | Inventario y cierre de las ventas de productos | `ProductSale`, `ProductSaleItem` |
+| Sesiones del portal: resumen del dispositivo («Chrome en Android») y cuándo se usó | Usuario del portal (personal de Cetronik) | Ver los dispositivos con la sesión abierta y cerrar los que no se reconozcan | `UserSession` (sin IP ni user-agent completo; las cerradas o vencidas se borran a los 30 días) |
 
 No se recogen cédula, dirección, correo ni datos sensibles. **Mantenerlo así** (minimización): si algún día se piden, hay que actualizar la autorización y la política.
 

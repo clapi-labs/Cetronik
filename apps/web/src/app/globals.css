@@ -514,3 +514,7 @@ label.field.inline { grid-template-columns: auto 84px; align-items: center; gap:
   .print-labels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; position: absolute; inset: 0 0 auto 0; }
   .print-labels img { width: 100%; break-inside: avoid; }
 }
+
+/* Cuenta: dispositivos con la sesión abierta. */
+.device-list { list-style: none; }
+.device-list .what b { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }

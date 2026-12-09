@@ -9,6 +9,7 @@ import type { Config } from "./config.js";
 import { hashPassword, MAX_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./auth/password.js";
 import { LoginThrottle } from "./auth/loginThrottle.js";
 import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type SessionPayload } from "./auth/session.js";
+import { extendSession, listSessions, openSession, revokeOtherSessions, revokeSession, sessionIsLive } from "./auth/sessions.js";
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
@@ -59,9 +60,8 @@ export async function buildApp(
   app.addHook("onRequest", async (req) => {
     const s = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
     if (!s) return;
-    // La firma no basta: el usuario debe existir, seguir en ese negocio y no haber revocado sus sesiones.
-    const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { tenantId: true, sessionVersion: true } });
-    req.session = user && user.tenantId === s.tid && user.sessionVersion === s.sv ? s : null;
+    // La firma no basta: el usuario debe existir, seguir en ese negocio y no haber cerrado esta sesión ni todas.
+    req.session = (await sessionIsLive(prisma, s)) ? s : null;
   });
   // CSRF (R15): una petición que cambia datos debe venir del propio portal. Los navegadores envían
   // Sec-Fetch-Site; si dice que viene de otro sitio, se rechaza aunque traiga la cookie. Los webhooks no pasan
@@ -110,8 +110,8 @@ export async function buildApp(
   });
 
   // ---------- Autenticación ----------
-  const setSessionCookie = (reply: FastifyReply, user: { id: string; tenantId: string; sessionVersion: number }) => {
-    const token = createSession({ uid: user.id, tid: user.tenantId, sv: user.sessionVersion }, config.SESSION_SECRET);
+  const setSessionCookie = (reply: FastifyReply, user: { id: string; tenantId: string; sessionVersion: number }, sid: string) => {
+    const token = createSession({ uid: user.id, tid: user.tenantId, sv: user.sessionVersion, sid }, config.SESSION_SECRET);
     reply.setCookie(SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
@@ -141,13 +141,15 @@ export async function buildApp(
         return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
       }
       await throttle.succeed(username);
-      setSessionCookie(reply, user);
+      const session = await openSession(prisma, user.id, req.headers["user-agent"]);
+      setSessionCookie(reply, user, session.id);
       return { username: user.username };
     },
   );
 
-  // Cierra la sesión de este dispositivo.
-  app.post("/auth/logout", async (_req, reply) => {
+  // Cierra la sesión de este dispositivo: también en la base, así una copia de la cookie ya no sirve.
+  app.post("/auth/logout", async (req, reply) => {
+    if (req.session?.sid) await revokeSession(prisma, req.session.uid, req.session.sid);
     reply.clearCookie(SESSION_COOKIE, { path: "/" });
     return { ok: true };
   });
@@ -156,6 +158,7 @@ export async function buildApp(
   app.post("/auth/logout-all", async (req, reply) => {
     const s = requireAuth(req);
     await prisma.user.update({ where: { id: s.uid }, data: { sessionVersion: { increment: 1 } } });
+    await revokeOtherSessions(prisma, s.uid);
     reply.clearCookie(SESSION_COOKIE, { path: "/" });
     return { ok: true };
   });
@@ -181,7 +184,9 @@ export async function buildApp(
         where: { id: user.id },
         data: { passwordHash: await hashPassword(body.next), sessionVersion: { increment: 1 } },
       });
-      setSessionCookie(reply, updated);
+      await revokeOtherSessions(prisma, user.id, s.sid);
+      const sid = s.sid ?? (await openSession(prisma, user.id, req.headers["user-agent"])).id;
+      setSessionCookie(reply, updated, sid);
       return { ok: true };
     },
   );
@@ -195,8 +200,28 @@ export async function buildApp(
     if (!user || !tenant) throw Object.assign(new Error("Sesión no válida"), { statusCode: 401 });
     // Sesión deslizante: quien usa el portal no vuelve a iniciar sesión, y una sesión sin uso vence a los 14 días.
     // Se renueva como máximo una vez al día, cuando el portal pregunta quién es.
-    if (s.exp - SESSION_TTL_SECONDS < Math.floor(Date.now() / 1000) - 24 * 3600) setSessionCookie(reply, { id: s.uid, tenantId: s.tid, sessionVersion: s.sv });
+    // Un token de antes de las sesiones por dispositivo se cambia aquí por uno con sesión (aparece en la lista).
+    const who = { id: s.uid, tenantId: s.tid, sessionVersion: s.sv };
+    if (!s.sid) setSessionCookie(reply, who, (await openSession(prisma, s.uid, req.headers["user-agent"])).id);
+    else if (s.exp - SESSION_TTL_SECONDS < Math.floor(Date.now() / 1000) - 24 * 3600) {
+      await extendSession(prisma, s.sid);
+      setSessionCookie(reply, who, s.sid);
+    }
     return { username: user.username, business: tenant.name };
+  });
+
+  // Dispositivos con la sesión abierta (Cuenta), para reconocerlos y cerrar los que no sean propios.
+  app.get("/auth/sessions", async (req) => {
+    const s = requireAuth(req);
+    return listSessions(prisma, s.uid, s.sid);
+  });
+
+  app.delete("/auth/sessions/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1).max(64) }).parse(req.params);
+    if (!(await revokeSession(prisma, s.uid, id))) return reply.code(404).send({ error: "Esa sesión no existe o ya estaba cerrada" });
+    if (id === s.sid) reply.clearCookie(SESSION_COOKIE, { path: "/" });
+    return reply.code(204).send();
   });
 
   // ---------- Órdenes ----------

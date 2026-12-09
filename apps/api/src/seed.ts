@@ -49,6 +49,8 @@ async function ensureTenant(name: string, username: string, envVar: "CETRONIK_PA
     update: { passwordHash, sessionVersion: { increment: 1 } },
     create: { username, passwordHash, tenantId: tenant.id },
   });
+  // Las sesiones ya no sirven (subió la versión): se marcan cerradas para que no aparezcan en la lista de dispositivos.
+  if (existing) await prisma.userSession.updateMany({ where: { userId: existing.id, revokedAt: null }, data: { revokedAt: new Date() } });
   console.log(existing ? `Contraseña de ${username} cambiada; sus sesiones abiertas se cerraron.` : `Usuario ${username} creado.`);
   return tenant;
 }
