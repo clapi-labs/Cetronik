@@ -140,6 +140,28 @@ with sync_playwright() as p:
         page.wait_for_selector("h1")
         page.wait_for_timeout(500)
         check("7-gastos")
+        # Almacén: la venta con dos productos (la fila más ancha), la lista, el detalle, las ventas y el cierre.
+        page.goto(f"{BASE}/almacen")
+        page.wait_for_selector("#scan")
+        for i, code in enumerate(["036000291452", "HDMI-2M"]):
+            page.fill("#scan", code)
+            page.press("#scan", "Enter")
+            page.wait_for_selector(f".cart-line >> nth={i}")
+        check("8-almacen-vender")
+        page.goto(f"{BASE}/almacen/productos")
+        page.wait_for_selector(".product-row")
+        check("9-almacen-productos")
+        page.click(".product-row >> nth=0")
+        page.wait_for_selector("img.barcode")
+        check("10-almacen-producto")
+        page.goto(f"{BASE}/almacen/ventas")
+        page.click("button.chip:has-text('Este mes')")
+        page.wait_for_selector(".sale")
+        check("11-almacen-ventas")
+        page.goto(f"{BASE}/almacen/cierre")
+        page.wait_for_selector(".kpi-main")
+        page.wait_for_timeout(300)
+        check("12-almacen-cierre")
         dev["_errores_js"] = errors
         results[name] = dev
         ctx.close()

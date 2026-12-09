@@ -18,6 +18,8 @@ import { changeStatus, createOrder, setDeposit } from "./services/orders.js";
 import { answerQuote, sendQuote } from "./services/quotes.js";
 import { recordMessage, sendAgentMessage } from "./services/conversations.js";
 import { bogotaDay } from "./services/dashboard.js";
+import { changeStock, createProduct, createSale } from "./services/store.js";
+import { gs1CheckDigit } from "./domain/barcode.js";
 
 const prisma = new PrismaClient();
 const wantsDemo = process.argv.includes("--demo");
@@ -146,12 +148,42 @@ async function demoData(tenantId: string) {
   await chat(ready.id, "Buenas tardes, ¿hasta qué hora atienden hoy?");
   const readyChat = await prisma.conversation.findFirstOrThrow({ where: { tenantId, customerId: (await prisma.order.findUniqueOrThrow({ where: { id: ready.id } })).customerId } });
   await sendAgentMessage(prisma, tenantId, readyChat.id, "Hola, atendemos hasta las 6:00 p. m. Lo esperamos.");
+  await demoStore(tenantId);
   console.log("Datos de demostración cargados.");
+}
+
+/** Almacén de demostración: productos (uno en stock bajo y uno agotado) y algunas ventas de este mes. */
+async function demoStore(tenantId: string) {
+  const ean = (body: string) => body + gs1CheckDigit(body);
+  const p = async (code: string | null, name: string, category: string, price: number, cost: number, stock: number, minStock: number) =>
+    createProduct(prisma, tenantId, { code, name, category, price, cost, stock, minStock });
+  const charger = await p(ean("770123456789"), "Cargador USB-C 20 W", "Cargadores", 35000, 18000, 12, 3);
+  const hdmi = await p("HDMI-2M", "Cable HDMI 2 m", "Cables", 18000, 7000, 4, 3);
+  const remote = await p(ean("770987654321"), "Control remoto universal", "Controles", 28000, 12000, 6, 2);
+  await p(null, "Pasta térmica 4 g", "Repuestos", 12000, 4500, 0, 1);
+  const batteries = await p("036000291452", "Pilas AA x4", "Pilas", 9000, 4000, 30, 10);
+  await p(ean("770555000111"), "Audífonos Bluetooth", "Audio", 65000, 32000, 4, 2);
+  await changeStock(prisma, tenantId, charger.id, { kind: "PURCHASE", quantity: 6, unitCost: 19000, note: "Factura proveedor 1043" });
+  // Ventas repartidas en lo que va del mes (como los gastos: se acercan a hoy a comienzos de mes).
+  const dayOfMonth = new Date(Date.now() - 5 * 3_600_000).getUTCDate() - 1;
+  for (const [items, method, days] of [
+    [[{ productId: charger.id, quantity: 1 }, { productId: hdmi.id, quantity: 1 }], "CASH", 9],
+    [[{ productId: batteries.id, quantity: 3 }], "TRANSFER", 6],
+    [[{ productId: remote.id, quantity: 1, unitPrice: 25000 }], "CARD", 2],
+    [[{ productId: charger.id, quantity: 2 }, { productId: batteries.id, quantity: 1 }], "CASH", 0],
+  ] as const) {
+    const sale = await createSale(prisma, tenantId, { items: [...items], paymentMethod: method });
+    await prisma.productSale.update({ where: { id: sale.id }, data: { soldAt: new Date(Date.now() - Math.min(days, Math.max(0, dayOfMonth)) * 86_400_000) } });
+  }
 }
 
 /** Borra SOLO los datos del negocio de demostración (nunca del real). */
 async function resetDemo(tenantId: string) {
   const orders = { order: { tenantId } };
+  await prisma.stockMovement.deleteMany({ where: { tenantId } });
+  await prisma.productSaleItem.deleteMany({ where: { sale: { tenantId } } });
+  await prisma.productSale.deleteMany({ where: { tenantId } });
+  await prisma.product.deleteMany({ where: { tenantId } });
   await prisma.reminder.deleteMany({ where: orders });
   await prisma.attachment.deleteMany({ where: orders });
   await prisma.payment.deleteMany({ where: orders });

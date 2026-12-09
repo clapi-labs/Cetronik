@@ -9,17 +9,20 @@ datasource db {
 
 // Un solo negocio por ahora (Cetronik), pero el modelo ya trae tenant para poder replicarlo.
 model Tenant {
-  id               String         @id @default(cuid())
+  id               String          @id @default(cuid())
   name             String
   telegramChatIds  String[] // chats de Telegram autorizados (Daniel)
   whatsappNumberId String? // número de WhatsApp asignado desde el portal
   lastDigestDay    String? // último día (Colombia) en que se mandó el resumen de la mañana a Telegram
-  createdAt        DateTime       @default(now())
+  createdAt        DateTime        @default(now())
   customers        Customer[]
   orders           Order[]
   users            User[]
   expenses         Expense[]
   conversations    Conversation[]
+  products         Product[]
+  productSales     ProductSale[]
+  stockMovements   StockMovement[]
 }
 
 // Intentos fallidos de login por usuario (bloqueo progresivo). Vive en la base para sobrevivir a reinicios y valer con varias instancias.
@@ -324,4 +327,105 @@ model BotPending {
   createdAt DateTime @default(now())
 
   @@index([tenantId, chatId, createdAt])
+}
+
+// ---------- Almacén: venta de productos ----------
+// Línea de negocio aparte de las reparaciones: sus ventas, su inventario y su ganancia no se mezclan con las órdenes,
+// los pagos ni los gastos del taller (Contabilidad). Importes en COP enteros, con IVA incluido.
+
+model Product {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  code        String // código de barras (EAN-13, UPC, Code 128) o interno generado; único en el negocio
+  name        String
+  category    String?
+  description String?
+  price       Int // precio de venta por unidad
+  cost        Int // costo unitario (promedio ponderado de las entradas)
+  stock       Int      @default(0)
+  minStock    Int      @default(0) // por debajo (o igual) se avisa «stock bajo»
+  active      Boolean  @default(true) // un producto con ventas no se borra: se desactiva
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  saleItems ProductSaleItem[]
+  movements StockMovement[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, active, name])
+}
+
+enum StockMovementKind {
+  INITIAL // stock con el que se registró el producto
+  PURCHASE // entrada de mercancía
+  SALE // salida por una venta
+  VOID // devolución al anular una venta
+  ADJUSTMENT // ajuste manual (conteo, daño, pérdida)
+}
+
+// Bitácora del inventario: cada cambio de stock deja una fila con la cantidad (+/-) y el stock resultante.
+model StockMovement {
+  id         String            @id @default(cuid())
+  tenantId   String
+  tenant     Tenant            @relation(fields: [tenantId], references: [id])
+  productId  String
+  product    Product           @relation(fields: [productId], references: [id])
+  kind       StockMovementKind
+  quantity   Int // positivo entra, negativo sale
+  stockAfter Int
+  unitCost   Int? // en las entradas: lo que costó cada unidad
+  note       String?
+  saleId     String?
+  sale       ProductSale?      @relation(fields: [saleId], references: [id])
+  at         DateTime          @default(now())
+
+  @@index([productId, at])
+  @@index([tenantId, at])
+  @@index([saleId])
+}
+
+enum SalePaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+  OTHER
+}
+
+model ProductSale {
+  id            String            @id @default(cuid())
+  tenantId      String
+  tenant        Tenant            @relation(fields: [tenantId], references: [id])
+  number        Int // consecutivo del negocio: V-0001
+  soldAt        DateTime          @default(now())
+  paymentMethod SalePaymentMethod @default(CASH)
+  total         Int // lo cobrado
+  totalCost     Int // costo de lo vendido, congelado al vender
+  note          String?
+  voidedAt      DateTime? // anulada: el stock vuelve y sale de los reportes
+  voidReason    String?
+
+  items     ProductSaleItem[]
+  movements StockMovement[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, soldAt])
+}
+
+// Renglón de una venta. Nombre, código, precio y costo se copian al vender: editar el producto después
+// no cambia el historial ni la ganancia de ventas pasadas.
+model ProductSaleItem {
+  id        String      @id @default(cuid())
+  saleId    String
+  sale      ProductSale @relation(fields: [saleId], references: [id])
+  productId String
+  product   Product     @relation(fields: [productId], references: [id])
+  code      String
+  name      String
+  quantity  Int
+  unitPrice Int
+  unitCost  Int
+
+  @@index([saleId])
+  @@index([productId])
 }

@@ -7,7 +7,7 @@ import { summaryRows, type Report } from "./report.js";
  * para que el contador pueda sumarlos.
  */
 
-type Cell = string | number | null;
+export type Cell = string | number | null;
 
 const esc = (s: string) =>
   // Quita los caracteres de control que XML no admite y escapa los especiales.
@@ -17,7 +17,16 @@ const esc = (s: string) =>
 const col = (i: number) => String.fromCharCode(65 + i);
 
 // Estilos: 0 normal, 1 negrita, 2 importe en pesos, 3 negrita + importe.
-function sheetXml(rows: Cell[][], opts: { bold?: Set<number>; money?: (row: number, col: number) => boolean; widths: number[] }): string {
+export interface Sheet {
+  name: string;
+  rows: Cell[][];
+  bold?: Set<number>;
+  /** ¿La celda (fila, columna) es un importe en pesos? */
+  money?: (row: number, col: number) => boolean;
+  widths: number[];
+}
+
+function sheetXml(rows: Cell[][], opts: Omit<Sheet, "name" | "rows">): string {
   const body = rows
     .map((cells, r) => {
       const cs = cells
@@ -106,19 +115,29 @@ export function reportToXlsx(r: Report): Buffer {
   add([]);
   add(["Gastos por categoría", "Total"], { bold: true });
   for (const c of d.expenses.byCategory) add([c.category, c.total], { money: true });
-  const resumenSheet = sheetXml(resumen, { bold, money: (row, c) => c === 1 && moneyRows.has(row), widths: [38, 16] });
 
   const pagos: Cell[][] = [["Fecha", "Tipo", "Equipo", "Valor"], ...r.payments.map((p): Cell[] => [p.day, p.kind, p.orderCode, p.amount]), [], ["Total ingresos", "", "", d.income.total]];
   const gastos: Cell[][] = [["Fecha", "Concepto", "Categoría", "Valor"], ...r.expenses.map((e): Cell[] => [e.day, e.concept, e.category, e.amount]), [], ["Total gastos", "", "", d.expenses.total]];
 
+  return workbook([
+    { name: "Resumen", rows: resumen, bold, money: (row, c) => c === 1 && moneyRows.has(row), widths: [38, 16] },
+    { name: "Ingresos", rows: pagos, bold: new Set([0, pagos.length - 1]), money: (row, c) => c === 3 && row > 0, widths: [12, 10, 10, 16] },
+    { name: "Gastos", rows: gastos, bold: new Set([0, gastos.length - 1]), money: (row, c) => c === 3 && row > 0, widths: [12, 34, 18, 16] },
+  ]);
+}
+
+/** Libro con varias hojas, en el orden dado. Los nombres de hoja van sin caracteres prohibidos por Excel. */
+export function workbook(sheets: Sheet[]): Buffer {
+  const n = sheets.map((_, i) => i + 1);
+  const overrides = n.map((i) => `<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+  const sheetTags = sheets.map((sh, i) => `<sheet name="${esc(sh.name.replace(/[\\/?*[\]:]/g, " ").slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("");
+  const rels = n.map((i) => `<Relationship Id="rId${i}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i}.xml"/>`).join("");
   return zip([
-    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+    { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${overrides}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
     { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Resumen" sheetId="1" r:id="rId1"/><sheet name="Ingresos" sheetId="2" r:id="rId2"/><sheet name="Gastos" sheetId="3" r:id="rId3"/></sheets></workbook>` },
-    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheetTags}</sheets></workbook>` },
+    { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
     { name: "xl/styles.xml", data: STYLES },
-    { name: "xl/worksheets/sheet1.xml", data: resumenSheet },
-    { name: "xl/worksheets/sheet2.xml", data: sheetXml(pagos, { bold: new Set([0, pagos.length - 1]), money: (row, c) => c === 3 && row > 0, widths: [12, 10, 10, 16] }) },
-    { name: "xl/worksheets/sheet3.xml", data: sheetXml(gastos, { bold: new Set([0, gastos.length - 1]), money: (row, c) => c === 3 && row > 0, widths: [12, 34, 18, 16] }) },
+    ...sheets.map((sh, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(sh.rows, sh) })),
   ]);
 }

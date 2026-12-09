@@ -5,10 +5,10 @@ import { summaryRows, type Report } from "./report.js";
  * Las fuentes estándar de PDF cubren el español (codificación WinAnsi).
  */
 
-const PAGE_W = 595;
+export const PAGE_W = 595;
 const PAGE_H = 842;
-const MARGIN = 48;
-const LINE = 15;
+export const MARGIN = 48;
+export const LINE = 15;
 
 /** Pesos en pesos colombianos: $1.234.567 */
 export const pesos = (n: number) => {
@@ -37,7 +37,7 @@ function pdfText(s: string): string {
   return clean.replace(/[\\()]/g, (c) => `\\${c}`);
 }
 
-class Doc {
+export class Doc {
   private pages: string[][] = [[]];
   private y = PAGE_H - MARGIN;
 
@@ -92,7 +92,7 @@ class Doc {
   }
 }
 
-const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`.replace("…", ".") : s);
+export const trunc = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…`.replace("…", ".") : s);
 
 export function reportToPdf(r: Report): Buffer {
   const d = r.summary;

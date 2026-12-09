@@ -19,6 +19,8 @@ import { buildReport, reportFileName } from "./export/report.js";
 import { reportToXlsx } from "./export/xlsx.js";
 import { reportToPdf } from "./export/pdf.js";
 import { dbIsUp } from "./services/watchdog.js";
+import { day, parseRange } from "./http/range.js";
+import { registerStoreRoutes } from "./routes/store.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
 // Los errores de validación que ve Daniel salen en español.
@@ -30,14 +32,6 @@ declare module "fastify" {
   }
 }
 
-/** Fecha real "AAAA-MM-DD" (no 2026-02-30) y dentro de un rango sensato: más allá, la base de datos no puede guardarla. */
-const day = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha con formato AAAA-MM-DD")
-  .refine((v) => {
-    const d = new Date(`${v}T00:00:00Z`);
-    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getUTCFullYear() >= 2000 && d.getUTCFullYear() <= 2100;
-  }, "Fecha no válida (debe existir y estar entre 2000 y 2100)");
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
@@ -454,26 +448,17 @@ export async function buildApp(
   });
 
   // ---------- Panel contable ----------
-  /** Rango pedido (por defecto, el mes en curso), validado: fechas reales, en orden y de máximo 400 días. */
-  const dashboardRange = (query: unknown, today: string) => {
-    const q = z.object({ from: day.optional(), to: day.optional() }).parse(query);
-    const range = { from: q.from ?? `${today.slice(0, 8)}01`, to: q.to ?? today };
-    if (range.from > range.to) throw new DomainError("La fecha inicial no puede ser posterior a la final");
-    const spanDays = (startOfBogotaDay(range.to).getTime() - startOfBogotaDay(range.from).getTime()) / 86_400_000;
-    if (spanDays > 400) throw new DomainError("El rango máximo es de 400 días");
-    return range;
-  };
   app.get("/dashboard", async (req) => {
     const s = requireAuth(req);
     const today = bogotaDay(new Date());
-    return getDashboard(prisma, s.tid, dashboardRange(req.query, today));
+    return getDashboard(prisma, s.tid, parseRange(req.query, today));
   });
 
   // Descarga del periodo para el contador (Excel o PDF): las mismas cifras y los mismos filtros que la pantalla.
   app.get("/dashboard/export", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
     const s = requireAuth(req);
     const { format } = z.object({ format: z.enum(["xlsx", "pdf"]) }).parse(req.query);
-    const report = await buildReport(prisma, s.tid, dashboardRange(req.query, bogotaDay(new Date())));
+    const report = await buildReport(prisma, s.tid, parseRange(req.query, bogotaDay(new Date())));
     const file = format === "xlsx" ? reportToXlsx(report) : reportToPdf(report);
     return reply
       .header("Content-Type", format === "xlsx" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf")
@@ -554,6 +539,8 @@ export async function buildApp(
     if (!count) return reply.code(404).send({ error: "Gasto no encontrado" });
     return { ok: true };
   });
+
+  registerStoreRoutes(app, prisma, requireAuth);
 
   return app;
 }

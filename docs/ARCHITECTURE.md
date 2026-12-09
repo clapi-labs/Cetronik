@@ -76,6 +76,13 @@ WhatsApp (clientes) ◄─► Proveedor ◄──┤
 
 Ingresos (abonos y saldos), gastos, utilidad, equipos reparados por tipo, devoluciones, tiempos por etapa y equipos pendientes de retiro. Filtros por día, semana y mes.
 
+## Almacén: venta de productos (portal)
+
+Línea de negocio aparte de las reparaciones: inventario con códigos de barras, venta con descuento automático del stock,
+anulaciones y cierre del mes (ventas, costo de lo vendido y ganancia). Sus tablas (`Product`, `StockMovement`,
+`ProductSale`, `ProductSaleItem`) y rutas (`/store/*`) no tocan órdenes, pagos ni gastos. Detalle en
+[ALMACEN.md](ALMACEN.md).
+
 ## Fases
 
 1. **Base (en curso; falta conectar WhatsApp y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (hecho: recepción, búsqueda, cotización, etapas, abono y fecha límite).

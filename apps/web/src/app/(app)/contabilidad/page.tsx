@@ -2,28 +2,11 @@
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
-import { addDays, money, todayBogota } from "@/lib/format";
+import { money, todayBogota } from "@/lib/format";
+import { PRESETS, presetRange, type Preset } from "@/lib/period";
 import type { Dashboard } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 import DailyChart from "@/components/DailyChart";
-
-type Preset = "today" | "week" | "month" | "lastMonth" | "custom";
-
-function presetRange(p: Exclude<Preset, "custom">, today: string) {
-  const monthStart = `${today.slice(0, 8)}01`;
-  switch (p) {
-    case "today":
-      return { from: today, to: today };
-    case "week":
-      return { from: addDays(today, -6), to: today };
-    case "month":
-      return { from: monthStart, to: today };
-    case "lastMonth": {
-      const to = addDays(monthStart, -1);
-      return { from: `${to.slice(0, 8)}01`, to };
-    }
-  }
-}
 
 export default function ContabilidadPage() {
   const today = useMemo(() => todayBogota(), []);
@@ -40,20 +23,12 @@ export default function ContabilidadPage() {
     <>
       <header className="topbar">
         <h1>Contabilidad</h1>
-        <p className="sub">Cómo va el negocio</p>
+        <p className="sub">Cómo va el taller de reparaciones · las ventas de productos van aparte, en Almacén</p>
       </header>
 
       <div className="stack">
         <div className="chips" role="group" aria-label="Periodo">
-          {(
-            [
-              ["today", "Hoy"],
-              ["week", "7 días"],
-              ["month", "Este mes"],
-              ["lastMonth", "Mes pasado"],
-              ["custom", "Elegir fechas"],
-            ] as const
-          ).map(([id, label]) => (
+          {PRESETS.map(([id, label]) => (
             <button key={id} className="chip" aria-pressed={preset === id} onClick={() => setPreset(id)}>
               {label}
             </button>

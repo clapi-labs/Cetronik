@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,8 +21,10 @@ const NAV: NavItem[] = [
   { href: "/", label: "Equipos", icon: LayoutGrid },
   { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
   { href: "/recordatorios", label: "Recordatorios", short: "Avisos", icon: BellRing },
-  { href: "/contabilidad", label: "Contabilidad", icon: BarChart3 },
+  { href: "/contabilidad", label: "Contabilidad", short: "Cuentas", icon: BarChart3 },
   { href: "/gastos", label: "Gastos", icon: Receipt },
+  // Venta de productos: una línea de negocio aparte, con su inventario y su propio cierre.
+  { href: "/almacen", label: "Almacén", icon: Store },
 ];
 
 const isActive = (href: string, pathname: string) =>
@@ -113,6 +115,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [needsHelp, setNeedsHelp] = useState(0);
   const [urgent, setUrgent] = useState(0);
   const [reminders, setReminders] = useState(0);
+  const [restock, setRestock] = useState(0);
 
   useEffect(() => {
     api<{ username: string }>("/auth/me")
@@ -128,8 +131,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     let alive = true;
     const tick = () =>
-      Promise.all([api<{ count: number }>("/conversations/needs-help"), api<{ count: number }>("/orders/urgent"), api<{ count: number }>("/reminders/count")])
-        .then(([chats, orders, recs]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setReminders(recs.count), setOnline(true)))
+      Promise.all([
+        api<{ count: number }>("/conversations/needs-help"),
+        api<{ count: number }>("/orders/urgent"),
+        api<{ count: number }>("/reminders/count"),
+        api<{ count: number }>("/store/low-stock"),
+      ])
+        .then(([chats, orders, recs, low]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setReminders(recs.count), setRestock(low.count), setOnline(true)))
         .catch((e) => {
           if (!alive) return;
           if (e instanceof ApiError && e.status === 401) router.replace("/login");
@@ -150,7 +158,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!ready) return <Spinner />;
 
   const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
-  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : href === "/" ? urgent : href === "/recordatorios" ? reminders : 0);
+  const BADGES: Record<string, number> = { "/conversaciones": needsHelp, "/": urgent, "/recordatorios": reminders, "/almacen": restock };
+  const badge = (href: string) => BADGES[href] ?? 0;
 
   return (
     <div className="app">

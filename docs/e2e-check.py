@@ -3,6 +3,7 @@ Requiere Docker (base), API en :4010 y portal en :3000. REINICIA los datos del n
 """
 import base64
 import os
+import re
 import subprocess
 import sys
 import traceback
@@ -504,11 +505,139 @@ def run(viewport, label):
                     page.get_by_role("link", name=label).click()
                 assert d.value.suggested_filename.endswith(ext), d.value.suggested_filename
 
+        # ---------- Almacén (venta de productos, cuentas aparte de las reparaciones) ----------
+        pesos = lambda t: int("".join(ch for ch in t if ch.isdigit()) or "0") * (-1 if "-" in t else 1)  # noqa: E731
+
+        @step(S("Almacén: escanear el código agrega el producto y cobrar descuenta el inventario"))
+        def _():
+            page.goto(f"{BASE}/almacen")
+            page.wait_for_selector("#scan")
+            page.fill("#scan", "036000291452")  # el lector teclea el código y Enter
+            page.press("#scan", "Enter")
+            expect(page.locator(".cart-line")).to_have_count(1)
+            expect(page.locator(".cart-line")).to_contain_text("Pilas AA x4")
+            page.get_by_role("button", name="Uno más").click()
+            expect(page.locator(".cart-line input[aria-label=Cantidad]")).to_have_value("2")
+            page.get_by_role("button", name="Transferencia").click()
+            axe_check(page, "almacén con una venta en curso")
+            page.locator("button.big").click()
+            expect(page.locator(".sale-done")).to_contain_text("V-0005")
+            expect(page.locator(".sale-done")).to_contain_text("Transferencia")
+            expect(page.locator(".cart-line")).to_have_count(0)
+            page.goto(f"{BASE}/almacen/productos")
+            page.fill("#product-search", "pilas")
+            expect(page.locator(".product-row")).to_have_count(1)
+            expect(page.locator(".product-row")).to_contain_text("24 en bodega")  # 30 − 4 vendidas en la demo − 2
+
+        @step(S("Almacén: buscar por nombre y no deja vender más de lo que hay"))
+        def _():
+            page.goto(f"{BASE}/almacen")
+            page.wait_for_selector("#scan")
+            page.fill("#scan", "hdmi")
+            page.press("#scan", "Enter")
+            expect(page.locator(".cart-line")).to_contain_text("Cable HDMI 2 m")
+            page.fill(".cart-line input[aria-label=Cantidad]", "5")
+            expect(page.locator(".cart-line .warn")).to_contain_text("Solo hay 3")
+            expect(page.locator("button.big")).to_be_disabled()
+            page.fill("#scan", "no-existe-esto")
+            page.press("#scan", "Enter")
+            expect(page.locator(".error[role=alert]")).to_contain_text("No hay productos")
+            page.get_by_role("button", name="Vaciar la venta").click()
+            expect(page.locator(".cart-line")).to_have_count(0)
+
+        @step(S("Almacén: dos escaneos seguidos (sin esperar respuesta) entran los dos"))
+        def _():
+            page.goto(f"{BASE}/almacen")
+            page.wait_for_selector("#scan")
+            for code in ["036000291452", "HDMI-2M", "036000291452"]:
+                page.fill("#scan", code)
+                page.press("#scan", "Enter")
+            expect(page.locator(".cart-line")).to_have_count(2)
+            expect(page.locator(".cart-line", has_text="Pilas AA x4").locator("input[aria-label=Cantidad]")).to_have_value("2")
+            page.get_by_role("button", name="Vaciar la venta").click()
+
+        @step(S("Almacén: stock bajo se filtra y coincide con la burbuja de la pestaña"))
+        def _():
+            page.goto(f"{BASE}/almacen/productos")
+            page.wait_for_selector(".product-row")
+            page.click("button.chip:has-text('Stock bajo')")
+            rows = page.locator(".product-row")
+            expect(rows).to_have_count(2)
+            expect(rows.first).to_contain_text("Cable HDMI 2 m")
+            expect(page.locator(".product-row .stock.out")).to_contain_text("Agotado")
+            nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
+            expect(page.locator(f"{nav} a[href='/almacen'] .pill")).to_have_text("2")
+            axe_check(page, "productos con stock bajo")
+
+        @step(S("Almacén: registrar un producto sin código le genera uno con su etiqueta; entrada y ajuste mueven el stock"))
+        def _():
+            page.goto(f"{BASE}/almacen/productos")
+            page.wait_for_selector("h1")
+            page.get_by_role("button", name="+ Nuevo producto").click()
+            page.fill("input[name=name]", "Memoria USB 32 GB")
+            page.fill("input[name=price]", "25000")
+            page.fill("input[name=cost]", "11000")
+            page.fill("input[name=stock]", "5")
+            axe_check(page, "formulario de producto nuevo")
+            page.get_by_role("button", name="Guardar producto").click()
+            page.wait_for_url(re.compile(r"/almacen/productos/[^/?]+\?nuevo=1$"))
+            expect(page.locator(".notice")).to_contain_text("Producto registrado")
+            code = page.locator(".facts dd").first.inner_text().strip()
+            assert len(code) == 13 and code.startswith("2") and code.isdigit(), code
+            expect(page.locator("img.barcode")).to_be_visible()
+            page.wait_for_function("() => document.querySelector('img.barcode').naturalWidth > 0")
+            axe_check(page, "detalle del producto")
+            page.fill("input[name=quantity]", "5")
+            page.fill("input[name=unitCost]", "13000")
+            page.get_by_role("button", name="Registrar entrada").click()
+            expect(page.locator(".notice")).to_contain_text("Entrada registrada")
+            expect(page.locator("section[aria-label=Resumen] .stock")).to_have_text("10 en bodega")
+            expect(page.locator(".muted", has_text="Costo $").first).to_contain_text("12.000")  # promedio de 11.000 y 13.000
+            page.get_by_role("button", name="Ajuste", exact=True).click()
+            page.fill("input[name=quantity]", "-1")
+            page.fill("input[name=note]", "Conteo físico")
+            page.get_by_role("button", name="Registrar ajuste").click()
+            expect(page.locator(".notice")).to_contain_text("Ajuste registrado")
+            expect(page.locator("section[aria-label=Resumen] .stock")).to_have_text("9 en bodega")
+            expect(page.locator(".move").first).to_contain_text("Conteo físico")
+
+        @step(S("Almacén: anular una venta la tacha y devuelve las unidades"))
+        def _():
+            page.goto(f"{BASE}/almacen/ventas")
+            page.wait_for_selector(".sale")
+            first = page.locator(".sale").first
+            expect(first).to_contain_text("V-0005")
+            first.get_by_role("button", name="Anular").click()
+            page.fill("input[name=reason]", "Devolución del cliente")
+            axe_check(page, "ventas con anulación abierta")
+            page.get_by_role("button", name="Anular venta").click()
+            expect(page.locator(".notice")).to_contain_text("anulada")
+            expect(page.locator(".sale.voided")).to_have_count(1)
+            page.goto(f"{BASE}/almacen/productos")
+            page.fill("#product-search", "pilas")
+            expect(page.locator(".product-row")).to_contain_text("26 en bodega")
+
+        @step(S("Almacén: el cierre del mes cuadra (ventas − costo = ganancia) y se descarga en Excel y PDF"))
+        def _():
+            page.goto(f"{BASE}/almacen/cierre")
+            page.wait_for_selector(".kpi-main")
+            profit = pesos(page.locator(".kpi-main .value").inner_text())
+            revenue = pesos(page.locator(".kpi-main .split b").nth(0).inner_text())
+            cost = pesos(page.locator(".kpi-main .split b").nth(1).inner_text())
+            assert revenue > 0 and profit == revenue - cost, (revenue, cost, profit)
+            expect(page.locator("table.report tbody tr")).not_to_have_count(0)
+            axe_check(page, "cierre del almacén")
+            for label, ext in [("Excel", ".xlsx"), ("PDF", ".pdf")]:
+                with page.expect_download() as d:
+                    page.get_by_role("link", name=label).click()
+                assert d.value.suggested_filename.startswith("cetronik-almacen-") and d.value.suggested_filename.endswith(ext), d.value.suggested_filename
+
         @step(S("la barra de navegación lleva a cada sección"))
         def _():
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
-            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Recordatorios", "/recordatorios"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos")]:
-                shown = "Avisos" if label == "Recordatorios" and nav == ".tabbar" else label  # nombre corto en la barra del celular
+            short = {"Recordatorios": "Avisos", "Contabilidad": "Cuentas"} if nav == ".tabbar" else {}  # nombres cortos en la barra del celular
+            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Recordatorios", "/recordatorios"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos"), ("Almacén", "/almacen")]:
+                shown = short.get(label, label)
                 page.click(f"{nav} a:has-text('{shown}')")
                 page.wait_for_timeout(400)
                 assert page.url.rstrip("/").endswith(path.rstrip("/")) or (path == "/" and page.url == f"{BASE}/"), (label, page.url)

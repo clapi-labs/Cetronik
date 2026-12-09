@@ -69,3 +69,9 @@ export function formText(form: FormData, name: string): string {
   const v = form.get(name);
   return typeof v === "string" ? v : "";
 }
+
+export const PAYMENT_LABEL: Record<"CASH" | "TRANSFER" | "CARD" | "OTHER", string> = { CASH: "Efectivo", TRANSFER: "Transferencia", CARD: "Tarjeta", OTHER: "Otro" };
+/** Número visible de una venta de productos: V-0001. */
+export const saleLabel = (n: number) => `V-${String(n).padStart(4, "0")}`;
+/** Pesos escritos por la persona ("$ 12.500", "12500") a entero; NaN si no hay dígitos. */
+export const parsePesos = (s: string) => (/\d/.test(s) ? Number(s.replace(/\D/g, "")) : NaN);

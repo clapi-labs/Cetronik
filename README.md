@@ -30,6 +30,8 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 - **Recordatorios** (`/recordatorios`): tareas de seguimiento (cotización sin respuesta, equipo sin retirar a los 30 y 60 días, reciclaje). Pendientes, Próximos e Historial; desde cada una se escribe por WhatsApp o se llama al cliente y se marca *Ya lo atendí*, *Posponer* o *Descartar*. La burbuja del menú cuenta los pendientes. Todo se gestiona en el portal, no por Telegram.
 
+- **Almacén** (`/almacen`): venta de productos de mostrador, con sus propias cuentas (aparte de las reparaciones). Se vende escaneando el código de barras (lector USB/Bluetooth o la cámara del celular), el inventario se descuenta solo y el *Cierre del mes* da ventas, costo de lo vendido y ganancia, en pantalla, Excel y PDF. Ver [docs/ALMACEN.md](docs/ALMACEN.md).
+
 ## Bot de Telegram
 
 Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). También guarda las **fotos** del equipo (se envían con el código en el pie de foto y se ven y gestionan en el detalle del equipo del portal) y manda **cada mañana desde las 7:00** un resumen de urgentes y equipos por retirar. Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.

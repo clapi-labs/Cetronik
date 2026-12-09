@@ -137,3 +137,66 @@ export interface RemindersResponse {
   counts: { due: number; upcoming: number };
   items: ReminderItem[];
 }
+
+// ---------- Almacén (venta de productos): cuentas aparte de las reparaciones ----------
+export type PaymentMethod = "CASH" | "TRANSFER" | "CARD" | "OTHER";
+
+export interface Product {
+  id: string;
+  code: string;
+  name: string;
+  category: string | null;
+  description: string | null;
+  price: number;
+  cost: number;
+  stock: number;
+  minStock: number;
+  active: boolean;
+  lowStock: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface StockMovement {
+  id: string;
+  kind: "INITIAL" | "PURCHASE" | "SALE" | "VOID" | "ADJUSTMENT";
+  quantity: number;
+  stockAfter: number;
+  unitCost: number | null;
+  note: string | null;
+  at: string;
+  sale: { number: number } | null;
+}
+
+export interface SaleItem {
+  id: string;
+  productId: string;
+  code: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  unitCost: number;
+}
+
+export interface Sale {
+  id: string;
+  number: number;
+  soldAt: string;
+  paymentMethod: PaymentMethod;
+  total: number;
+  totalCost: number;
+  note: string | null;
+  voidedAt: string | null;
+  voidReason: string | null;
+  items: SaleItem[];
+}
+
+export interface StoreReport {
+  range: { from: string; to: string };
+  sales: { count: number; units: number; revenue: number; cost: number; profit: number; margin: number | null };
+  voided: { count: number; total: number };
+  byProduct: { productId: string; code: string; name: string; units: number; revenue: number; cost: number; profit: number }[];
+  byPaymentMethod: { method: PaymentMethod; count: number; total: number }[];
+  daily: { day: string; revenue: number; profit: number }[];
+  inventory: { products: number; units: number; valueAtCost: number; valueAtPrice: number; lowStock: number };
+}

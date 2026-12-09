@@ -12,6 +12,7 @@ El recorrido del navegador (`docs/e2e-check.py`, job `e2e` del CI) pasa **axe-co
 | Equipos, detalle del equipo, Chats, Recordatorios, Contabilidad, Gastos | `accesibilidad: cada pantalla…` |
 | Menú del negocio abierto, formulario de gastos con error, Recordatorios con «Posponer» abierto, visor de fotos abierto | `accesibilidad: estados interactivos…` |
 | Detalle del equipo con su sección de Recordatorios | `equipo: la sección Recordatorios…` |
+| Almacén: venta en curso, productos con stock bajo, formulario de producto nuevo, detalle del producto, ventas con la anulación abierta y cierre del mes | pasos `Almacén: …` |
 
 Cada violación sale en el mensaje del paso con la regla, el nivel, cuántos elementos y el primer selector. Se comprobó que el detector **sí** falla: un texto de bajo contraste y un botón sin nombre dan `color-contrast` (serio) y `button-name` (crítico).
 
@@ -27,6 +28,7 @@ Con un lector de pantalla real (NVDA en Windows con Chrome, o TalkBack/VoiceOver
 - [ ] **Lista de Equipos**: cada tarjeta se lee como un enlace con código, equipo, cliente y estado; los filtros dicen si están activos («pulsado»).
 - [ ] **Detalle del equipo**: el orden de lectura coincide con el visual; el visor de fotos atrapa el foco, se cierra con Escape y devuelve el foco a la miniatura; los botones de confirmación («Sí, borrar») se anuncian.
 - [ ] **Recordatorios** (pestaña y detalle del equipo): «Ya lo atendí», «Posponer» y «Descartar» se distinguen por su texto, y el resultado de cada acción se anuncia.
+- [ ] **Almacén · Vender**: al escanear o agregar un producto se anuncia «Agregado: …»; cada renglón dice de qué producto son la cantidad y el precio; «Cobrar» anuncia la venta registrada.
 - [ ] Todo se puede hacer **solo con teclado**, con el foco siempre visible.
 
 Anota aquí la fecha, el lector usado y lo que se encontró.
