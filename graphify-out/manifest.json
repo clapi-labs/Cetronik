@@ -1,8 +1,8 @@
 {
   "apps/api/package.json": {
-    "mtime": 1796790122.10831,
-    "ast_hash": "2ac08652099f7bc0043ca7a752b8d945",
-    "semantic_hash": "2ac08652099f7bc0043ca7a752b8d945"
+    "mtime": 1796851795.44231,
+    "ast_hash": "66e0b63377e21a8fec50785c53b070e6",
+    "semantic_hash": ""
   },
   "apps/api/src/domain/businessHours.ts": {
     "mtime": 1796243058.956225,
@@ -290,9 +290,9 @@
     "semantic_hash": "ce8bb776fceed46672fa9d173c3afd8d"
   },
   "apps/api/vitest.config.ts": {
-    "mtime": 1796844814.6705317,
-    "ast_hash": "0a8be530df6d01fa6e1be9a96c8d890c",
-    "semantic_hash": "0a8be530df6d01fa6e1be9a96c8d890c"
+    "mtime": 1796851752.385578,
+    "ast_hash": "1ecd77ec5fe889426b619002c48c2b12",
+    "semantic_hash": ""
   },
   "eslint.config.mjs": {
     "mtime": 1796263629.0765412,
@@ -405,9 +405,9 @@
     "semantic_hash": "e1283dbb40a0f4f158425a033a00a607"
   },
   "docs/SECURITY_CONTROLS.md": {
-    "mtime": 1796848391.399107,
-    "ast_hash": "68c383a44a4f4d60de2257058bf54f28",
-    "semantic_hash": "68c383a44a4f4d60de2257058bf54f28"
+    "mtime": 1796848543.0342126,
+    "ast_hash": "394ccda0985923de0d33a283d700dee1",
+    "semantic_hash": ""
   },
   "docs/THREAT_MODEL.md": {
     "mtime": 1796806517.528421,
@@ -843,5 +843,10 @@
     "mtime": 1796806170.753632,
     "ast_hash": "5bce456b10e69b8c2d9a8b885d8191bd",
     "semantic_hash": "5bce456b10e69b8c2d9a8b885d8191bd"
+  },
+  "apps/api/tsconfig.build.json": {
+    "mtime": 1796851795.4243102,
+    "ast_hash": "997ecffb0ddde0ac7975cd3620a17faf",
+    "semantic_hash": ""
   }
 }
