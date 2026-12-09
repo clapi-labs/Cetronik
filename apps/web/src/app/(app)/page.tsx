@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { useApi } from "@/lib/useApi";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiList, ApiError } from "@/lib/api";
 import { daysLabel, daysSince, money, phoneLabel, STAGES, type Stage } from "@/lib/format";
 import type { OrderSummary } from "@/lib/types";
 import { Camera } from "lucide-react";
@@ -9,6 +10,56 @@ import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components
 import { photoSrc } from "@/components/Photos";
 
 type Filter = "all" | "urgent" | Stage | "closed";
+
+/**
+ * Carga la lista de equipos de a páginas: lo abierto viene completo; entregados y búsquedas, de a 100 con «Ver más».
+ * Si dos cargas se cruzan, solo cuenta la última pedida.
+ */
+function usePagedOrders(path: string) {
+  const router = useRouter();
+  const [state, setState] = useState<{ path: string; items: OrderSummary[]; total: number } | null>(null);
+  const [failure, setFailure] = useState<{ path: string; message: string } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const latest = useRef(0);
+
+  const fetchPage = useCallback(
+    async (offset: number) => {
+      const mine = ++latest.current;
+      setLoading(true);
+      try {
+        const page = await apiList<OrderSummary>(offset ? `${path}${path.includes("?") ? "&" : "?"}offset=${offset}` : path);
+        if (mine !== latest.current) return;
+        setState((prev) => ({ path, total: page.total, items: offset && prev?.path === path ? [...prev.items, ...page.items] : page.items }));
+        setFailure(null);
+      } catch (e) {
+        if (mine !== latest.current) return;
+        if (e instanceof ApiError && e.status === 401) router.replace("/login");
+        else setFailure({ path, message: e instanceof Error ? e.message : "Ocurrió un error" });
+      } finally {
+        if (mine === latest.current) setLoading(false);
+      }
+    },
+    [path, router],
+  );
+  // Al desmontar o cambiar de path, lo que esté en vuelo se descarta.
+  const discardInFlight = useCallback(() => {
+    latest.current++;
+  }, []);
+  useEffect(() => {
+    void fetchPage(0);
+    return discardInFlight;
+  }, [fetchPage, discardInFlight]);
+
+  const current = state?.path === path ? state : null;
+  return {
+    data: current?.items ?? null,
+    total: current?.total ?? 0,
+    error: failure?.path === path ? failure.message : null,
+    loading,
+    reload: () => fetchPage(0),
+    more: () => fetchPage(current?.items.length ?? 0),
+  };
+}
 
 export default function EquiposPage() {
   const [text, setText] = useState("");
@@ -22,7 +73,7 @@ export default function EquiposPage() {
   }, [text]);
 
   const path = query ? `/orders?q=${encodeURIComponent(query)}` : filter === "closed" ? "/orders?status=DELIVERED" : "/orders";
-  const { data, error, loading, reload } = useApi<OrderSummary[]>(path);
+  const { data, total, error, loading, reload, more } = usePagedOrders(path);
 
   const visible = useMemo(() => {
     if (!data) return [];
@@ -87,13 +138,19 @@ export default function EquiposPage() {
           <p className="empty">{query ? "No se encontró ningún equipo con esa búsqueda." : "No hay equipos en esta etapa."}</p>
         )}
 
+        {data && total > data.length && (
+          <p className="muted" style={{ fontSize: "0.85rem" }} role="status">
+            Mostrando {data.length} de {total}
+          </p>
+        )}
+
         {visible.map((o) => (
           <Link key={o.id} href={`/equipos/${o.id}`} className={`card order${o.urgency === "OVERDUE" || o.urgency === "TODAY" ? " hot" : o.urgency === "SOON" ? " soon" : ""}`}>
             <div className="head2">
               <Tape code={o.code} />
               {o.coverPhotoId && (
                 // eslint-disable-next-line @next/next/no-img-element -- la foto sale de la API con la sesión; el optimizador de Next no puede pedirla
-                <img className="order-cover" src={photoSrc(o.coverPhotoId)} alt={`Foto del equipo ${o.code}`} loading="lazy" decoding="async" />
+                <img className="order-cover" src={photoSrc(o.coverPhotoId, true)} alt={`Foto del equipo ${o.code}`} loading="lazy" decoding="async" />
               )}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="title">
@@ -121,6 +178,12 @@ export default function EquiposPage() {
             </div>
           </Link>
         ))}
+
+        {data && total > data.length && (
+          <button className="btn ghost" disabled={loading} onClick={more}>
+            {loading ? "Cargando…" : `Ver más (${total - data.length} restantes)`}
+          </button>
+        )}
       </div>
     </>
   );

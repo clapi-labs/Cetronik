@@ -52,7 +52,7 @@ describe("sesión", () => {
   });
   it("rechaza clave incorrecta y usuario inexistente con el mismo mensaje", async () => {
     const bad = await login(userA, "otra-clave");
-    const none = await login("no_existe", "clave-segura-123");
+    const none = await login(`no_existe_${suffix}`, "clave-segura-123");
     expect(bad.statusCode).toBe(401);
     expect(none.statusCode).toBe(401);
     expect(bad.json().error).toBe(none.json().error);
@@ -72,7 +72,7 @@ describe("sesión", () => {
   it("limita los intentos de login por IP", async () => {
     const codes: number[] = [];
     // Usuarios distintos desde la misma IP: solo actúa el límite por IP (8 por minuto).
-    for (let i = 0; i < 12; i++) codes.push((await login(`fuerza_ip_${i}`, "x", "10.9.9.9")).statusCode);
+    for (let i = 0; i < 12; i++) codes.push((await login(`fuerza_ip_${suffix}_${i}`, "x", "10.9.9.9")).statusCode);
     expect(codes.slice(0, 8).every((c) => c === 401)).toBe(true);
     expect(codes.slice(8).every((c) => c === 429)).toBe(true);
     // Y desde otra IP distinta el acceso legítimo sigue funcionando.

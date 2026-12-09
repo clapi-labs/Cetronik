@@ -6,6 +6,7 @@ import { registerWebhooks } from "./webhooks/routes.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
 import { sendMorningDigests } from "./services/digest.js";
 import { runRetention } from "./services/privacy.js";
+import { Watchdog } from "./services/watchdog.js";
 import { createTelegramApi, isBotToken } from "./bot/telegram.js";
 
 const config = loadConfig();
@@ -29,6 +30,15 @@ const digestTimer = telegramApi
   ? setInterval(() => void sendMorningDigests(prisma, telegramApi, new Date(), (m) => app.log.warn(m)).catch((e: unknown) => app.log.error(e)), 60_000)
   : null;
 
+// Vigilante: cada minuto comprueba la base y el resumen de la mañana, y avisa por Telegram a quien administra.
+// Sin ALERT_TELEGRAM_CHAT_ID (o sin bot) el aviso queda solo en los logs.
+const alertTo = config.ALERT_TELEGRAM_CHAT_ID;
+const watchdog = new Watchdog(prisma, async (message) => {
+  app.log.error(message);
+  if (telegramApi && alertTo) await telegramApi.send(alertTo, message);
+});
+const watchdogTimer = setInterval(() => void watchdog.check().catch((e: unknown) => app.log.error(e)), 60_000);
+
 // Conservación de datos (Ley 1581): al arrancar y cada 6 horas se anonimizan los clientes cuyo plazo venció.
 const retention = () => void runRetention(prisma, new Date(), (m) => app.log.info(m)).catch((e: unknown) => app.log.error(e));
 retention();
@@ -36,6 +46,7 @@ const retentionTimer = setInterval(retention, 6 * 3_600_000);
 
 const shutdown = async () => {
   clearInterval(retentionTimer);
+  clearInterval(watchdogTimer);
   if (digestTimer) clearInterval(digestTimer);
   await app.close();
   await prisma.$disconnect();

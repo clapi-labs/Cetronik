@@ -1,49 +1,52 @@
+import type { PrismaClient } from "@prisma/client";
+
 /**
  * Bloqueo progresivo por usuario, además del límite por IP.
  * Tras FREE_ATTEMPTS fallos seguidos el usuario queda bloqueado 1 minuto; cada fallo extra duplica
  * la espera hasta MAX_LOCK_MS. Un login correcto lo reinicia. Nunca bloquea para siempre, para que un
  * atacante no pueda dejar al dueño sin acceso más de unos minutos.
  *
- * Vive en memoria: basta con una sola instancia de la API. Si se escala a varias, mover a Postgres o Redis.
+ * Vive en Postgres (tabla LoginAttempt): reiniciar la API no libera a un usuario bloqueado y varias instancias
+ * comparten el mismo contador. El incremento es atómico en la base, así que intentos simultáneos no se pierden.
  */
 export const FREE_ATTEMPTS = 5;
 const BASE_LOCK_MS = 60_000;
 export const MAX_LOCK_MS = 15 * 60_000;
 const FORGET_AFTER_MS = 60 * 60_000; // un usuario sin fallos en una hora se olvida
-const MAX_ENTRIES = 10_000;
+const PRUNE_CHANCE = 0.02; // limpieza de filas viejas en 1 de cada ~50 fallos
 
-interface Entry {
-  fails: number;
-  lockedUntil: number;
-  lastFail: number;
-}
+export const lockFor = (fails: number) => (fails >= FREE_ATTEMPTS ? Math.min(MAX_LOCK_MS, BASE_LOCK_MS * 2 ** Math.min(fails - FREE_ATTEMPTS, 20)) : 0);
 
 export class LoginThrottle {
-  private entries = new Map<string, Entry>();
+  constructor(private readonly prisma: PrismaClient) {}
 
   /** Milisegundos que faltan para poder intentar de nuevo; 0 si puede intentar ya. */
-  retryAfter(username: string, now = Date.now()): number {
-    const e = this.entries.get(username);
-    return e ? Math.max(0, e.lockedUntil - now) : 0;
+  async retryAfter(username: string, now = Date.now()): Promise<number> {
+    const e = await this.prisma.loginAttempt.findUnique({ where: { username }, select: { lockedUntil: true } });
+    return e ? Math.max(0, e.lockedUntil.getTime() - now) : 0;
   }
 
-  fail(username: string, now = Date.now()): void {
-    this.prune(now);
-    const e = this.entries.get(username) ?? { fails: 0, lockedUntil: 0, lastFail: 0 };
-    e.fails += 1;
-    e.lastFail = now;
-    if (e.fails >= FREE_ATTEMPTS) {
-      e.lockedUntil = now + Math.min(MAX_LOCK_MS, BASE_LOCK_MS * 2 ** (e.fails - FREE_ATTEMPTS));
-    }
-    this.entries.set(username, e);
+  async fail(username: string, now = Date.now()): Promise<void> {
+    const at = new Date(now);
+    // Los fallos de más de una hora atrás ya no cuentan: la fila parte de cero.
+    const stale = new Date(now - FORGET_AFTER_MS);
+    await this.prisma.loginAttempt.updateMany({ where: { username, lastFail: { lt: stale }, lockedUntil: { lt: at } }, data: { fails: 0 } });
+    const row = await this.prisma.loginAttempt.upsert({
+      where: { username },
+      create: { username, fails: 1, lastFail: at },
+      update: { fails: { increment: 1 }, lastFail: at },
+      select: { fails: true },
+    });
+    const lock = lockFor(row.fails);
+    if (lock) await this.prisma.loginAttempt.update({ where: { username }, data: { lockedUntil: new Date(now + lock) } });
+    if (Math.random() < PRUNE_CHANCE) await this.prune(now);
   }
 
-  succeed(username: string): void {
-    this.entries.delete(username);
+  async succeed(username: string): Promise<void> {
+    await this.prisma.loginAttempt.deleteMany({ where: { username } });
   }
 
-  private prune(now: number) {
-    if (this.entries.size < MAX_ENTRIES) return;
-    for (const [k, e] of this.entries) if (now - e.lastFail > FORGET_AFTER_MS && e.lockedUntil < now) this.entries.delete(k);
+  private async prune(now: number) {
+    await this.prisma.loginAttempt.deleteMany({ where: { lastFail: { lt: new Date(now - FORGET_AFTER_MS) }, lockedUntil: { lt: new Date(now) } } });
   }
 }

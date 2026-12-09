@@ -1,4 +1,5 @@
 "use client";
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
 import { addDays, money, todayBogota } from "@/lib/format";
@@ -69,6 +70,16 @@ export default function ContabilidadPage() {
               Hasta
               <input className="input" type="date" value={custom.to} min={custom.from} max={today} onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
             </label>
+          </div>
+        )}
+        {valid && (
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <span className="muted" style={{ fontSize: "0.85rem" }}>Para el contador:</span>
+            {(["xlsx", "pdf"] as const).map((f) => (
+              <a key={f} className="btn small ghost" href={`/api/dashboard/export?format=${f}&from=${range.from}&to=${range.to}`} download>
+                <Download size={14} aria-hidden /> {f === "xlsx" ? "Excel" : "PDF"}
+              </a>
+            ))}
           </div>
         )}
         {!valid && <ErrorBox message="La fecha inicial no puede ser posterior a la final." />}

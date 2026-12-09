@@ -58,7 +58,7 @@ Estado observado: plan **free**, repositorio **privado**, *forks* desactivados, 
 
 ## 4. Backups
 
-Pendiente para la fase 5, cuando se elija dónde desplegar. Requisitos:
+Implementado en `scripts/ops/` (guía en [ops/BACKUPS.md](ops/BACKUPS.md), despliegue en [ops/DEPLOY.md](ops/DEPLOY.md)): respaldo cifrado con AES-256 (`openssl`, no `age`), retención de 7 diarios y 4 semanales (más corta que la de la tabla: así los datos de un cliente anonimizado salen de los respaldos en ≤ 4 semanas), prueba de restauración automatizada en el CI y avisos por Telegram. **Falta lo que depende del servidor**: programarlo, guardar la clave fuera de él y elegir el destino externo. Requisitos originales:
 
 | Control | Estado |
 |---|---|

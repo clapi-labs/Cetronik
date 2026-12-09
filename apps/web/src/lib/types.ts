@@ -35,6 +35,7 @@ export interface OrderPhoto {
 }
 
 export interface OrderDetail {
+  reminders: ReminderItem[];
   id: string;
   code: string;
   status: Status;

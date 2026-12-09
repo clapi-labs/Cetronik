@@ -192,6 +192,20 @@ describe("autenticación: variantes", () => {
   });
 });
 
+describe("sesión deslizante", () => {
+  it("renueva la cookie una vez al día de uso y no en cada petición", async () => {
+    const b = await biz("desliza");
+    const user = await prisma.user.findUniqueOrThrow({ where: { username: b.user } });
+    const old = createSession({ uid: user.id, tid: user.tenantId, sv: user.sessionVersion }, SECRET, Date.now() - 3 * 86_400_000); // emitida hace 3 días
+    const r = await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: `${SESSION_COOKIE}=${old}` }, remoteAddress: b.ip });
+    expect(r.statusCode).toBe(200);
+    expect(r.cookies.map((c) => c.name)).toContain(SESSION_COOKIE);
+    const fresh = await app.inject({ method: "GET", url: "/auth/me", headers: { cookie: b.cookie }, remoteAddress: b.ip });
+    expect(fresh.statusCode).toBe(200);
+    expect(fresh.cookies).toHaveLength(0); // recién emitida: no se renueva
+  });
+});
+
 describe("órdenes: listado, filtros y búsqueda", () => {
   let b: Biz;
   const ids: Record<string, string> = {};
@@ -265,6 +279,50 @@ describe("órdenes: listado, filtros y búsqueda", () => {
     expect(r.events.length).toBeGreaterThan(0);
     expect(Array.isArray(r.payments)).toBe(true);
     expect((await call(b, "GET", "/orders/no-existe")).statusCode).toBe(404);
+  });
+});
+
+describe("órdenes: más de 100 equipos", () => {
+  let b: Biz;
+  let oldUrgent = "";
+  beforeAll(async () => {
+    b = await biz("muchos");
+    const make = (i: number) =>
+      createOrder(prisma, { tenantId: b.tenantId, customer: { fullName: `Cliente Numero${i} Apellido`, phone: `31${String(10000000 + i)}` }, device: dev() });
+    // El primero (el más antiguo) es urgente; el resto, 149 más, llegan después.
+    const first = await make(0);
+    await prisma.order.update({ where: { id: first.id }, data: { neededBy: new Date(`${dayFromNow(-2)}T00:00:00Z`), receivedAt: new Date(Date.now() - 40 * 86_400_000) } });
+    oldUrgent = first.id;
+    for (let i = 1; i < 150; i++) await make(i);
+    // 120 entregados para paginar.
+    const done = await prisma.order.findMany({ where: { tenantId: b.tenantId, id: { not: oldUrgent } }, take: 120, orderBy: { receivedAt: "asc" }, select: { id: true } });
+    await prisma.order.updateMany({ where: { id: { in: done.map((d) => d.id) } }, data: { status: "DELIVERED", finishedAt: new Date() } });
+  }, 120_000);
+
+  it("los equipos abiertos aparecen completos, con el urgente antiguo primero", async () => {
+    const r = await call(b, "GET", "/orders");
+    const rows = r.json<{ id: string; urgency: string | null }[]>();
+    expect(rows).toHaveLength(30); // 150 − 120 entregados
+    expect(rows[0]!.id).toBe(oldUrgent);
+    expect(rows[0]!.urgency).toBe("OVERDUE");
+    expect(r.headers["x-total-count"]).toBe("30");
+  });
+
+  it("entregados: de a 100 con total y se llega hasta el más antiguo", async () => {
+    const p1 = await call(b, "GET", "/orders?status=DELIVERED");
+    expect(p1.json()).toHaveLength(100);
+    expect(p1.headers["x-total-count"]).toBe("120");
+    const p2 = await call(b, "GET", "/orders?status=DELIVERED&offset=100");
+    expect(p2.json()).toHaveLength(20);
+    const ids = [...p1.json<{ id: string }[]>(), ...p2.json<{ id: string }[]>()].map((o) => o.id);
+    expect(new Set(ids).size).toBe(120); // sin repetidos ni huecos entre páginas
+    expect((await call(b, "GET", "/orders?status=DELIVERED&offset=-1")).statusCode).toBe(400);
+  });
+
+  it("una búsqueda también pagina y cuenta el total", async () => {
+    const r = await call(b, "GET", "/orders?q=Apellido&limit=10&offset=140");
+    expect(r.json()).toHaveLength(10);
+    expect(r.headers["x-total-count"]).toBe("150");
   });
 });
 

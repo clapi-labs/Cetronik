@@ -92,6 +92,18 @@ export async function listReminders(prisma: PrismaClient, tenantId: string, view
   return { counts, items: done.sort((a, b) => when(b) - when(a)).slice(0, 100).map((r) => toItem(r, now)) };
 }
 
+/** Todo lo programado para un equipo: pendientes (vencidos y próximos, uno por tipo) y luego los atendidos o descartados. */
+export async function listOrderReminders(prisma: PrismaClient, tenantId: string, orderId: string, now = new Date()): Promise<ReminderItem[]> {
+  const rows = await prisma.reminder.findMany({ where: { orderId, order: { tenantId } }, include: INCLUDE });
+  const pending = rows.filter((r) => !r.sentAt && !r.cancelledAt);
+  const byDue = (a: Row, b: Row) => a.dueAt.getTime() - b.dueAt.getTime();
+  const due = onePerOrderAndKind(pending.filter((r) => r.dueAt <= now), "latest").sort(byDue);
+  const upcoming = onePerOrderAndKind(pending.filter((r) => r.dueAt > now), "earliest").sort(byDue);
+  const when = (r: Row) => (r.sentAt ?? r.cancelledAt ?? r.dueAt).getTime();
+  const done = rows.filter((r) => r.sentAt || r.cancelledAt).sort((a, b) => when(b) - when(a));
+  return [...due, ...upcoming, ...done].map((r) => toItem(r, now));
+}
+
 export async function countDueReminders(prisma: PrismaClient, tenantId: string, now = new Date()): Promise<number> {
   const rows = await prisma.reminder.findMany({ where: { ...pendingOf(tenantId), dueAt: { lte: now } }, select: { orderId: true, kind: true } });
   return new Set(rows.map((r) => `${r.orderId}:${r.kind}`)).size;
@@ -103,6 +115,20 @@ async function pendingOrThrow(tx: Prisma.TransactionClient, tenantId: string, id
   if (r.sentAt) throw new DomainError("Este recordatorio ya se atendió");
   if (r.cancelledAt) throw new DomainError("Este recordatorio ya se descartó");
   return r;
+}
+
+/** Orden en que se deben cumplir los recordatorios de retiro de un mismo equipo. */
+const PICKUP_ORDER: ReminderKind[] = ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"];
+
+/** El recordatorio pendiente más próximo de un tipo posterior al dado (null si no hay o el tipo no tiene orden). */
+async function nextReminderOfOrder(tx: Prisma.TransactionClient, orderId: string, kind: ReminderKind) {
+  const at = PICKUP_ORDER.indexOf(kind);
+  if (at < 0) return null;
+  return tx.reminder.findFirst({
+    where: { orderId, kind: { in: PICKUP_ORDER.slice(at + 1) }, sentAt: null, cancelledAt: null },
+    orderBy: { dueAt: "asc" },
+    select: { kind: true, dueAt: true },
+  });
 }
 
 const LABEL: Record<ReminderKind, string> = {
@@ -140,6 +166,11 @@ export async function snoozeReminder(prisma: PrismaClient, tenantId: string, id:
   return prisma.$transaction(async (tx) => {
     const r = await pendingOrThrow(tx, tenantId, id);
     const dueAt = nextBusinessWindow(new Date(Math.max(now.getTime(), r.dueAt.getTime()) + days * DAY_MS));
+    // Los recordatorios de retiro van en orden (30 días, aviso final, reciclaje): uno no puede pasar al que le sigue.
+    const next = await nextReminderOfOrder(tx, r.orderId, r.kind);
+    if (next && dueAt >= next.dueAt) {
+      throw new DomainError(`No se puede posponer hasta esa fecha: pasaría el siguiente recordatorio (${LABEL[next.kind]}). Pospón primero ese o elige menos días.`);
+    }
     // Los vencidos anteriores del mismo equipo y tipo quedan reemplazados por este, para que no reaparezcan.
     await tx.reminder.updateMany({ where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lt: r.dueAt }, id: { not: id } }, data: { cancelledAt: now } });
     await tx.reminder.update({ where: { id }, data: { dueAt } });

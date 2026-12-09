@@ -3,6 +3,8 @@ const API_URL = process.env.API_URL ?? "http://127.0.0.1:4010";
 
 export default {
   poweredByHeader: false,
+  // Solo en la imagen de Docker (NEXT_OUTPUT=standalone): un servidor mínimo con lo estrictamente necesario.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" } : {}),
   // El indicador flotante del modo desarrollo se queda sobre la pestaña "Equipos" en el celular y tapa los toques.
   devIndicators: false,
   // El navegador solo habla con este origen; así la cookie de sesión es del mismo sitio.

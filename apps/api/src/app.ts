@@ -2,8 +2,8 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { PrismaClient, Prisma } from "@prisma/client";
-import { completeReminder, countDueReminders, dismissReminder, listReminders, snoozeReminder } from "./services/reminders.js";
-import { addPhoto, deletePhoto, getPhoto, listPhotos } from "./services/photos.js";
+import { completeReminder, countDueReminders, dismissReminder, listOrderReminders, listReminders, snoozeReminder } from "./services/reminders.js";
+import { addPhoto, deletePhoto, getPhoto, getPhotoThumb, listPhotos } from "./services/photos.js";
 import { z } from "zod";
 import type { Config } from "./config.js";
 import { hashPassword, MAX_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./auth/password.js";
@@ -15,6 +15,10 @@ import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urge
 import { setNeededBy, updateOrder } from "./services/orders.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
 import { DomainError, NotFoundError } from "./errors.js";
+import { buildReport, reportFileName } from "./export/report.js";
+import { reportToXlsx } from "./export/xlsx.js";
+import { reportToPdf } from "./export/pdf.js";
+import { dbIsUp } from "./services/watchdog.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
 // Los errores de validación que ve Daniel salen en español.
@@ -43,8 +47,17 @@ export async function buildApp(
   config: Pick<Config, "SESSION_SECRET" | "NODE_ENV"> & Partial<Pick<Config, "TRUST_PROXY">>,
 ): Promise<FastifyInstance> {
   const trustProxy = config.TRUST_PROXY?.split(",").map((ip) => ip.trim()).filter(Boolean);
-  const app = Fastify({ logger: config.NODE_ENV !== "test", trustProxy: trustProxy?.length ? trustProxy : false });
-  const throttle = new LoginThrottle();
+  const app = Fastify({
+    logger:
+      config.NODE_ENV === "test"
+        ? false
+        : {
+            // Los logs nunca llevan la consulta de la URL (búsquedas por nombre o celular) ni encabezados (cookie de sesión).
+            serializers: { req: (req) => ({ method: req.method, url: req.url?.split("?")[0], remoteAddress: req.ip }) },
+          },
+    trustProxy: trustProxy?.length ? trustProxy : false,
+  });
+  const throttle = new LoginThrottle(prisma);
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
 
@@ -63,7 +76,7 @@ export async function buildApp(
     if (SAFE_METHODS.has(req.method) || req.url.startsWith("/webhooks/")) return;
     const site = req.headers["sec-fetch-site"];
     if (typeof site === "string" && site !== "same-origin" && site !== "none") {
-      req.log.warn({ site, url: req.url }, "petición de otro sitio rechazada");
+      req.log.warn({ site, url: req.url.split("?")[0] }, "petición de otro sitio rechazada");
       return reply.code(403).send({ error: "Origen no permitido" });
     }
   });
@@ -96,7 +109,11 @@ export async function buildApp(
     return req.session;
   };
 
-  app.get("/health", () => ({ ok: true }));
+  // Chequeo de salud: 200 solo si la base responde; si no, 503 para que el monitor (o el balanceador) lo vea.
+  app.get("/health", async (_req, reply) => {
+    if (await dbIsUp(prisma)) return { ok: true };
+    return reply.code(503).send({ ok: false });
+  });
 
   // ---------- Autenticación ----------
   const setSessionCookie = (reply: FastifyReply, user: { id: string; tenantId: string; sessionVersion: number }) => {
@@ -116,7 +133,7 @@ export async function buildApp(
     async (req, reply) => {
       const body = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(MAX_PASSWORD_LENGTH) }).parse(req.body);
       const username = body.username.trim().toLowerCase();
-      const wait = throttle.retryAfter(username);
+      const wait = await throttle.retryAfter(username);
       if (wait > 0) {
         const minutes = Math.ceil(wait / 60_000);
         reply.header("Retry-After", Math.ceil(wait / 1000));
@@ -125,11 +142,11 @@ export async function buildApp(
       const user = await prisma.user.findUnique({ where: { username } });
       const ok = await verifyPassword(body.password, user?.passwordHash ?? DUMMY_HASH);
       if (!user || !ok) {
-        throttle.fail(username);
+        await throttle.fail(username);
         req.log.warn({ username, ip: req.ip }, "login fallido");
         return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
       }
-      throttle.succeed(username);
+      await throttle.succeed(username);
       setSessionCookie(reply, user);
       return { username: user.username };
     },
@@ -160,7 +177,7 @@ export async function buildApp(
         .parse(req.body);
       const user = await prisma.user.findUniqueOrThrow({ where: { id: s.uid } });
       if (!(await verifyPassword(body.current, user.passwordHash))) {
-        throttle.fail(user.username);
+        await throttle.fail(user.username);
         return reply.code(400).send({ error: "La contraseña actual no es correcta" });
       }
       const problem = passwordProblem(body.next, user.username);
@@ -175,13 +192,16 @@ export async function buildApp(
     },
   );
 
-  app.get("/auth/me", async (req) => {
+  app.get("/auth/me", async (req, reply) => {
     const s = requireAuth(req);
     const [user, tenant] = await Promise.all([
       prisma.user.findUnique({ where: { id: s.uid }, select: { username: true } }),
       prisma.tenant.findUnique({ where: { id: s.tid }, select: { name: true } }),
     ]);
     if (!user || !tenant) throw Object.assign(new Error("Sesión no válida"), { statusCode: 401 });
+    // Sesión deslizante: quien usa el portal no vuelve a iniciar sesión, y una sesión sin uso vence a los 14 días.
+    // Se renueva como máximo una vez al día, cuando el portal pregunta quién es.
+    if (s.exp - SESSION_TTL_SECONDS < Math.floor(Date.now() / 1000) - 24 * 3600) setSessionCookie(reply, { id: s.uid, tenantId: s.tid, sessionVersion: s.sv });
     return { username: user.username, business: tenant.name };
   });
 
@@ -240,11 +260,22 @@ export async function buildApp(
     return { ...full, ...urgencyFields(full) };
   });
 
-  app.get("/orders", async (req) => {
+  /** Tope de seguridad de la lista de equipos abiertos (son pocos por naturaleza; se traen todos hasta aquí). */
+  const MAX_OPEN_ORDERS = 2000;
+  app.get("/orders", async (req, reply) => {
     const s = requireAuth(req);
     const q = z
-      .object({ status: z.enum(ORDER_STATUSES).optional(), q: z.string().max(80).optional(), limit: z.coerce.number().int().min(1).max(200).default(100) })
+      .object({
+        status: z.enum(ORDER_STATUSES).optional(),
+        q: z.string().max(80).optional(),
+        limit: z.coerce.number().int().min(1).max(200).optional(),
+        offset: z.coerce.number().int().min(0).max(1_000_000).default(0),
+      })
       .parse(req.query);
+    // Lo que está en el local (sin filtro ni búsqueda) se trae completo: un urgente antiguo nunca debe quedar fuera.
+    // Entregados, reciclados y las búsquedas van de a 100 con «Ver más» (offset) y el total en la cabecera X-Total-Count.
+    const openView = !q.status && !q.q?.trim();
+    const take = q.limit ?? (openView ? MAX_OPEN_ORDERS : 100);
 
     const where: Prisma.OrderWhereInput = { tenantId: s.tid };
     if (q.status) where.status = q.status;
@@ -262,17 +293,22 @@ export async function buildApp(
       ];
       if (!q.status) delete where.status; // al buscar se incluyen también los cerrados
     }
-    const orders = await prisma.order.findMany({
-      where,
-      orderBy: { receivedAt: "desc" },
-      take: q.limit,
-      include: {
-        customer: { select: { fullName: true, phone: true } },
-        // Solo el id de la primera foto (miniatura) y cuántas hay: nunca los bytes.
-        attachments: { select: { id: true }, orderBy: { createdAt: "asc" }, take: 1 },
-        _count: { select: { attachments: true } },
-      },
-    });
+    const [total, orders] = await Promise.all([
+      prisma.order.count({ where }),
+      prisma.order.findMany({
+        where,
+        orderBy: [{ receivedAt: "desc" }, { id: "desc" }],
+        take,
+        skip: q.offset,
+        include: {
+          customer: { select: { fullName: true, phone: true } },
+          // Solo el id de la primera foto (miniatura) y cuántas hay: nunca los bytes.
+          attachments: { select: { id: true }, orderBy: { createdAt: "asc" }, take: 1 },
+          _count: { select: { attachments: true } },
+        },
+      }),
+    ]);
+    reply.header("X-Total-Count", total);
     const rows = orders.map((o) => ({
       id: o.id,
       code: o.code,
@@ -310,7 +346,7 @@ export async function buildApp(
       },
     });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    return { ...order, photos: await listPhotos(prisma, s.tid, order.id), ...urgencyFields(order) };
+    return { ...order, photos: await listPhotos(prisma, s.tid, order.id), reminders: await listOrderReminders(prisma, s.tid, order.id), ...urgencyFields(order) };
   });
 
   // ---------- Fotos de los equipos ----------
@@ -333,7 +369,8 @@ export async function buildApp(
   app.get("/photos/:id", async (req, reply) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
-    const photo = await getPhoto(prisma, s.tid, id);
+    const { size } = z.object({ size: z.enum(["thumb", "full"]).default("full") }).parse(req.query);
+    const photo = size === "thumb" ? await getPhotoThumb(prisma, s.tid, id) : await getPhoto(prisma, s.tid, id);
     // El navegador la guarda pero pregunta antes de usarla (`no-cache` + ETag): la sesión y la existencia de la foto
     // se comprueban siempre, así que tras cerrar sesión o borrarla ya no se puede volver a ver, y la respuesta es un 304 liviano.
     const etag = `"${photo.sha256}"`;
@@ -417,15 +454,31 @@ export async function buildApp(
   });
 
   // ---------- Panel contable ----------
-  app.get("/dashboard", async (req) => {
-    const s = requireAuth(req);
-    const today = bogotaDay(new Date());
-    const q = z.object({ from: day.optional(), to: day.optional() }).parse(req.query);
+  /** Rango pedido (por defecto, el mes en curso), validado: fechas reales, en orden y de máximo 400 días. */
+  const dashboardRange = (query: unknown, today: string) => {
+    const q = z.object({ from: day.optional(), to: day.optional() }).parse(query);
     const range = { from: q.from ?? `${today.slice(0, 8)}01`, to: q.to ?? today };
     if (range.from > range.to) throw new DomainError("La fecha inicial no puede ser posterior a la final");
     const spanDays = (startOfBogotaDay(range.to).getTime() - startOfBogotaDay(range.from).getTime()) / 86_400_000;
     if (spanDays > 400) throw new DomainError("El rango máximo es de 400 días");
-    return getDashboard(prisma, s.tid, range);
+    return range;
+  };
+  app.get("/dashboard", async (req) => {
+    const s = requireAuth(req);
+    const today = bogotaDay(new Date());
+    return getDashboard(prisma, s.tid, dashboardRange(req.query, today));
+  });
+
+  // Descarga del periodo para el contador (Excel o PDF): las mismas cifras y los mismos filtros que la pantalla.
+  app.get("/dashboard/export", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const s = requireAuth(req);
+    const { format } = z.object({ format: z.enum(["xlsx", "pdf"]) }).parse(req.query);
+    const report = await buildReport(prisma, s.tid, dashboardRange(req.query, bogotaDay(new Date())));
+    const file = format === "xlsx" ? reportToXlsx(report) : reportToPdf(report);
+    return reply
+      .header("Content-Type", format === "xlsx" ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "application/pdf")
+      .header("Content-Disposition", `attachment; filename="${reportFileName(report, format)}"`)
+      .send(file);
   });
 
   // ---------- Gastos ----------

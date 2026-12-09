@@ -238,6 +238,49 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  backups:
+    name: Respaldos · crear, cifrar y restaurar en una base limpia
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cliente de Postgres 16 (el mismo que el servidor)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      - name: Base con datos y una foto
+        working-directory: apps/api
+        run: |
+          printf 'DATABASE_URL="%s"\nSESSION_SECRET="%s"\nPORT=4010\n' "$DATABASE_URL" "$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" > .env
+          npx prisma generate
+          npx prisma migrate deploy
+          CETRONIK_PASSWORD="clave-real-ci-2026" DEMO_PASSWORD="taller-local-2026" npm run seed -- --demo --reset-demo
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO \"Attachment\"(id, \"orderId\", \"mimeType\", \"sizeBytes\", sha256, data, source) SELECT 'ci-foto', id, 'image/png', 8, 'x', '\x89504e470d0a1a0a', 'PORTAL' FROM \"Order\" LIMIT 1"
+      - name: Respaldar y restaurar (la restauración debe coincidir con la base original)
+        env:
+          BACKUP_DIR: ${{ runner.temp }}/respaldos
+          BACKUP_PASSPHRASE_FILE: ${{ runner.temp }}/clave-respaldo
+        run: |
+          head -c 32 /dev/urandom | base64 > "$BACKUP_PASSPHRASE_FILE"; chmod 600 "$BACKUP_PASSPHRASE_FILE"
+          bash scripts/ops/backup.sh
+          ADMIN_DATABASE_URL="$DATABASE_URL" SOURCE_DATABASE_URL="$DATABASE_URL" bash scripts/ops/restore-test.sh "$(ls -1 "$BACKUP_DIR"/daily/*.dump.enc | head -1)"
+
   # ───────────────────────────── Seguridad ─────────────────────────────
   secrets:
     name: Secretos · gitleaks sobre todo el historial
@@ -378,7 +421,7 @@ jobs:
     name: CI completo
     # Un solo chequeo que resume todos los obligatorios.
     if: always()
-    needs: [lint, api, web, migrations, e2e, secrets, sast, deps, workflows, hygiene, commits]
+    needs: [lint, api, web, migrations, e2e, backups, secrets, sast, deps, workflows, hygiene, commits]
     runs-on: ubuntu-latest
     steps:
       - name: Verificar resultados

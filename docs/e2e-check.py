@@ -15,6 +15,26 @@ DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "taller-local-2026")
 RESULTS = []
 ERRORS = []
 
+# Accesibilidad (WCAG 2.1 AA) con axe-core, el mismo motor que se usó en la auditoría manual. Falla el CI si aparece
+# una violación seria o crítica (contraste, nombre accesible, encabezados, etiquetas…). Se inyecta con evaluate y no
+# con una etiqueta <script>, porque la CSP del portal bloquea los scripts en línea.
+AXE_JS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "node_modules", "axe-core", "axe.min.js")
+AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+
+
+def axe_check(page, where):
+    """Revisa la pantalla tal como está ahora (con lo que haya abierto) y falla con el detalle de cada violación grave."""
+    if not page.evaluate("typeof window.axe !== 'undefined'"):
+        with open(AXE_JS, encoding="utf-8") as f:
+            page.evaluate(f.read())
+    found = page.evaluate(
+        "tags => axe.run(document, { runOnly: { type: 'tag', values: tags }, resultTypes: ['violations'] })"
+        ".then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, count: v.nodes.length, first: v.nodes[0].target.join(' '), help: v.help })))",
+        AXE_TAGS,
+    )
+    serious = [v for v in found if v["impact"] in ("serious", "critical")]
+    assert not serious, f"{where}: " + "; ".join(f"{v['id']} ({v['impact']}, {v['count']}x, {v['first']}): {v['help']}" for v in serious)
+
 
 def step(name):
     def deco(fn):
@@ -49,6 +69,10 @@ def run(viewport, label):
             page.goto(f"{BASE}/")
             page.wait_for_url(f"{BASE}/login")
 
+        @step(S("accesibilidad: el login"))
+        def _():
+            axe_check(page, "login")
+
         @step(S("clave incorrecta muestra error y no entra"))
         def _():
             page.fill("input[name=username]", "demo")
@@ -56,6 +80,7 @@ def run(viewport, label):
             page.click("button.btn")
             expect(page.locator(".error[role=alert]")).to_be_visible()
             assert page.url.endswith("/login")
+            axe_check(page, "login con error")
 
         @step(S("usuario vacío no envía el formulario"))
         def _():
@@ -368,7 +393,7 @@ def run(viewport, label):
             page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
             antes = page.locator(".photo-thumb").count()
             page.set_input_files("input[aria-label='Elegir fotos del equipo']", files=[{"name": "equipo.png", "mimeType": "image/png", "buffer": png}])
-            page.wait_for_function(f"document.querySelectorAll('.photo-thumb').length === {antes + 1}")
+            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes + 1)
             thumb = page.locator(".photo-thumb").last
             thumb.click()
             expect(page.locator(".lightbox")).to_be_visible()
@@ -384,7 +409,7 @@ def run(viewport, label):
             page.locator(".photo-thumb").last.click()
             page.get_by_role("button", name="Borrar").click()
             page.get_by_role("button", name="Sí, borrar").click()
-            page.wait_for_function(f"document.querySelectorAll('.photo-thumb').length === {antes}")
+            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes)
 
         @step(S("Recordatorios: lista los vencidos, atender uno lo saca de Pendientes y queda en el Historial"))
         def _():
@@ -393,9 +418,91 @@ def run(viewport, label):
             before = page.locator(".rem").count()
             assert before >= 1, before
             page.locator(".rem").first.get_by_role("button", name="Ya lo atendí").click()
-            page.wait_for_function(f"document.querySelectorAll('.rem').length === {before - 1}")
+            page.wait_for_function("n => document.querySelectorAll('.rem').length === n", arg=before - 1)
             page.get_by_role("button", name="Historial").click()
             page.wait_for_selector(".rem .state:has-text('Atendido')")
+
+        @step(S("accesibilidad: cada pantalla, sin violaciones serias o críticas (WCAG 2.1 AA)"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            axe_check(page, "Equipos")
+            page.locator(".order").first.click()
+            page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
+            axe_check(page, "detalle del equipo")
+            for path, wait, name in [("/conversaciones", "h1", "Chats"), ("/recordatorios", "h1", "Recordatorios"), ("/contabilidad", ".kpi-main", "Contabilidad"), ("/gastos", "h1", "Gastos")]:
+                page.goto(f"{BASE}{path}")
+                page.wait_for_selector(wait)
+                page.wait_for_timeout(500)
+                axe_check(page, name)
+
+        @step(S("accesibilidad: estados interactivos (menú, formulario con error, Posponer, visor de fotos)"))
+        def _():
+            nav_client = ".head .client" if viewport["width"] < 1024 else ".rail .client"
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            page.click(nav_client)
+            page.wait_for_selector("button:has-text('Cerrar sesión')")
+            axe_check(page, "menú del negocio abierto")
+            page.keyboard.press("Escape")
+            # Formulario de gastos con el error de validación a la vista.
+            page.goto(f"{BASE}/gastos")
+            page.wait_for_selector("h1")
+            page.click("button:has-text('Nuevo')") if page.locator("button:has-text('Nuevo')").count() else page.click("button.btn.accent")
+            page.wait_for_selector("input[name=concept]")
+            page.fill("input[name=concept]", "Prueba accesibilidad")
+            page.fill("input[name=amount]", "abc")
+            page.click("button:has-text('Guardar gasto')")
+            page.wait_for_timeout(500)
+            axe_check(page, "formulario de gastos con error")
+            # Recordatorios con las opciones de «Posponer» abiertas.
+            page.goto(f"{BASE}/recordatorios")
+            page.wait_for_selector(".rem")
+            page.locator(".rem").first.get_by_role("button", name="Posponer").click()
+            axe_check(page, "recordatorios con Posponer abierto")
+            # Visor de fotos abierto (se sube una foto de prueba y se borra al terminar).
+            png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            page.locator(".order").first.click()
+            page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
+            antes = page.locator(".photo-thumb").count()
+            page.set_input_files("input[aria-label='Elegir fotos del equipo']", files=[{"name": "a11y.png", "mimeType": "image/png", "buffer": png}])
+            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes + 1)
+            page.locator(".photo-thumb").last.click()
+            expect(page.locator(".lightbox")).to_be_visible()
+            axe_check(page, "visor de fotos abierto")
+            page.get_by_role("button", name="Borrar").click()
+            page.get_by_role("button", name="Sí, borrar").click()
+            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes)
+
+        @step(S("equipo: la sección Recordatorios se ve y se gestiona desde el detalle"))
+        def _():
+            page.goto(f"{BASE}/recordatorios")
+            page.wait_for_selector(".rem")
+            page.locator(".rem a").first.click()
+            page.wait_for_selector("#rem-title")
+            antes = page.locator(".rem").count()
+            assert antes >= 1, antes
+            axe_check(page, "detalle con recordatorios")
+            page.locator(".rem").first.get_by_role("button", name="Posponer").click()
+            page.locator(".rem").first.get_by_role("button", name="1 día").click()
+            page.wait_for_selector(".rem .state:not(.late)")
+
+        @step(S("Equipos: «Mostrando N de M» y «Ver más» solo aparecen en Entregados con muchos equipos"))
+        def _():
+            page.goto(f"{BASE}/")
+            page.wait_for_selector(".order")
+            assert page.get_by_role("button", name="Ver más").count() == 0  # con pocos equipos no se pagina
+
+        @step(S("Contabilidad: descargar Excel y PDF del periodo"))
+        def _():
+            page.goto(f"{BASE}/contabilidad")
+            page.wait_for_selector(".kpi-main")
+            for label, ext in [("Excel", ".xlsx"), ("PDF", ".pdf")]:
+                with page.expect_download() as d:
+                    page.get_by_role("link", name=label).click()
+                assert d.value.suggested_filename.endswith(ext), d.value.suggested_filename
 
         @step(S("la barra de navegación lleva a cada sección"))
         def _():

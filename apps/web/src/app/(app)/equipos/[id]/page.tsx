@@ -9,6 +9,7 @@ import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, pho
 import type { OrderDetail } from "@/lib/types";
 import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
 import { Photos } from "@/components/Photos";
+import { ReminderRow } from "@/components/Reminders";
 
 const QUOTE_STATUS: Record<string, string> = {
   SENT: "Enviada",
@@ -203,6 +204,15 @@ export default function EquipoPage() {
           </section>
 
           <Photos orderId={o.id} photos={o.photos} onChange={reload} />
+
+          {o.reminders.length > 0 && (
+            <section className="card" aria-labelledby="rem-title">
+              <h2 id="rem-title">Recordatorios</h2>
+              {o.reminders.map((r) => (
+                <ReminderRow key={r.id} r={r} onChanged={reload} showOrder={false} />
+              ))}
+            </section>
+          )}
 
           <section className="card">
             <h2>Dinero</h2>

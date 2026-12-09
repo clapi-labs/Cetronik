@@ -1,0 +1,107 @@
+# Producción (y entorno de pruebas) de Cetronik en un solo servidor con Docker. Ver docs/ops/DEPLOY.md.
+#
+#   Producción:   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#   Pruebas:      docker compose -p cetronik-pruebas -f docker-compose.prod.yml --env-file .env.pruebas up -d --build
+#                 (otro nombre de proyecto = otros contenedores, otra base y otros volúmenes: nunca toca los datos reales)
+#
+# Solo Caddy publica puertos (80 y 443, HTTPS automático). La base y la API viven en una red interna sin salida a internet
+# hacia ellas; de la API solo se reenvía /webhooks/* (Telegram y WhatsApp). Las variables van en el archivo .env.prod, que NO se versiona.
+name: cetronik-prod
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cetronik_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
+      POSTGRES_DB: cetronik
+      PGDATA: /var/lib/postgresql/data/pgdata
+    # La API exige TLS hacia una base que no sea local (src/config.ts): se activa con un certificado propio, que se crea una vez.
+    # sslmode=require cifra la conexión; la red es privada, así que no hace falta una CA.
+    command:
+      - sh
+      - -c
+      - |
+        d=/var/lib/postgresql/data/ssl
+        if [ ! -f $$d/server.crt ]; then
+          mkdir -p $$d && openssl req -new -x509 -days 3650 -nodes -subj /CN=db -keyout $$d/server.key -out $$d/server.crt
+          chown -R postgres:postgres $$d && chmod 600 $$d/server.key
+        fi
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=$$d/server.crt -c ssl_key_file=$$d/server.key
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cetronik_owner -d cetronik"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Aplica las migraciones (solo hacia adelante) y termina. La API no arranca si esto falla.
+  migrate:
+    image: cetronik-migrate:${IMAGE_TAG:-local}
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
+    restart: "no"
+    environment:
+      DATABASE_URL: ${DATABASE_URL_OWNER:?Falta DATABASE_URL_OWNER}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [internal]
+
+  api:
+    image: cetronik-api:${IMAGE_TAG:-local}
+    build: { context: ., dockerfile: apps/api/Dockerfile, target: api }
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL}
+      SESSION_SECRET: ${SESSION_SECRET:?Falta SESSION_SECRET}
+      # La red interna de abajo: la API confía en X-Forwarded-For solo de los contenedores de esa red (el portal), para ver la IP real del cliente.
+      TRUST_PROXY: 172.28.0.0/24
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
+      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [internal]
+
+  web:
+    image: cetronik-web:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { API_URL: "http://api:4010" }
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # El dominio del servicio (p. ej. app.cetronik.co): Caddy le saca y renueva el certificado HTTPS solo.
+      SITE_ADDRESS: ${SITE_ADDRESS:?Falta SITE_ADDRESS}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      web: { condition: service_healthy }
+    networks: [internal, public]
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  public: {}
+
+volumes:
+  dbdata:
+  caddy_data:

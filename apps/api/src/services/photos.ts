@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { type Prisma, type PrismaClient } from "@prisma/client";
 import { DomainError, NotFoundError } from "../errors.js";
+import { makeThumb, shrinkIfLarge } from "./images.js";
 
 /**
  * Fotos de los equipos, guardadas en la base (bytea). Entran por dos lados —el bot de Telegram y el portal— y
@@ -40,6 +41,12 @@ export async function addPhoto(
   if (!mimeType) throw new DomainError("Formato no permitido: solo fotos JPG, PNG o WebP");
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const caption = input.caption?.replace(/\s+/g, " ").trim().slice(0, 200) || null;
+  // Lo pesado (decodificar y reducir) va antes de la transacción, para no tener tomado el candado del equipo mientras tanto.
+  // El sha256 es el de lo que se recibió: un reintento con los mismos bytes sigue detectándose como repetido.
+  const smaller = await shrinkIfLarge(bytes);
+  const stored = smaller ?? bytes;
+  const storedMime: ImageMime = smaller ? "image/jpeg" : mimeType;
+  const thumb = await makeThumb(stored);
 
   return prisma.$transaction(async (tx) => {
     // Un solo guardado a la vez por equipo: el tope no se puede saltar con dos fotos simultáneas.
@@ -49,7 +56,7 @@ export async function addPhoto(
     if (existing) return { photo: existing, duplicate: true, total: count };
     if (count >= MAX_PHOTOS_PER_ORDER) throw new DomainError(`Este equipo ya tiene ${MAX_PHOTOS_PER_ORDER} fotos (el máximo). Borra alguna desde el portal.`);
     const photo = await tx.attachment.create({
-      data: { orderId, mimeType, sizeBytes: bytes.length, sha256, data: new Uint8Array(bytes), caption, source: input.source, groupId: input.groupId ?? null },
+      data: { orderId, mimeType: storedMime, sizeBytes: stored.length, sha256, data: new Uint8Array(stored), thumb: thumb ? new Uint8Array(thumb) : null, caption, source: input.source, groupId: input.groupId ?? null },
       select: META,
     });
     await tx.orderEvent.create({ data: { orderId, type: "PHOTO_ADDED", note: `Foto agregada por ${input.source === "TELEGRAM" ? "Telegram" : "el portal"}` } });
@@ -72,6 +79,21 @@ export async function getPhoto(prisma: PrismaClient, tenantId: string, id: strin
   const photo = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { ...META, sha256: true, data: true } });
   if (!photo) throw new NotFoundError("Foto no encontrada");
   return photo;
+}
+
+/**
+ * La miniatura de una foto (mismo control de negocio que la foto completa). Las fotos guardadas antes de que existieran
+ * las miniaturas la generan la primera vez que se piden. Si la imagen no se puede reducir, se devuelve la foto completa.
+ */
+export async function getPhotoThumb(prisma: PrismaClient, tenantId: string, id: string) {
+  const row = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { id: true, sha256: true, thumb: true } });
+  if (!row) throw new NotFoundError("Foto no encontrada");
+  if (row.thumb) return { mimeType: "image/jpeg", sha256: `${row.sha256}-t`, data: row.thumb };
+  const full = await getPhoto(prisma, tenantId, id);
+  const made = await makeThumb(Buffer.from(full.data));
+  if (!made) return { mimeType: full.mimeType, sha256: full.sha256, data: full.data };
+  await prisma.attachment.updateMany({ where: { id, thumb: null }, data: { thumb: new Uint8Array(made) } });
+  return { mimeType: "image/jpeg", sha256: `${full.sha256}-t`, data: new Uint8Array(made) };
 }
 
 export async function deletePhoto(prisma: PrismaClient, tenantId: string, id: string): Promise<void> {

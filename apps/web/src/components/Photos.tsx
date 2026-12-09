@@ -9,7 +9,8 @@ const MAX_SIDE = 1600;
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 
-export const photoSrc = (id: string) => `/api/photos/${id}`;
+/** La foto completa, o su miniatura (`thumb`) para listas y cuadrículas: pesa unos pocos KB en vez de varios MB. */
+export const photoSrc = (id: string, thumb = false) => `/api/photos/${id}${thumb ? "?size=thumb" : ""}`;
 
 /** Reduce la foto del celular (varios MB) a un JPEG de máx. 1600 px antes de subirla; si el navegador no la puede leer, se sube tal cual si es válida. */
 async function prepare(file: File): Promise<string> {
@@ -150,7 +151,7 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
           {photos.map((p, i) => (
             <button key={p.id} className="photo-thumb" onClick={() => setOpen(i)} aria-label={`Ver foto ${i + 1} de ${photos.length}${p.caption ? `: ${p.caption}` : ""}`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- la foto sale de la API con la sesión; el optimizador de Next no puede pedirla */}
-              <img src={photoSrc(p.id)} alt={p.caption ?? `Foto ${i + 1} del equipo`} loading="lazy" decoding="async" />
+              <img src={photoSrc(p.id, true)} alt={p.caption ?? `Foto ${i + 1} del equipo`} loading="lazy" decoding="async" />
             </button>
           ))}
         </div>

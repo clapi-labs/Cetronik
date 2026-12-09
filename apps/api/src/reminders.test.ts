@@ -140,6 +140,28 @@ describe("recordatorios: acciones", () => {
     expect(await prisma.reminder.count({ where: { orderId: o.id, cancelledAt: { not: null } } })).toBe(1);
   });
 
+  it("posponer un recordatorio de retiro no puede pasar al siguiente del mismo equipo", async () => {
+    const t = await tenant("orden");
+    const o = await t.waiting();
+    const at = async (kind: "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE", days: number) => {
+      const r = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind } });
+      await prisma.reminder.update({ where: { id: r.id }, data: { dueAt: new Date(Date.now() + days * DAY) } });
+      return r.id;
+    };
+    const first = await at("PICKUP_30D", -1);
+    await at("PICKUP_FINAL_60D", 5);
+    await at("AUTO_RECYCLE", 6);
+    // 10 días pasarían el aviso final (en 5 días): se rechaza con el motivo y nada cambia.
+    await expect(snoozeReminder(prisma, t.id, first, 10)).rejects.toThrow("aviso final");
+    expect((await prisma.reminder.findUniqueOrThrow({ where: { id: first } })).dueAt.getTime()).toBeLessThan(Date.now());
+    // 2 días sí caben antes del aviso final.
+    const dueAt = await snoozeReminder(prisma, t.id, first, 2);
+    expect(dueAt.getTime()).toBeLessThan(Date.now() + 5 * DAY);
+    // Y el aviso final tampoco puede pasar el reciclaje (en 6 días).
+    const final = await at("PICKUP_FINAL_60D", -1);
+    await expect(snoozeReminder(prisma, t.id, final, 20)).rejects.toThrow("reciclaje");
+  });
+
   it.each([0, -1, 31, 1.5, Number.NaN])("posponer %s días se rechaza", async (days) => {
     const t = await tenant(`pdias${String(days)}`);
     const o = await t.mk();
@@ -229,5 +251,22 @@ describe("recordatorios: aislamiento y HTTP", () => {
     expect((await app.inject({ method: "POST", url: `/reminders/${id}/complete`, ...opts })).statusCode).toBe(400); // aún no vence
     expect((await app.inject({ method: "GET", url: "/reminders?view=nada", ...opts })).statusCode).toBe(400);
     expect((await app.inject({ method: "POST", url: "/reminders/inexistente/dismiss", ...opts })).statusCode).toBe(404);
+  });
+
+  it("el detalle del equipo trae sus recordatorios: pendientes primero, luego los atendidos, sin mezclar negocios", async () => {
+    const b = await login("detalle");
+    const other = await tenant("detalle-otro");
+    const o = await b.mk();
+    const ajeno = await other.mk();
+    await b.quoteReminders(o.id, [-2, -1, 3]);
+    await other.quoteReminders(ajeno.id, [-1]);
+    const opts = { headers: b.headers, remoteAddress: b.remoteAddress };
+    const detail = async () => (await app.inject({ method: "GET", url: `/orders/${o.id}`, ...opts })).json<{ reminders: { id: string; state: string }[] }>().reminders;
+    expect((await detail()).map((r) => r.state)).toEqual(["DUE", "UPCOMING"]); // los dos vencidos se muestran como uno
+    const due = (await detail())[0]!;
+    expect((await app.inject({ method: "POST", url: `/reminders/${due.id}/dismiss`, ...opts })).statusCode).toBe(204);
+    expect((await detail()).map((r) => r.state)).toEqual(["UPCOMING", "CANCELLED", "CANCELLED"]);
+    // el equipo de otro negocio no se ve (404) y sus recordatorios no se filtran
+    expect((await app.inject({ method: "GET", url: `/orders/${ajeno.id}`, ...opts })).statusCode).toBe(404);
   });
 });
