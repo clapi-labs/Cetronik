@@ -2,7 +2,7 @@
   "apps/api/package.json": {
     "mtime": 1796851795.44231,
     "ast_hash": "66e0b63377e21a8fec50785c53b070e6",
-    "semantic_hash": ""
+    "semantic_hash": "66e0b63377e21a8fec50785c53b070e6"
   },
   "apps/api/src/domain/businessHours.ts": {
     "mtime": 1796243058.956225,
@@ -45,9 +45,9 @@
     "semantic_hash": "036feef3aae82c752ffe20b08cabb3c1"
   },
   "README.md": {
-    "mtime": 1796806170.7546077,
-    "ast_hash": "87d537989adb207c8e846df7d0e0aff2",
-    "semantic_hash": "87d537989adb207c8e846df7d0e0aff2"
+    "mtime": 1796852319.6250095,
+    "ast_hash": "9deb972f7ab951150461b1dc188084e6",
+    "semantic_hash": "9deb972f7ab951150461b1dc188084e6"
   },
   "docker-compose.yml": {
     "mtime": 1796274363.0431395,
@@ -292,7 +292,7 @@
   "apps/api/vitest.config.ts": {
     "mtime": 1796851752.385578,
     "ast_hash": "1ecd77ec5fe889426b619002c48c2b12",
-    "semantic_hash": ""
+    "semantic_hash": "1ecd77ec5fe889426b619002c48c2b12"
   },
   "eslint.config.mjs": {
     "mtime": 1796263629.0765412,
@@ -405,9 +405,9 @@
     "semantic_hash": "e1283dbb40a0f4f158425a033a00a607"
   },
   "docs/SECURITY_CONTROLS.md": {
-    "mtime": 1796848543.0342126,
-    "ast_hash": "394ccda0985923de0d33a283d700dee1",
-    "semantic_hash": ""
+    "mtime": 1796852305.7564993,
+    "ast_hash": "b6d4ae4907bee2b063770d1c099dda03",
+    "semantic_hash": "b6d4ae4907bee2b063770d1c099dda03"
   },
   "docs/THREAT_MODEL.md": {
     "mtime": 1796806517.528421,
@@ -847,6 +847,6 @@
   "apps/api/tsconfig.build.json": {
     "mtime": 1796851795.4243102,
     "ast_hash": "997ecffb0ddde0ac7975cd3620a17faf",
-    "semantic_hash": ""
+    "semantic_hash": "997ecffb0ddde0ac7975cd3620a17faf"
   }
 }
