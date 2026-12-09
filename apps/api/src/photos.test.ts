@@ -386,11 +386,15 @@ describe("bot de Telegram: fotos", () => {
 
 describe("webhook de Telegram con fotos", () => {
   const SECRET = "tg_" + "k".repeat(40);
-  const CHAT = String(9_200_000_000 + Math.floor(Math.random() * 1e6));
+  // Con la hora como base y no al azar: los negocios de corridas anteriores siguen en la base, y un chat repetido
+  // haría que el webhook encuentre el negocio equivocado (#27).
+  const CHAT = String(Date.now() * 10 + 2);
   let tenantId: string;
   let orderId: string;
   const downloaded: string[] = [];
-  let uid = 9_000_000 + Math.floor(Math.random() * 1e6);
+  // Los update_id vistos quedan en InboundEvent para siempre: un número al azar puede repetir el de una corrida
+  // anterior y el webhook lo descarta como reenvío (la foto no se guarda). Con la hora como base no se repiten (#27).
+  let uid = Date.now() * 1000 + 900;
   let wh: FastifyInstance;
   afterAll(() => wh.close());
   const post = (message: Record<string, unknown>) =>

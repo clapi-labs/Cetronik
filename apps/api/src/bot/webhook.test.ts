@@ -10,10 +10,13 @@ import type { TelegramApi } from "./telegram.js";
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
 const SECRET = "tg_" + "k".repeat(40);
-const CHAT = String(8_000_000_000 + Math.floor(Math.random() * 1e6));
+// Con la hora como base y no al azar: los negocios de corridas anteriores siguen en la base, y un chat repetido
+// haría que el webhook encuentre el negocio equivocado (#27).
+const CHAT = String(Date.now() * 10 + 1);
 let app: FastifyInstance;
 let tenantId: string;
-let updateId = 5_000_000 + Math.floor(Math.random() * 1e6);
+// Con la hora como base: un update_id de una corrida anterior queda en InboundEvent y se descartaría como reenvío (#27).
+let updateId = Date.now() * 1000 + 500;
 const sent: { chat: string; text: string }[] = [];
 
 const api: TelegramApi = {

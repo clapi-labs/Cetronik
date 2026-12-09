@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { isWithinBusinessHours } from "../domain/businessHours.js";
 import { ORDER_STATUSES } from "../domain/orderStatus.js";
 import { formatCode } from "../domain/orderCode.js";
-import { getDashboard } from "./dashboard.js";
+import { bogotaDay, getDashboard } from "./dashboard.js";
 import {
   getThread,
   listConversations,
@@ -820,7 +820,10 @@ describe("dashboard: variantes de periodo y tipos", () => {
     await changeStatus(prisma, o.id, "READY");
     await changeStatus(prisma, o.id, "DELIVERED");
     await prisma.expense.create({ data: { tenantId: t, concept: "Cable", amount: 5000 } });
-    const d = await getDashboard(prisma, t, { from: "2026-12-01", to: "2026-12-31" });
+    // Ayer a mañana en Bogotá, calculado ahora: con un mes fijo la prueba pasaría comparando 0 con 0 al cambiar de mes.
+    const day = 86_400_000;
+    const d = await getDashboard(prisma, t, { from: bogotaDay(new Date(Date.now() - day)), to: bogotaDay(new Date(Date.now() + day)) });
+    expect([d.income.total, d.expenses.total, d.daily.length]).toEqual([70000, 5000, 3]);
     expect(d.daily.reduce((s, x) => s + x.income, 0)).toBe(d.income.total);
     expect(d.daily.reduce((s, x) => s + x.expenses, 0)).toBe(d.expenses.total);
   });

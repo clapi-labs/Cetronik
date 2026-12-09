@@ -14,7 +14,9 @@ const suffix = Date.now().toString(36);
 const TG_SECRET = "tg_" + "a".repeat(40);
 const WA_SECRET = "meta-app-secret-" + suffix;
 const WA_VERIFY = "verify_" + "b".repeat(40);
-const CHAT = String(9_000_000_000 + Math.floor(Math.random() * 1e6));
+// Con la hora como base y no al azar: los negocios de corridas anteriores siguen en la base, y un chat repetido
+// haría que el webhook encuentre el negocio equivocado (#27).
+const CHAT = String(Date.now() * 10 + 3);
 const NUMBER_ID = `pn-${suffix}`;
 
 let app: FastifyInstance;
@@ -251,7 +253,7 @@ describe("respuesta a cotización por WhatsApp (R3)", () => {
 describe("caracteres nulos: se limpian, no se rechazan (el proveedor reintentaría sin fin)", () => {
   const NUL = String.fromCharCode(0);
   it("Telegram: el texto llega sin el carácter nulo y se responde 200", async () => {
-    const r = await tg({ update_id: 880_000_000 + Math.floor(Math.random() * 1e6), message: { chat: { id: Number(CHAT) }, text: `A-00${NUL} listo${NUL}`, caption: `foto${NUL}` } });
+    const r = await tg({ update_id: Date.now() * 1000 + 700, message: { chat: { id: Number(CHAT) }, text: `A-00${NUL} listo${NUL}`, caption: `foto${NUL}` } });
     expect(r.statusCode).toBe(200);
     expect(seen.telegram[0]!.text).toBe("A-00 listo");
     expect(seen.telegram[0]!.caption).toBe("foto");
