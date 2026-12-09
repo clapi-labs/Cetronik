@@ -96,7 +96,7 @@ Crea una base `cetronik_restore_test_…`, restaura, compara y **la borra** (con
    pg_restore --no-owner --no-privileges --exit-on-error --dbname="$DATABASE_URL_OWNER" /tmp/cetronik.dump
    shred -u /tmp/cetronik.dump
    ```
-3. Aplica los permisos: `psql -f docs/ops/db-roles.sql` (ver `docs/ops/db-roles.sql`).
+3. Aplica los permisos: `psql -f docs/ops/db-roles.sql`, con las tres claves en variables de entorno y no en el comando (ver `docs/ops/DEPLOY.md`, paso 6).
 4. Levanta de nuevo: `docker compose -f docker-compose.prod.yml up -d` (corre las migraciones pendientes).
 5. Entra al portal y revisa Equipos y una foto. Se perdió, como mucho, lo ocurrido desde el último respaldo (hasta 24 h): avisa a Daniel de qué equipos revisar a mano.
 

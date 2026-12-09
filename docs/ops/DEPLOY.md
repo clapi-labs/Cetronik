@@ -42,11 +42,28 @@ Internet ──443──▶ Caddy ──┬── /webhooks/*  ──▶ api:401
 
    La API se niega a arrancar si la contraseña de la base es la de desarrollo, tiene menos de 16 caracteres o la conexión no usa TLS (`apps/api/src/config.ts`).
 4. **Levantar**: `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`. Compose crea la base (con TLS), corre las migraciones y recién entonces arranca la API, el portal y Caddy.
-5. **Usuario del negocio** (una vez):
+5. **Usuario del negocio** (una vez). La clave se escribe sin que se vea y no queda en el historial de la terminal;
+   `-e CETRONIK_PASSWORD` sin valor la pasa por nombre, así tampoco aparece en `ps`:
    ```bash
-   docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T -e CETRONIK_PASSWORD='<clave larga>' api node dist/seed.js
+   read -rsp 'Clave del usuario del negocio: ' CETRONIK_PASSWORD; echo; export CETRONIK_PASSWORD
+   docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T -e CETRONIK_PASSWORD api node dist/seed.js
+   unset CETRONIK_PASSWORD
    ```
-6. **Permisos mínimos en la base** (#9): `docker compose … exec -T db psql -U cetronik_owner -d cetronik -v ON_ERROR_STOP=1 -v owner_pw="'…'" -v app_pw="'…'" -v ro_pw="'…'" -f -  < docs/ops/db-roles.sql`, y cambia `DATABASE_URL` por `postgresql://cetronik_app:<app_pw>@db:5432/cetronik?sslmode=require`. Reinicia la API. La API deja de tener permisos de DDL.
+6. **Permisos mínimos en la base** (#9). Las tres claves, igual que arriba, por variables y no en el comando:
+   ```bash
+   read -rsp 'Clave de cetronik_owner: ' CETRONIK_OWNER_PW; echo
+   read -rsp 'Clave de cetronik_app: ' CETRONIK_APP_PW; echo
+   read -rsp 'Clave de cetronik_readonly: ' CETRONIK_RO_PW; echo
+   export CETRONIK_OWNER_PW CETRONIK_APP_PW CETRONIK_RO_PW
+   docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T \
+     -e CETRONIK_OWNER_PW -e CETRONIK_APP_PW -e CETRONIK_RO_PW \
+     db psql -U cetronik_owner -d cetronik -f - < docs/ops/db-roles.sql
+   unset CETRONIK_OWNER_PW CETRONIK_APP_PW CETRONIK_RO_PW
+   ```
+   El script se detiene sin tocar nada si falta una clave o tiene menos de 16 caracteres. Después cambia `DATABASE_URL`
+   en `.env.prod` por `postgresql://cetronik_app:<clave de cetronik_app>@db:5432/cetronik?sslmode=require` y reinicia
+   la API: deja de tener permisos de DDL. (Probado en un Postgres 16 limpio: las claves, incluso con comillas, sirven
+   para entrar por la red, y `cetronik_app` no puede crear tablas.)
 7. **Webhook de Telegram** (una vez desplegado y con HTTPS funcionando):
    ```bash
    docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T api node dist/bot/setup.js https://app.tu-dominio.co/webhooks/telegram
