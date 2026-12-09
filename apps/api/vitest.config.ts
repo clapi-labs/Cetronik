@@ -24,6 +24,9 @@ const databaseUrl = testDatabaseUrl();
 export default defineConfig({
   test: {
     env: databaseUrl ? { DATABASE_URL: databaseUrl } : {},
+    // Solo las pruebas fuente. Desde vitest 4 ya no se excluye dist/ por defecto: tras `npm run build` (el CI compila antes
+    // de la cobertura) corrían también las copias compiladas, el doble de pruebas a la vez y chocando entre sí.
+    include: ["src/**/*.test.ts"],
     // Las pruebas hablan con Postgres y varios archivos corren a la vez (más aún con cobertura): 5 s por defecto es poco margen.
     testTimeout: 30_000,
     hookTimeout: 60_000,
