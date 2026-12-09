@@ -24,8 +24,10 @@ KEEP_WEEKLY="${KEEP_WEEKLY:-4}"
 alert() {
   # Sin datos del negocio: solo qué pasó. El token nunca se imprime.
   if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${ALERT_TELEGRAM_CHAT_ID:-}" ]; then
-    curl -fsS --max-time 15 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-      --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
+    # La URL (con el token) entra por la entrada estándar y no como argumento: así no aparece en `ps`.
+    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
+      curl -fsS --max-time 15 -o /dev/null -K - \
+        --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
   fi
 }
 tmp="$(mktemp -d)"

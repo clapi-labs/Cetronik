@@ -1,13 +1,13 @@
 # Respaldos de la base de datos (#17)
 
-Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos y las fotos de los equipos (`Attachment.data`). Un respaldo que nunca se restauró es una suposición, así que este procedimiento incluye la restauración.
+Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el almacén (productos, ventas e inventario) y las fotos de los equipos (`Attachment.data`). Un respaldo que nunca se restauró es una suposición, así que este procedimiento incluye la restauración.
 
 ## Qué hay
 
 | Pieza | Qué hace |
 |---|---|
 | `scripts/ops/backup.sh` | `pg_dump` en formato custom → lo valida → lo cifra con AES-256 → comprueba que se descifra idéntico → guarda con suma SHA-256 → aplica la retención → copia fuera del servidor (opcional) → avisa |
-| `scripts/ops/restore-test.sh` | Descifra un respaldo, lo restaura en una base **vacía y desechable**, cuenta filas por tabla y compara una huella de las fotos (conteo, bytes y hash de cada una). Con `SOURCE_DATABASE_URL` lo compara contra la base real |
+| `scripts/ops/restore-test.sh` | Descifra un respaldo, lo restaura en una base **vacía y desechable**, cuenta las filas de **todas** las tablas (la lista sale de la base: una tabla nueva entra sola), suma pagos, gastos, ventas del almacén y stock, y compara una huella de las fotos (conteo, bytes y hash de cada una). Con `SOURCE_DATABASE_URL` lo compara contra la base real |
 | Job `backups` del CI | En cada PR crea una base con datos y una foto, respalda y restaura, y falla si no coinciden |
 
 ## Configuración (una vez)

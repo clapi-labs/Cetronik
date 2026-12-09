@@ -19,8 +19,10 @@ file="${1:?Uso: restore-test.sh <respaldo.dump.enc>}"
 
 alert() {
   if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${ALERT_TELEGRAM_CHAT_ID:-}" ]; then
-    curl -fsS --max-time 15 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-      --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
+    # La URL (con el token) entra por la entrada estándar y no como argumento: así no aparece en `ps`.
+    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
+      curl -fsS --max-time 15 -o /dev/null -K - \
+        --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
   fi
 }
 scratch="cetronik_restore_test_$(date -u +%Y%m%d%H%M%S)_$$"
@@ -40,19 +42,20 @@ openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass "file:$BACKUP_PASSPHRASE_
 psql "$ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 -qAt -c "CREATE DATABASE \"$scratch\""
 pg_restore --no-owner --no-privileges --exit-on-error --dbname="$scratch_url" "$tmp/db.dump"
 
-# Resumen comparable de lo que importa: filas por tabla y una huella de las fotos (conteo, bytes y hash de cada una).
+# Resumen comparable de lo que importa: filas de TODAS las tablas (la lista sale de la base, así una tabla nueva no se
+# queda sin revisar), el dinero y el stock sumados, y una huella de las fotos (conteo, bytes y hash de cada una).
 summary() {
   psql "$1" -v ON_ERROR_STOP=1 -qAt -F '|' <<'SQL'
-SELECT 'Tenant', count(*) FROM "Tenant";
-SELECT 'User', count(*) FROM "User";
-SELECT 'Customer', count(*) FROM "Customer";
-SELECT 'Order', count(*) FROM "Order";
-SELECT 'Quote', count(*) FROM "Quote";
-SELECT 'Payment', count(*), coalesce(sum(amount), 0) FROM "Payment";
-SELECT 'Expense', count(*), coalesce(sum(amount), 0) FROM "Expense";
-SELECT 'Reminder', count(*) FROM "Reminder";
-SELECT 'Message', count(*) FROM "Message";
-SELECT 'Attachment', count(*), coalesce(sum(octet_length(data)), 0), coalesce(md5(string_agg(md5(data), '' ORDER BY id)), '') FROM "Attachment";
+SELECT format('SELECT %L, count(*) FROM %I', table_name, table_name)
+  FROM information_schema.tables
+  WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+  ORDER BY table_name
+\gexec
+SELECT 'Payment $', coalesce(sum(amount), 0) FROM "Payment";
+SELECT 'Expense $', coalesce(sum(amount), 0) FROM "Expense";
+SELECT 'ProductSale $', coalesce(sum(total), 0), coalesce(sum("totalCost"), 0) FROM "ProductSale";
+SELECT 'Product stock', coalesce(sum(stock), 0) FROM "Product";
+SELECT 'Attachment bytes', coalesce(sum(octet_length(data)), 0), coalesce(md5(string_agg(md5(data), '' ORDER BY id)), '') FROM "Attachment";
 SQL
 }
 summary "$scratch_url" > "$tmp/restored.txt"
@@ -61,7 +64,10 @@ echo "Restaurado en la base de prueba «$scratch»:"; sed 's/^/  /' "$tmp/restor
 # Las fotos no pueden volver vacías ni cortadas.
 bad="$(psql "$scratch_url" -qAt -c "SELECT count(*) FROM \"Attachment\" WHERE data IS NULL OR octet_length(data) = 0 OR octet_length(data) <> \"sizeBytes\"")"
 [ "$bad" = "0" ] || { echo "Hay $bad foto(s) vacías o con un tamaño distinto al guardado" >&2; exit 4; }
-[ "$(grep -c '' "$tmp/restored.txt")" -ge 10 ] || { echo "Faltan tablas en la restauración" >&2; exit 5; }
+# Las tablas del negocio tienen que estar, aunque no se compare con la base original.
+for t in Tenant User Customer Order Quote Payment Expense OrderEvent Message Reminder Attachment Product StockMovement ProductSale ProductSaleItem; do
+  grep -q "^$t|" "$tmp/restored.txt" || { echo "Falta la tabla $t en la restauración" >&2; exit 5; }
+done
 
 if [ -n "${SOURCE_DATABASE_URL:-}" ]; then
   summary "$SOURCE_DATABASE_URL" > "$tmp/source.txt"
