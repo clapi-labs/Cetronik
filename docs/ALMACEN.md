@@ -91,8 +91,9 @@ Todas piden sesión y solo ven los datos del negocio de esa sesión (probado en 
 
 ## Pendiente / decisiones
 
-- **Quién vende.** Hoy el portal tiene un solo usuario (`cetronik`), así que quien entra ve todo, también el Almacén.
-  Si va a vender alguien que no debe ver la Contabilidad, eso es la issue #30 (usuarios y roles).
+- **Quién vende.** Cada persona entra con su usuario (#30) y la venta queda a su nombre («vendió Daniel»), igual que
+  las anulaciones y los movimientos del inventario. El **operador** vende y maneja el inventario (ve el costo de los
+  productos), pero no ve el *Cierre del mes* (la ganancia): eso es del dueño.
 - **IVA.** Los precios se registran con IVA incluido y el cierre no lo separa. Si el negocio es responsable de IVA y el
   contador lo pide desglosado, hay que añadir la tarifa por producto.
 - **Proveedores y cuentas por pagar** no están: una entrada de mercancía registra cantidad y costo, no a quién se le compró

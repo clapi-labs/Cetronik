@@ -8,8 +8,9 @@ import { z } from "zod";
 import type { Config } from "./config.js";
 import { hashPassword, MAX_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./auth/password.js";
 import { LoginThrottle } from "./auth/loginThrottle.js";
-import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS, type SessionPayload } from "./auth/session.js";
-import { extendSession, listSessions, openSession, revokeOtherSessions, revokeSession, sessionIsLive } from "./auth/sessions.js";
+import { createSession, readSession, SESSION_COOKIE, SESSION_TTL_SECONDS } from "./auth/session.js";
+import { extendSession, listSessions, liveSessionUser, openSession, revokeOtherSessions, revokeSession, type Session } from "./auth/sessions.js";
+import { forbiddenReason } from "./auth/roles.js";
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
@@ -22,6 +23,7 @@ import { reportToPdf } from "./export/pdf.js";
 import { dbIsUp } from "./services/watchdog.js";
 import { day, parseRange } from "./http/range.js";
 import { registerStoreRoutes } from "./routes/store.js";
+import { registerUserRoutes } from "./routes/users.js";
 import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
 
 // Los errores de validación que ve Daniel salen en español.
@@ -29,11 +31,13 @@ z.config(z.locales.es());
 
 declare module "fastify" {
   interface FastifyRequest {
-    session: SessionPayload | null;
+    session: Session | null;
   }
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+/** El historial del equipo, con quién hizo cada cosa desde el portal. */
+const EVENTS = { orderBy: { at: "asc" }, include: { actor: { select: { name: true, username: true } } } } satisfies Prisma.Order$eventsArgs;
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
 
@@ -60,8 +64,15 @@ export async function buildApp(
   app.addHook("onRequest", async (req) => {
     const s = readSession(req.cookies[SESSION_COOKIE], config.SESSION_SECRET);
     if (!s) return;
-    // La firma no basta: el usuario debe existir, seguir en ese negocio y no haber cerrado esta sesión ni todas.
-    req.session = (await sessionIsLive(prisma, s)) ? s : null;
+    // La firma no basta: el usuario debe existir, estar activo, seguir en ese negocio y no haber cerrado esta sesión ni todas.
+    const user = await liveSessionUser(prisma, s);
+    req.session = user ? { ...s, ...user } : null;
+  });
+  // Permisos por rol (#30): se deciden aquí, por el patrón de la ruta, antes de cada endpoint.
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.session) return;
+    const reason = forbiddenReason(req.session.role, req.method, req.routeOptions.url);
+    if (reason) return reply.code(403).send({ error: reason });
   });
   // CSRF (R15): una petición que cambia datos debe venir del propio portal. Los navegadores envían
   // Sec-Fetch-Site; si dice que viene de otro sitio, se rechaza aunque traiga la cookie. Los webhooks no pasan
@@ -98,7 +109,7 @@ export async function buildApp(
     return reply.code(500).send({ error: "Error interno" });
   });
 
-  const requireAuth = (req: FastifyRequest): SessionPayload => {
+  const requireAuth = (req: FastifyRequest): Session => {
     if (!req.session) throw Object.assign(new Error("Sesión no válida"), { statusCode: 401 });
     return req.session;
   };
@@ -141,9 +152,11 @@ export async function buildApp(
         return reply.code(401).send({ error: "Usuario o contraseña incorrectos" });
       }
       await throttle.succeed(username);
+      // La contraseña era correcta: se puede decir que el usuario está desactivado sin ayudar a adivinar usuarios.
+      if (!user.active) return reply.code(403).send({ error: "Tu usuario está desactivado. Habla con el dueño del negocio." });
       const session = await openSession(prisma, user.id, req.headers["user-agent"]);
       setSessionCookie(reply, user, session.id);
-      return { username: user.username };
+      return { username: user.username, name: user.name ?? user.username, role: user.role };
     },
   );
 
@@ -207,7 +220,7 @@ export async function buildApp(
       await extendSession(prisma, s.sid);
       setSessionCookie(reply, who, s.sid);
     }
-    return { username: user.username, business: tenant.name };
+    return { username: user.username, name: s.name, role: s.role, business: tenant.name };
   });
 
   // Dispositivos con la sesión abierta (Cuenta), para reconocerlos y cerrar los que no sean propios.
@@ -248,7 +261,7 @@ export async function buildApp(
     const { neededBy } = z.object({ neededBy: day.nullable() }).parse(req.body);
     const order = await prisma.order.findFirst({ where: { id, tenantId: s.tid }, select: { id: true } });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    return urgencyFields(await setNeededBy(prisma, id, neededBy));
+    return urgencyFields(await setNeededBy(prisma, id, neededBy, s.uid));
   });
   app.patch("/orders/:id", async (req, reply) => {
     const s = requireAuth(req);
@@ -271,10 +284,10 @@ export async function buildApp(
       .parse(req.body);
     const order = await prisma.order.findFirst({ where: { id, tenantId: s.tid }, select: { id: true } });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    await updateOrder(prisma, id, b);
+    await updateOrder(prisma, id, b, s.uid);
     const full = await prisma.order.findFirstOrThrow({
       where: { id },
-      include: { customer: true, quotes: { orderBy: { version: "asc" } }, events: { orderBy: { at: "asc" } }, payments: { orderBy: { paidAt: "asc" } } },
+      include: { customer: true, quotes: { orderBy: { version: "asc" } }, events: EVENTS, payments: { orderBy: { paidAt: "asc" } } },
     });
     return { ...full, ...urgencyFields(full) };
   });
@@ -360,7 +373,7 @@ export async function buildApp(
       include: {
         customer: true,
         quotes: { orderBy: { version: "asc" } },
-        events: { orderBy: { at: "asc" } },
+        events: EVENTS,
         payments: { orderBy: { paidAt: "asc" } },
       },
     });
@@ -381,7 +394,7 @@ export async function buildApp(
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
     const body = z.object({ imageBase64: z.string().min(1).max(7_500_000), caption: z.string().max(200).optional() }).parse(req.body);
     const bytes = Buffer.from(body.imageBase64.replace(/^data:[^,]*,/, ""), "base64");
-    const { photo, duplicate } = await addPhoto(prisma, s.tid, id, { bytes, source: "PORTAL", caption: body.caption });
+    const { photo, duplicate } = await addPhoto(prisma, s.tid, id, { bytes, source: "PORTAL", caption: body.caption, actorId: s.uid });
     return reply.code(duplicate ? 200 : 201).send(photo);
   });
 
@@ -401,7 +414,7 @@ export async function buildApp(
   app.delete("/photos/:id", async (req, reply) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
-    await deletePhoto(prisma, s.tid, id);
+    await deletePhoto(prisma, s.tid, id, s.uid);
     return reply.code(204).send();
   });
 
@@ -419,7 +432,7 @@ export async function buildApp(
   const reminderId = (req: FastifyRequest) => z.object({ id: z.string().min(1) }).parse(req.params).id;
   app.post("/reminders/:id/complete", async (req, reply) => {
     const s = requireAuth(req);
-    await completeReminder(prisma, s.tid, reminderId(req));
+    await completeReminder(prisma, s.tid, reminderId(req), new Date(), s.uid);
     return reply.code(204).send();
   });
   app.post("/reminders/:id/snooze", async (req) => {
@@ -429,7 +442,7 @@ export async function buildApp(
   });
   app.post("/reminders/:id/dismiss", async (req, reply) => {
     const s = requireAuth(req);
-    await dismissReminder(prisma, s.tid, reminderId(req));
+    await dismissReminder(prisma, s.tid, reminderId(req), new Date(), s.uid);
     return reply.code(204).send();
   });
 
@@ -566,6 +579,7 @@ export async function buildApp(
   });
 
   registerStoreRoutes(app, prisma, requireAuth);
+  registerUserRoutes(app, prisma, requireAuth);
 
   return app;
 }

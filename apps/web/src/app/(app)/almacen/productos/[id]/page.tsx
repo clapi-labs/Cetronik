@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { dateTime, formText, money, parsePesos, saleLabel } from "@/lib/format";
+import { dateTime, formText, money, parsePesos, saleLabel, whoName } from "@/lib/format";
 import type { Product, StockMovement } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 import { CameraButton, StockBadge, StoreNav } from "@/components/Store";
@@ -265,6 +265,7 @@ export default function ProductoPage() {
                       {dateTime(m.at)}
                       {m.unitCost !== null && m.kind === "PURCHASE" ? ` · ${money(m.unitCost)} c/u` : ""}
                       {m.note ? ` · ${m.note}` : ""}
+                      {whoName(m.actor) ? ` · ${whoName(m.actor)}` : ""}
                     </span>
                   </div>
                   <div style={{ textAlign: "right" }}>

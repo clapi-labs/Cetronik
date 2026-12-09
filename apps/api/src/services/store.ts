@@ -25,7 +25,12 @@ export interface ProductInput {
   cost: number;
   stock?: number;
   minStock?: number;
+  /** Quién lo registra (queda en el movimiento inicial). */
+  actorId?: string;
 }
+
+/** Nombre de quien hizo algo, para el historial. */
+const WHO = { select: { name: true, username: true } } as const;
 
 const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
@@ -70,7 +75,7 @@ export async function createProduct(prisma: PrismaClient, tenantId: string, inpu
           },
         });
         if (stock > 0) {
-          await tx.stockMovement.create({ data: { tenantId, productId: product.id, kind: "INITIAL", quantity: stock, stockAfter: stock, unitCost: input.cost } });
+          await tx.stockMovement.create({ data: { tenantId, productId: product.id, kind: "INITIAL", quantity: stock, stockAfter: stock, unitCost: input.cost, actorId: input.actorId } });
         }
         return product;
       });
@@ -178,6 +183,7 @@ export interface StockChange {
   /** Solo en entradas: costo de cada unidad que llega. Si falta, se toma el costo actual. */
   unitCost?: number;
   note?: string | null;
+  actorId?: string;
 }
 
 /**
@@ -202,7 +208,7 @@ export async function changeStock(prisma: PrismaClient, tenantId: string, produc
       cost = p.stock > 0 ? Math.round((p.stock * p.cost + change.quantity * unitCost) / stockAfter) : unitCost;
     }
     const product = await tx.product.update({ where: { id: productId }, data: { stock: stockAfter, cost } });
-    await tx.stockMovement.create({ data: { tenantId, productId, kind: change.kind, quantity: change.quantity, stockAfter, unitCost, note: change.note?.trim() || null } });
+    await tx.stockMovement.create({ data: { tenantId, productId, kind: change.kind, quantity: change.quantity, stockAfter, unitCost, note: change.note?.trim() || null, actorId: change.actorId } });
     return product;
   });
 }
@@ -214,7 +220,7 @@ export async function listMovements(prisma: PrismaClient, tenantId: string, prod
     where: { productId },
     orderBy: [{ at: "desc" }, { id: "desc" }],
     take: 200,
-    select: { id: true, kind: true, quantity: true, stockAfter: true, unitCost: true, note: true, at: true, sale: { select: { number: true } } },
+    select: { id: true, kind: true, quantity: true, stockAfter: true, unitCost: true, note: true, at: true, sale: { select: { number: true } }, actor: WHO },
   });
 }
 
@@ -224,6 +230,8 @@ export interface SaleInput {
   items: { productId: string; quantity: number; /** Precio cobrado por unidad; si falta, el precio del producto. */ unitPrice?: number }[];
   paymentMethod?: SalePaymentMethod;
   note?: string | null;
+  /** Quién vendió. */
+  soldById?: string;
 }
 
 /** Número visible de la venta: V-0001. */
@@ -267,6 +275,7 @@ export async function createSale(prisma: PrismaClient, tenantId: string, input: 
         total,
         totalCost,
         note: input.note?.trim() || null,
+        soldById: input.soldById,
         items: { create: lines },
       },
       include: { items: true },
@@ -281,18 +290,18 @@ export async function createSale(prisma: PrismaClient, tenantId: string, input: 
         throw new DomainError(`No hay suficiente «${now.name}»: pediste ${qty} y ${now.stock === 1 ? "queda 1" : `quedan ${now.stock}`}`);
       }
       const { stock } = await tx.product.findUniqueOrThrow({ where: { id: productId }, select: { stock: true } });
-      await tx.stockMovement.create({ data: { tenantId, productId, kind: "SALE", quantity: -qty, stockAfter: stock, saleId: sale.id } });
+      await tx.stockMovement.create({ data: { tenantId, productId, kind: "SALE", quantity: -qty, stockAfter: stock, saleId: sale.id, actorId: input.soldById } });
     }
     return sale;
   });
 }
 
 /** Anula una venta: el stock vuelve, la venta sale de los reportes y queda registrada con su motivo. */
-export async function voidSale(prisma: PrismaClient, tenantId: string, saleId: string, reason: string) {
+export async function voidSale(prisma: PrismaClient, tenantId: string, saleId: string, reason: string, actorId?: string) {
   if (!reason.trim()) throw new DomainError("Escribe por qué se anula la venta");
   return prisma.$transaction(async (tx) => {
     // Marcar primero (solo si no estaba anulada) evita devolver el stock dos veces con dos clics seguidos.
-    const { count } = await tx.productSale.updateMany({ where: { id: saleId, tenantId, voidedAt: null }, data: { voidedAt: new Date(), voidReason: reason.trim() } });
+    const { count } = await tx.productSale.updateMany({ where: { id: saleId, tenantId, voidedAt: null }, data: { voidedAt: new Date(), voidReason: reason.trim(), voidedById: actorId } });
     if (count === 0) {
       const exists = await tx.productSale.findFirst({ where: { id: saleId, tenantId }, select: { id: true } });
       throw exists ? new DomainError("La venta ya estaba anulada") : new NotFoundError("Venta no encontrada");
@@ -302,7 +311,7 @@ export async function voidSale(prisma: PrismaClient, tenantId: string, saleId: s
     for (const it of items) back.set(it.productId, (back.get(it.productId) ?? 0) + it.quantity);
     for (const [productId, qty] of [...back.entries()].sort(([a], [b]) => a.localeCompare(b))) {
       const p = await tx.product.update({ where: { id: productId }, data: { stock: { increment: qty } }, select: { stock: true } });
-      await tx.stockMovement.create({ data: { tenantId, productId, kind: "VOID", quantity: qty, stockAfter: p.stock, saleId, note: reason.trim() } });
+      await tx.stockMovement.create({ data: { tenantId, productId, kind: "VOID", quantity: qty, stockAfter: p.stock, saleId, note: reason.trim(), actorId } });
     }
     return tx.productSale.findUniqueOrThrow({ where: { id: saleId }, include: { items: true } });
   });
@@ -315,12 +324,12 @@ export async function listSales(prisma: PrismaClient, tenantId: string, range: D
     where: { tenantId, soldAt: rangeBounds(range) },
     orderBy: [{ soldAt: "desc" }, { number: "desc" }],
     take: 1000,
-    include: { items: { orderBy: { id: "asc" } } },
+    include: { items: { orderBy: { id: "asc" } }, soldBy: WHO, voidedBy: WHO },
   });
 }
 
 export async function getSale(prisma: PrismaClient, tenantId: string, id: string) {
-  const sale = await prisma.productSale.findFirst({ where: { id, tenantId }, include: { items: { orderBy: { id: "asc" } } } });
+  const sale = await prisma.productSale.findFirst({ where: { id, tenantId }, include: { items: { orderBy: { id: "asc" } }, soldBy: WHO, voidedBy: WHO } });
   if (!sale) throw new NotFoundError("Venta no encontrada");
   return sale;
 }

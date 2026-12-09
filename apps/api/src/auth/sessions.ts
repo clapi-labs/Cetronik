@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient, UserRole } from "@prisma/client";
 import { deviceLabel } from "./device.js";
 import { SESSION_TTL_SECONDS, type SessionPayload } from "./session.js";
 
@@ -21,25 +21,42 @@ export async function openSession(prisma: PrismaClient, userId: string, userAgen
   return prisma.userSession.create({ data: { userId, device: deviceLabel(userAgent), createdAt: now, lastSeenAt: now, expiresAt: expiry(now) } });
 }
 
+/** Quién está detrás de una sesión válida: su rol decide qué puede hacer. */
+export interface SessionUser {
+  role: UserRole;
+  name: string;
+}
+
+/** La sesión de una petición: lo que dice el token más quién es el usuario ahora (su rol puede haber cambiado). */
+export type Session = SessionPayload & SessionUser;
+
+const USER_FIELDS = { tenantId: true, sessionVersion: true, active: true, role: true, name: true, username: true } as const;
+type UserRow = { tenantId: string; sessionVersion: number; active: boolean; role: UserRole; name: string | null; username: string };
+
+const valid = (user: UserRow | null | undefined, s: SessionPayload): user is UserRow =>
+  !!user && user.active && user.tenantId === s.tid && user.sessionVersion === s.sv;
+
+const toSessionUser = (u: UserRow): SessionUser => ({ role: u.role, name: u.name ?? u.username });
+
 /**
- * ¿El token sigue valiendo? El usuario debe existir, seguir en ese negocio y no haber cerrado todas sus sesiones;
- * si el token trae sesión, además esa sesión debe seguir abierta. Los tokens sin sesión (emitidos antes) valen hasta
- * que el portal los cambia por uno con sesión (ver /auth/me).
+ * ¿El token sigue valiendo? El usuario debe existir, estar activo, seguir en ese negocio y no haber cerrado todas sus
+ * sesiones; si el token trae sesión, además esa sesión debe seguir abierta. Los tokens sin sesión (emitidos antes)
+ * valen hasta que el portal los cambia por uno con sesión (ver /auth/me). Devuelve el usuario, o null.
  */
-export async function sessionIsLive(prisma: PrismaClient, s: SessionPayload, now = new Date()): Promise<boolean> {
+export async function liveSessionUser(prisma: PrismaClient, s: SessionPayload, now = new Date()): Promise<SessionUser | null> {
   if (!s.sid) {
-    const user = await prisma.user.findUnique({ where: { id: s.uid }, select: { tenantId: true, sessionVersion: true } });
-    return !!user && user.tenantId === s.tid && user.sessionVersion === s.sv;
+    const user = await prisma.user.findUnique({ where: { id: s.uid }, select: USER_FIELDS });
+    return valid(user, s) ? toSessionUser(user) : null;
   }
   const row = await prisma.userSession.findUnique({
     where: { id: s.sid },
-    select: { userId: true, revokedAt: true, lastSeenAt: true, user: { select: { tenantId: true, sessionVersion: true } } },
+    select: { userId: true, revokedAt: true, lastSeenAt: true, user: { select: USER_FIELDS } },
   });
-  const live = !!row && !row.revokedAt && row.userId === s.uid && row.user.tenantId === s.tid && row.user.sessionVersion === s.sv;
-  if (live && now.getTime() - row.lastSeenAt.getTime() > TOUCH_EVERY_MS) {
+  if (!row || row.revokedAt || row.userId !== s.uid || !valid(row.user, s)) return null;
+  if (now.getTime() - row.lastSeenAt.getTime() > TOUCH_EVERY_MS) {
     await prisma.userSession.update({ where: { id: s.sid }, data: { lastSeenAt: now } });
   }
-  return live;
+  return toSessionUser(row.user);
 }
 
 /** La sesión se renovó (sesión deslizante): vence 14 días después de ahora. */
@@ -63,6 +80,6 @@ export async function revokeSession(prisma: PrismaClient, userId: string, sid: s
 }
 
 /** Cierra todas las sesiones del usuario, salvo (si se indica) la de este dispositivo. */
-export async function revokeOtherSessions(prisma: PrismaClient, userId: string, keepSid?: string, now = new Date()) {
+export async function revokeOtherSessions(prisma: Prisma.TransactionClient, userId: string, keepSid?: string, now = new Date()) {
   await prisma.userSession.updateMany({ where: { userId, revokedAt: null, ...(keepSid ? { id: { not: keepSid } } : {}) }, data: { revokedAt: now } });
 }

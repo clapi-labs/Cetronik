@@ -162,6 +162,11 @@ with sync_playwright() as p:
         page.wait_for_selector(".kpi-main")
         page.wait_for_timeout(300)
         check("12-almacen-cierre")
+        page.goto(f"{BASE}/cuenta/usuarios")
+        page.wait_for_selector(".user-list li")
+        page.click("text=+ Agregar a una persona")
+        page.wait_for_selector("input[name=username]")
+        check("13-usuarios")
         dev["_errores_js"] = errors
         results[name] = dev
         ctx.close()

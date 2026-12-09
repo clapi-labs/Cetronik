@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Pencil } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink } from "@/lib/format";
+import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink, whoName } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
 import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
 import { Photos } from "@/components/Photos";
@@ -272,7 +272,10 @@ export default function EquipoPage() {
                 <li key={e.id}>
                   <div>{e.toStatus && e.type === "STATUS_CHANGE" ? STATUS_LABEL[e.toStatus] : e.note ?? e.type}</div>
                   {e.type === "STATUS_CHANGE" && e.note && <div className="muted" style={{ fontSize: "0.88rem" }}>{e.note}</div>}
-                  <div className="when">{dateTime(e.at)}</div>
+                  <div className="when">
+                    {dateTime(e.at)}
+                    {whoName(e.actor) && ` · ${whoName(e.actor)}`}
+                  </div>
                 </li>
               ))}
             </ul>

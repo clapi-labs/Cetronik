@@ -46,6 +46,21 @@ model User {
   sessionVersion Int           @default(0)
   createdAt      DateTime      @default(now())
   sessions       UserSession[]
+  // Varios usuarios por negocio (#30). El que ya existía queda como dueño.
+  name           String? // como aparece en el historial: «Daniel»
+  role           UserRole      @default(OWNER)
+  active         Boolean       @default(true) // desactivado: no entra; sus acciones siguen a su nombre
+
+  orderEvents    OrderEvent[]
+  stockMovements StockMovement[]
+  salesMade      ProductSale[]   @relation("soldBy")
+  salesVoided    ProductSale[]   @relation("voidedBy")
+}
+
+enum UserRole {
+  OWNER // dueño: todo, incluida la contabilidad y los usuarios
+  OPERATOR // operador: el día a día (equipos, chats, avisos, vender), sin la contabilidad
+  VIEWER // solo lectura: ve lo mismo que el operador y no cambia nada
 }
 
 // Cada inicio de sesión (un dispositivo): se listan en Cuenta y se pueden cerrar de a uno. Al cerrar sesión el token
@@ -214,6 +229,8 @@ model OrderEvent {
   type       String // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
   note       String?
   at         DateTime     @default(now())
+  actorId    String? // quién lo hizo desde el portal (sin valor: el bot, el cliente o el sistema)
+  actor      User?        @relation(fields: [actorId], references: [id])
 
   @@index([orderId, at])
 }
@@ -396,6 +413,8 @@ model StockMovement {
   saleId     String?
   sale       ProductSale?      @relation(fields: [saleId], references: [id])
   at         DateTime          @default(now())
+  actorId    String?
+  actor      User?             @relation(fields: [actorId], references: [id])
 
   @@index([productId, at])
   @@index([tenantId, at])
@@ -421,6 +440,10 @@ model ProductSale {
   note          String?
   voidedAt      DateTime? // anulada: el stock vuelve y sale de los reportes
   voidReason    String?
+  soldById      String?
+  soldBy        User?             @relation("soldBy", fields: [soldById], references: [id])
+  voidedById    String?
+  voidedBy      User?             @relation("voidedBy", fields: [voidedById], references: [id])
 
   items     ProductSaleItem[]
   movements StockMovement[]

@@ -142,7 +142,7 @@ const LABEL: Record<ReminderKind, string> = {
  * Marca el recordatorio como atendido (junto con los anteriores vencidos del mismo equipo y tipo, que se muestran
  * como una sola tarea). El de reciclaje, además, pasa el equipo a «reciclado».
  */
-export async function completeReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date()): Promise<void> {
+export async function completeReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date(), actorId?: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const r = await pendingOrThrow(tx, tenantId, id);
     if (r.dueAt > now) throw new DomainError("Este recordatorio todavía no vence");
@@ -153,9 +153,9 @@ export async function completeReminder(prisma: PrismaClient, tenantId: string, i
     // Dos toques a la vez: el segundo ya no encuentra nada pendiente y no repite el evento ni el reciclaje.
     if (closed.count === 0) throw new DomainError("Este recordatorio ya se atendió");
     if (r.kind === "AUTO_RECYCLE") {
-      await transition(tx, r.orderId, "RECYCLED", { note: "Reciclado desde el portal tras el aviso final", at: now });
+      await transition(tx, r.orderId, "RECYCLED", { note: "Reciclado desde el portal tras el aviso final", at: now, actorId });
     } else {
-      await tx.orderEvent.create({ data: { orderId: r.orderId, type: "REMINDER_DONE", note: `Recordatorio atendido: ${LABEL[r.kind]}`, at: now } });
+      await tx.orderEvent.create({ data: { orderId: r.orderId, type: "REMINDER_DONE", note: `Recordatorio atendido: ${LABEL[r.kind]}`, at: now, actorId } });
     }
   });
 }
@@ -178,11 +178,11 @@ export async function snoozeReminder(prisma: PrismaClient, tenantId: string, id:
   });
 }
 
-export async function dismissReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date()): Promise<void> {
+export async function dismissReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date(), actorId?: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const r = await pendingOrThrow(tx, tenantId, id);
     const closed = await tx.reminder.updateMany({ where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } }, data: { cancelledAt: now } });
     if (closed.count === 0) throw new DomainError("Este recordatorio ya se atendió");
-    await tx.orderEvent.create({ data: { orderId: r.orderId, type: "REMINDER_DISMISSED", note: `Recordatorio descartado: ${LABEL[r.kind]}`, at: now } });
+    await tx.orderEvent.create({ data: { orderId: r.orderId, type: "REMINDER_DISMISSED", note: `Recordatorio descartado: ${LABEL[r.kind]}`, at: now, actorId } });
   });
 }

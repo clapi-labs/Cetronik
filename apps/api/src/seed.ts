@@ -196,6 +196,10 @@ async function resetDemo(tenantId: string) {
   await prisma.expense.deleteMany({ where: { tenantId } });
   await prisma.order.deleteMany({ where: { tenantId } });
   await prisma.customer.deleteMany({ where: { tenantId } });
+  // Los usuarios que se crearon en la demo (p. ej. en las pruebas del navegador); queda solo «demo».
+  const extra = { tenantId, username: { not: "demo" } };
+  await prisma.userSession.deleteMany({ where: { user: extra } });
+  await prisma.user.deleteMany({ where: extra });
   console.log("Negocio de demostración reiniciado.");
 }
 

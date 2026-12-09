@@ -30,7 +30,7 @@ export async function addPhoto(
   prisma: PrismaClient,
   tenantId: string,
   orderId: string,
-  input: { bytes: Buffer; source: PhotoSource; caption?: string | null; groupId?: string | null },
+  input: { bytes: Buffer; source: PhotoSource; caption?: string | null; groupId?: string | null; actorId?: string },
 ): Promise<{ photo: PhotoMeta; duplicate: boolean; total: number }> {
   const order = await prisma.order.findFirst({ where: { id: orderId, tenantId }, select: { id: true } });
   if (!order) throw new NotFoundError("Orden no encontrada");
@@ -59,7 +59,7 @@ export async function addPhoto(
       data: { orderId, mimeType: storedMime, sizeBytes: stored.length, sha256, data: new Uint8Array(stored), thumb: thumb ? new Uint8Array(thumb) : null, caption, source: input.source, groupId: input.groupId ?? null },
       select: META,
     });
-    await tx.orderEvent.create({ data: { orderId, type: "PHOTO_ADDED", note: `Foto agregada por ${input.source === "TELEGRAM" ? "Telegram" : "el portal"}` } });
+    await tx.orderEvent.create({ data: { orderId, type: "PHOTO_ADDED", note: `Foto agregada por ${input.source === "TELEGRAM" ? "Telegram" : "el portal"}`, actorId: input.actorId } });
     return { photo, duplicate: false, total: count + 1 };
   });
 }
@@ -96,11 +96,11 @@ export async function getPhotoThumb(prisma: PrismaClient, tenantId: string, id: 
   return { mimeType: "image/jpeg", sha256: `${full.sha256}-t`, data: new Uint8Array(made) };
 }
 
-export async function deletePhoto(prisma: PrismaClient, tenantId: string, id: string): Promise<void> {
+export async function deletePhoto(prisma: PrismaClient, tenantId: string, id: string, actorId?: string): Promise<void> {
   const photo = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { id: true, orderId: true } });
   if (!photo) throw new NotFoundError("Foto no encontrada");
   await prisma.$transaction([
     prisma.attachment.delete({ where: { id } }),
-    prisma.orderEvent.create({ data: { orderId: photo.orderId, type: "PHOTO_DELETED", note: "Foto borrada desde el portal" } }),
+    prisma.orderEvent.create({ data: { orderId: photo.orderId, type: "PHOTO_DELETED", note: "Foto borrada desde el portal", actorId } }),
   ]);
 }

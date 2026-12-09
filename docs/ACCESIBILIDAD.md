@@ -12,6 +12,7 @@ El recorrido del navegador (`docs/e2e-check.py`, job `e2e` del CI) pasa **axe-co
 | Equipos, detalle del equipo, Chats, Recordatorios, Contabilidad, Gastos | `accesibilidad: cada pantalla…` |
 | Menú del negocio abierto, formulario de gastos con error, Recordatorios con «Posponer» abierto, visor de fotos abierto | `accesibilidad: estados interactivos…` |
 | Detalle del equipo con su sección de Recordatorios | `equipo: la sección Recordatorios…` |
+| Cuenta con los dispositivos; Usuarios con el formulario abierto y con un operador | pasos `Cuenta: …` y `Usuarios: …` |
 | Almacén: venta en curso, productos con stock bajo, formulario de producto nuevo, detalle del producto, ventas con la anulación abierta y cierre del mes | pasos `Almacén: …` |
 
 Cada violación sale en el mensaje del paso con la regla, el nivel, cuántos elementos y el primer selector. Se comprobó que el detector **sí** falla: un texto de bajo contraste y un botón sin nombre dan `color-contrast` (serio) y `button-name` (crítico).

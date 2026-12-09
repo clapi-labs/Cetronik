@@ -313,7 +313,8 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 }
 
 /* ---------- Ajustes por tamaño de pantalla ---------- */
-.tabbar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* Tantas columnas como pestañas: el dueño ve seis; el operador, cuatro (sin Contabilidad ni Gastos). */
+.tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .tabbar a { min-width: 0; padding: 0 2px; white-space: nowrap; }
 .tabbar .cap { width: min(56px, 100%); }
 @media (max-width: 340px) { .tabbar a { font-size: 0.62rem; letter-spacing: -0.01em; } }
@@ -516,5 +517,24 @@ label.field.inline { grid-template-columns: auto 84px; align-items: center; gap:
 }
 
 /* Cuenta: dispositivos con la sesión abierta. */
-.device-list { list-style: none; }
+.device-list { list-style: none; padding: 0; margin: 0; }
 .device-list .what b { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+
+/* Usuarios y roles. */
+.menu p.who { padding-top: 0; font-weight: 500; color: var(--ink-2); }
+.notice.readonly { margin-bottom: 12px; background: var(--sunken); color: var(--ink-2); }
+.user-list { list-style: none; padding: 0; margin: 0; }
+.user-list li { align-items: flex-start; }
+.user-list .user-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.user-list .off b { color: var(--ink-3); }
+.user-list .role-pick { width: auto; min-width: 150px; height: 40px; }
+fieldset.field { border: 0; padding: 0; margin: 0; font-size: 0.84rem; font-weight: 500; color: var(--ink-2); }
+fieldset.field legend { padding: 0; margin-bottom: 6px; }
+label.radio { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: 0.9rem; cursor: pointer; }
+/* Botón de opción propio de 32 px: el nativo mide 13-18 px, poco para el dedo. Sin transición (axe mide el contraste al instante). */
+label.radio { align-items: center; }
+label.radio input { appearance: none; flex: none; width: 32px; height: 32px; margin: 0; border-radius: 50%; border: 2px solid var(--ink-3); background: var(--surface); display: grid; place-content: center; cursor: pointer; }
+label.radio input::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--brand); transform: scale(0); }
+label.radio input:checked { border-color: var(--brand); }
+label.radio input:checked::before { transform: scale(1); }
+label.radio input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

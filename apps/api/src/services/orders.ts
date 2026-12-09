@@ -173,7 +173,7 @@ const clean = (v: string | null | undefined): string | null => (v == null ? null
  * Solo equipos en el taller. Si cambia el cliente se enlaza al cliente nuevo (se crea si no existe) y los avisos
  * que aún no salieron pasan al chat del celular nuevo. Deja una nota en el historial con lo que cambió.
  */
-export async function updateOrder(prisma: PrismaClient, orderId: string, input: UpdateOrderInput): Promise<Order> {
+export async function updateOrder(prisma: PrismaClient, orderId: string, input: UpdateOrderInput, actorId?: string): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { customer: true } });
     if (!order) throw new NotFoundError("Orden no encontrada");
@@ -245,13 +245,13 @@ export async function updateOrder(prisma: PrismaClient, orderId: string, input: 
         data: { conversationId: conversation.id },
       });
     }
-    await tx.orderEvent.create({ data: { orderId, type: "EDITED", note: `Se corrigió: ${changed.join(", ")}` } });
+    await tx.orderEvent.create({ data: { orderId, type: "EDITED", note: `Se corrigió: ${changed.join(", ")}`, actorId } });
     return updated;
   });
 }
 
 /** Pone, cambia o quita la fecha límite de un equipo. `null` = ya no es urgente. */
-export async function setNeededBy(prisma: PrismaClient, orderId: string, day: string | null): Promise<Order> {
+export async function setNeededBy(prisma: PrismaClient, orderId: string, day: string | null, actorId?: string): Promise<Order> {
   if (day) {
     const bad = validateNeededBy(day, bogotaDay(new Date()));
     if (bad) throw new DomainError(bad);
@@ -262,7 +262,7 @@ export async function setNeededBy(prisma: PrismaClient, orderId: string, day: st
     if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
     const updated = await tx.order.update({ where: { id: orderId }, data: { neededBy: day ? new Date(`${day}T00:00:00Z`) : null } });
     await tx.orderEvent.create({
-      data: { orderId, type: "URGENCY_CHANGE", note: day ? `Se necesita para el ${day}` : "Se quitó la fecha límite" },
+      data: { orderId, type: "URGENCY_CHANGE", note: day ? `Se necesita para el ${day}` : "Se quitó la fecha límite", actorId },
     });
     return updated;
   });
@@ -274,6 +274,8 @@ export interface ChangeStatusOptions {
   /** La devolución es porque el cliente rechazó la cotización (cambia el texto del aviso). */
   rejected?: boolean;
   at?: Date;
+  /** Usuario del portal que hizo el cambio (sin valor: el bot o el sistema). */
+  actorId?: string;
 }
 
 /** Cambia el estado validando la máquina de estados y gestiona los recordatorios asociados. */
@@ -310,7 +312,7 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
 
   const updated = await tx.order.update({ where: { id: orderId }, data });
   await tx.orderEvent.create({
-    data: { orderId, type: "STATUS_CHANGE", fromStatus: from, toStatus: to, note: opts.note ?? null },
+    data: { orderId, type: "STATUS_CHANGE", fromStatus: from, toStatus: to, note: opts.note ?? null, actorId: opts.actorId },
   });
 
   // Al entregar se cobra el saldo: precio acordado menos lo ya pagado (abono). La revisión no se cobra,

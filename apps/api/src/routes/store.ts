@@ -83,7 +83,7 @@ export function registerStoreRoutes(app: FastifyInstance, prisma: PrismaClient, 
   app.post("/store/products", async (req, reply) => {
     const s = requireAuth(req);
     const b = productBody.parse(req.body);
-    return reply.code(201).send(withLow(await createProduct(prisma, s.tid, b)));
+    return reply.code(201).send(withLow(await createProduct(prisma, s.tid, { ...b, actorId: s.uid })));
   });
 
   app.patch("/store/products/:id", async (req) => {
@@ -107,7 +107,7 @@ export function registerStoreRoutes(app: FastifyInstance, prisma: PrismaClient, 
         z.object({ kind: z.literal("ADJUSTMENT"), quantity: z.number().int().min(-1_000_000).max(1_000_000), note: text(200) }),
       ])
       .parse(req.body);
-    return withLow(await changeStock(prisma, s.tid, idParam(req), b));
+    return withLow(await changeStock(prisma, s.tid, idParam(req), { ...b, actorId: s.uid }));
   });
 
   app.get("/store/products/:id/movements", async (req) => {
@@ -153,13 +153,13 @@ export function registerStoreRoutes(app: FastifyInstance, prisma: PrismaClient, 
       })
       .strict()
       .parse(req.body);
-    return reply.code(201).send(await createSale(prisma, s.tid, b));
+    return reply.code(201).send(await createSale(prisma, s.tid, { ...b, soldById: s.uid }));
   });
 
   app.post("/store/sales/:id/void", async (req) => {
     const s = requireAuth(req);
     const { reason } = z.object({ reason: text(200).min(1, "Escribe por qué se anula la venta") }).parse(req.body);
-    return voidSale(prisma, s.tid, idParam(req), reason);
+    return voidSale(prisma, s.tid, idParam(req), reason, s.uid);
   });
 
   // ---------- Reporte (cierre de mes) ----------

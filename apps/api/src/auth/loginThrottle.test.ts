@@ -16,7 +16,9 @@ describe("bloqueo progresivo por usuario", () => {
   it("deja intentar FREE_ATTEMPTS veces y luego bloquea 1 minuto", async () => {
     const t = new LoginThrottle(prisma);
     const [u, otro] = [user(), user()];
-    const now = 1_000_000;
+    // Hora real, no una de 1970: la limpieza de filas viejas que dispara otra prueba en paralelo (con la hora real)
+    // borraría a mitad de la prueba los fallos «antiguos» y el contador volvería a empezar.
+    const now = Date.now();
     for (let i = 0; i < FREE_ATTEMPTS - 1; i++) await t.fail(u, now);
     expect(await t.retryAfter(u, now)).toBe(0);
     await t.fail(u, now);
@@ -27,7 +29,9 @@ describe("bloqueo progresivo por usuario", () => {
   it("duplica la espera con cada fallo extra, con tope de 15 minutos", async () => {
     const t = new LoginThrottle(prisma);
     const u = user();
-    const now = 1_000_000;
+    // Hora real, no una de 1970: la limpieza de filas viejas que dispara otra prueba en paralelo (con la hora real)
+    // borraría a mitad de la prueba los fallos «antiguos» y el contador volvería a empezar.
+    const now = Date.now();
     for (let i = 0; i < FREE_ATTEMPTS + 1; i++) await t.fail(u, now);
     expect(await t.retryAfter(u, now)).toBe(120_000);
     for (let i = 0; i < 20; i++) await t.fail(u, now);
@@ -36,9 +40,9 @@ describe("bloqueo progresivo por usuario", () => {
   it("un login correcto reinicia el contador", async () => {
     const t = new LoginThrottle(prisma);
     const u = user();
-    for (let i = 0; i < FREE_ATTEMPTS; i++) await t.fail(u, 0);
+    for (let i = 0; i < FREE_ATTEMPTS; i++) await t.fail(u);
     await t.succeed(u);
-    expect(await t.retryAfter(u, 0)).toBe(0);
+    expect(await t.retryAfter(u)).toBe(0);
   });
   it("el bloqueo sobrevive a un reinicio: otra instancia sobre la misma base lo ve", async () => {
     const u = user();

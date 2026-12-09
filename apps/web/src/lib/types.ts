@@ -59,7 +59,7 @@ export interface OrderDetail {
   payNow: boolean | null;
   customer: { fullName: string; phone: string };
   quotes: { id: string; version: number; laborCost: number; partsCost: number; total: number; notes: string | null; status: string; clientNote: string | null; sentAt: string }[];
-  events: { id: string; type: string; fromStatus: Status | null; toStatus: Status | null; note: string | null; at: string }[];
+  events: { id: string; type: string; fromStatus: Status | null; toStatus: Status | null; note: string | null; at: string; actor: Who | null }[];
   payments: { id: string; kind: "DEPOSIT" | "BALANCE"; amount: number; paidAt: string }[];
   photos: OrderPhoto[];
 }
@@ -166,6 +166,7 @@ export interface StockMovement {
   note: string | null;
   at: string;
   sale: { number: number } | null;
+  actor: Who | null;
 }
 
 export interface SaleItem {
@@ -189,6 +190,8 @@ export interface Sale {
   voidedAt: string | null;
   voidReason: string | null;
   items: SaleItem[];
+  soldBy: Who | null;
+  voidedBy: Who | null;
 }
 
 export interface StoreReport {
@@ -199,4 +202,31 @@ export interface StoreReport {
   byPaymentMethod: { method: PaymentMethod; count: number; total: number }[];
   daily: { day: string; revenue: number; profit: number }[];
   inventory: { products: number; units: number; valueAtCost: number; valueAtPrice: number; lowStock: number };
+}
+
+// ---------- Usuarios y roles (#30) ----------
+
+export type Role = "OWNER" | "OPERATOR" | "VIEWER";
+
+/** Quien hizo algo desde el portal (historial del equipo, ventas, inventario). */
+export interface Who {
+  name: string | null;
+  username: string;
+}
+
+export interface Me {
+  username: string;
+  name: string;
+  role: Role;
+  business: string;
+}
+
+export interface PortalUser {
+  id: string;
+  username: string;
+  name: string;
+  role: Role;
+  active: boolean;
+  createdAt: string;
+  lastSeenAt: string | null;
 }

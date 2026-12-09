@@ -3,21 +3,23 @@ import { Camera, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useIsOwner } from "@/lib/me";
 
 const TABS = [
   { href: "/almacen", label: "Vender" },
   { href: "/almacen/productos", label: "Productos" },
   { href: "/almacen/ventas", label: "Ventas" },
-  { href: "/almacen/cierre", label: "Cierre del mes" },
+  { href: "/almacen/cierre", label: "Cierre del mes", ownerOnly: true }, // la ganancia: solo el dueño (#30)
 ];
 
 /** Pestañas del Almacén. Es una sección aparte de las reparaciones, con sus propias cuentas. */
 export function StoreNav() {
   const pathname = usePathname();
+  const owner = useIsOwner();
   const active = (href: string) => (href === "/almacen" ? pathname === "/almacen" : pathname.startsWith(href));
   return (
     <nav className="chips" aria-label="Almacén">
-      {TABS.map((t) => (
+      {TABS.filter((t) => !t.ownerOnly || owner).map((t) => (
         <Link key={t.href} href={t.href} className="chip" aria-current={active(t.href) ? "page" : undefined}>
           {t.label}
         </Link>

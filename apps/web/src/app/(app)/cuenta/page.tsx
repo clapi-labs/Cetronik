@@ -2,7 +2,9 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { dateTime, formText } from "@/lib/format";
+import Link from "next/link";
+import { dateTime, formText, ROLE_LABEL } from "@/lib/format";
+import { useMe } from "@/lib/me";
 import { useApi } from "@/lib/useApi";
 import { ErrorBox } from "@/components/ui";
 
@@ -18,6 +20,7 @@ const MIN_LENGTH = 12;
 
 export default function CuentaPage() {
   const router = useRouter();
+  const me = useMe();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -72,10 +75,19 @@ export default function CuentaPage() {
     <>
       <header className="topbar">
         <h1>Cuenta</h1>
-        <p className="sub">Seguridad del acceso al portal</p>
+        <p className="sub">{me ? `${me.name} (${me.username}) · ${ROLE_LABEL[me.role]}` : "Seguridad del acceso al portal"}</p>
       </header>
 
       <div className="stack">
+        {me?.role === "OWNER" && (
+          <div className="card stack">
+            <h2>Usuarios</h2>
+            <p className="muted" style={{ fontSize: "0.9rem" }}>
+              Da acceso a otras personas con su propio usuario: lo que hagan queda a su nombre, y el operador no ve la Contabilidad.
+            </p>
+            <Link href="/cuenta/usuarios" className="btn ghost">Ver y agregar usuarios</Link>
+          </div>
+        )}
         <form className="card stack" onSubmit={changePassword}>
           <h2>Cambiar contraseña</h2>
           {error && <div className="error" role="alert">{error}</div>}
