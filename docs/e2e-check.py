@@ -393,7 +393,7 @@ def run(viewport, label):
             page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
             antes = page.locator(".photo-thumb").count()
             page.set_input_files("input[aria-label='Elegir fotos del equipo']", files=[{"name": "equipo.png", "mimeType": "image/png", "buffer": png}])
-            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes + 1)
+            expect(page.locator(".photo-thumb")).to_have_count(antes + 1)
             thumb = page.locator(".photo-thumb").last
             thumb.click()
             expect(page.locator(".lightbox")).to_be_visible()
@@ -409,7 +409,7 @@ def run(viewport, label):
             page.locator(".photo-thumb").last.click()
             page.get_by_role("button", name="Borrar").click()
             page.get_by_role("button", name="Sí, borrar").click()
-            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes)
+            expect(page.locator(".photo-thumb")).to_have_count(antes)
 
         @step(S("Recordatorios: lista los vencidos, atender uno lo saca de Pendientes y queda en el Historial"))
         def _():
@@ -418,7 +418,7 @@ def run(viewport, label):
             before = page.locator(".rem").count()
             assert before >= 1, before
             page.locator(".rem").first.get_by_role("button", name="Ya lo atendí").click()
-            page.wait_for_function("n => document.querySelectorAll('.rem').length === n", arg=before - 1)
+            expect(page.locator(".rem")).to_have_count(before - 1)
             page.get_by_role("button", name="Historial").click()
             page.wait_for_selector(".rem .state:has-text('Atendido')")
 
@@ -468,13 +468,13 @@ def run(viewport, label):
             page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
             antes = page.locator(".photo-thumb").count()
             page.set_input_files("input[aria-label='Elegir fotos del equipo']", files=[{"name": "a11y.png", "mimeType": "image/png", "buffer": png}])
-            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes + 1)
+            expect(page.locator(".photo-thumb")).to_have_count(antes + 1)
             page.locator(".photo-thumb").last.click()
             expect(page.locator(".lightbox")).to_be_visible()
             axe_check(page, "visor de fotos abierto")
             page.get_by_role("button", name="Borrar").click()
             page.get_by_role("button", name="Sí, borrar").click()
-            page.wait_for_function("n => document.querySelectorAll('.photo-thumb').length === n", arg=antes)
+            expect(page.locator(".photo-thumb")).to_have_count(antes)
 
         @step(S("equipo: la sección Recordatorios se ve y se gestiona desde el detalle"))
         def _():

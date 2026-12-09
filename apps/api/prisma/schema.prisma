@@ -26,7 +26,7 @@ model Tenant {
 model LoginAttempt {
   username    String   @id
   fails       Int      @default(0)
-  lockedUntil DateTime @default(dbgenerated("to_timestamp(0)"))
+  lockedUntil DateTime @default(dbgenerated("to_timestamp((0)::double precision)"))
   lastFail    DateTime @default(now())
 
   @@index([lastFail])

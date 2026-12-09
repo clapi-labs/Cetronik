@@ -263,7 +263,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Cliente de Postgres 16 (el mismo que el servidor)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-16
       - name: Base con datos y una foto
         working-directory: apps/api
         run: |
@@ -279,7 +282,9 @@ jobs:
         run: |
           head -c 32 /dev/urandom | base64 > "$BACKUP_PASSPHRASE_FILE"; chmod 600 "$BACKUP_PASSPHRASE_FILE"
           bash scripts/ops/backup.sh
-          ADMIN_DATABASE_URL="$DATABASE_URL" SOURCE_DATABASE_URL="$DATABASE_URL" bash scripts/ops/restore-test.sh "$(ls -1 "$BACKUP_DIR"/daily/*.dump.enc | head -1)"
+          backups=("$BACKUP_DIR"/daily/*.dump.enc)
+          latest="${backups[0]}"
+          ADMIN_DATABASE_URL="$DATABASE_URL" SOURCE_DATABASE_URL="$DATABASE_URL" bash scripts/ops/restore-test.sh "$latest"
 
   # ───────────────────────────── Seguridad ─────────────────────────────
   secrets:
