@@ -537,18 +537,25 @@ def run(viewport, label):
             page.press("#scan", "Enter")
             expect(page.locator(".cart-line")).to_have_count(1)
             expect(page.locator(".cart-line")).to_contain_text("Pilas AA x4")
+            expect(page.locator(".scan-card.ready")).to_be_visible()  # el lector sigue listo para el siguiente código
+            expect(page.locator(".flash.ok")).to_contain_text("quedarán 25")
             page.get_by_role("button", name="Uno más").click()
             expect(page.locator(".cart-line input[aria-label=Cantidad]")).to_have_value("2")
-            page.get_by_role("button", name="Transferencia").click()
+            expect(page.locator(".paybar")).to_contain_text("2 productos")
             axe_check(page, "almacén con una venta en curso")
-            page.locator("button.big").click()
+            page.get_by_role("button", name="Cobrar", exact=True).click()
+            expect(page.get_by_role("dialog")).to_be_visible()
+            axe_check(page, "almacén cobrando")
+            page.get_by_role("dialog").get_by_role("button", name="Transferencia").click()
             expect(page.locator(".sale-done")).to_contain_text("V-0005")
             expect(page.locator(".sale-done")).to_contain_text("Transferencia")
+            expect(page.locator(".sale-done .move-row")).to_contain_text("26 → 24")  # 30 − 4 vendidas en la demo − 2
             expect(page.locator(".cart-line")).to_have_count(0)
+            axe_check(page, "almacén con la venta registrada")
             page.goto(f"{BASE}/almacen/productos")
             page.fill("#product-search", "pilas")
-            expect(page.locator(".product-row")).to_have_count(1)
-            expect(page.locator(".product-row")).to_contain_text("24 en bodega")  # 30 − 4 vendidas en la demo − 2
+            expect(page.locator(".prod")).to_have_count(1)
+            expect(page.locator(".prod")).to_contain_text("24 en bodega")
 
         @step(S("Almacén: buscar por nombre y no deja vender más de lo que hay"))
         def _():
@@ -559,10 +566,15 @@ def run(viewport, label):
             expect(page.locator(".cart-line")).to_contain_text("Cable HDMI 2 m")
             page.fill(".cart-line input[aria-label=Cantidad]", "5")
             expect(page.locator(".cart-line .warn")).to_contain_text("Solo hay 3")
-            expect(page.locator("button.big")).to_be_disabled()
+            expect(page.get_by_role("button", name="Cobrar", exact=True)).to_be_disabled()
+            page.fill(".cart-line input[aria-label=Cantidad]", "3")
+            page.fill("#scan", "HDMI-2M")  # una más de las que hay: el lector no la deja entrar
+            page.press("#scan", "Enter")
+            expect(page.locator(".flash.bad")).to_contain_text("solo hay 3")
+            expect(page.locator(".cart-line input[aria-label=Cantidad]")).to_have_value("3")
             page.fill("#scan", "no-existe-esto")
             page.press("#scan", "Enter")
-            expect(page.locator(".error[role=alert]")).to_contain_text("No hay productos")
+            expect(page.locator(".flash.bad")).to_contain_text("No hay productos")
             page.get_by_role("button", name="Vaciar la venta").click()
             expect(page.locator(".cart-line")).to_have_count(0)
 
@@ -580,12 +592,13 @@ def run(viewport, label):
         @step(S("Almacén: stock bajo se filtra y coincide con la burbuja de la pestaña"))
         def _():
             page.goto(f"{BASE}/almacen/productos")
-            page.wait_for_selector(".product-row")
-            page.click("button.chip:has-text('Stock bajo')")
-            rows = page.locator(".product-row")
+            page.wait_for_selector(".prod")
+            page.click("button.chip:has-text('Por reponer')")
+            rows = page.locator(".prod")
             expect(rows).to_have_count(2)
             expect(rows.first).to_contain_text("Cable HDMI 2 m")
-            expect(page.locator(".product-row .stock.out")).to_contain_text("Agotado")
+            expect(page.locator(".prod .stock.out")).to_contain_text("Agotado")
+            expect(page.locator(".kpis .warn b")).to_have_text("2")
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
             expect(page.locator(f"{nav} a[href='/almacen'] .pill")).to_have_text("2")
             axe_check(page, "productos con stock bajo")
@@ -594,7 +607,8 @@ def run(viewport, label):
         def _():
             page.goto(f"{BASE}/almacen/productos")
             page.wait_for_selector("h1")
-            page.get_by_role("button", name="+ Nuevo producto").click()
+            page.get_by_role("button", name="Registrar producto").click()
+            expect(page.get_by_role("dialog", name="Registrar producto")).to_be_visible()
             page.fill("input[name=name]", "Memoria USB 32 GB")
             page.fill("input[name=price]", "25000")
             page.fill("input[name=cost]", "11000")
@@ -628,6 +642,8 @@ def run(viewport, label):
             page.wait_for_selector(".sale")
             first = page.locator(".sale").first
             expect(first).to_contain_text("V-0005")
+            first.locator(".sale-head").click()
+            expect(first.locator(".sale-items")).to_contain_text("2 × Pilas AA x4")
             first.get_by_role("button", name="Anular").click()
             page.fill("input[name=reason]", "Devolución del cliente")
             axe_check(page, "ventas con anulación abierta")
@@ -636,7 +652,7 @@ def run(viewport, label):
             expect(page.locator(".sale.voided")).to_have_count(1)
             page.goto(f"{BASE}/almacen/productos")
             page.fill("#product-search", "pilas")
-            expect(page.locator(".product-row")).to_contain_text("26 en bodega")
+            expect(page.locator(".prod")).to_contain_text("26 en bodega")
 
         @step(S("Almacén: el cierre del mes cuadra (ventas − costo = ganancia) y se descarga en Excel y PDF"))
         def _():
@@ -700,16 +716,18 @@ def run(viewport, label):
             expect(op.locator(".error")).to_contain_text("dueño")
             op.goto(f"{BASE}/almacen")
             op.wait_for_selector("#scan")
-            expect(op.locator("a.chip[href='/almacen/cierre']")).to_have_count(0)
+            expect(op.locator(".seg a[href='/almacen/cierre']")).to_have_count(0)
             op.fill("#scan", "036000291452")
             op.press("#scan", "Enter")
             expect(op.locator(".cart-line")).to_have_count(1)
-            op.locator("button.big").click()
+            op.get_by_role("button", name="Cobrar", exact=True).click()
+            op.get_by_role("dialog").get_by_role("button", name="Efectivo").click()
             expect(op.locator(".sale-done")).to_be_visible()
             op_ctx.close()
 
             page.goto(f"{BASE}/almacen/ventas")
-            expect(page.locator(".sale").first).to_contain_text("vendió Daniel Prueba")
+            page.locator(".sale-head").first.click()
+            expect(page.locator(".sale").first).to_contain_text("Vendió Daniel Prueba")
 
         @step(S("Cuenta: lista los dispositivos y cerrar otro lo saca del portal"))
         def _():

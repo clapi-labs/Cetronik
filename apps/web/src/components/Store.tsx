@@ -2,25 +2,27 @@
 import { Camera, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useIsOwner } from "@/lib/me";
 
 const TABS = [
   { href: "/almacen", label: "Vender" },
   { href: "/almacen/productos", label: "Productos" },
   { href: "/almacen/ventas", label: "Ventas" },
-  { href: "/almacen/cierre", label: "Cierre del mes", ownerOnly: true }, // la ganancia: solo el dueño (#30)
+  { href: "/almacen/cierre", label: "Cierre", ownerOnly: true }, // la ganancia: solo el dueño (#30)
 ];
 
 /** Pestañas del Almacén. Es una sección aparte de las reparaciones, con sus propias cuentas. */
 export function StoreNav() {
   const pathname = usePathname();
   const owner = useIsOwner();
+  const tabs = TABS.filter((t) => !t.ownerOnly || owner);
   const active = (href: string) => (href === "/almacen" ? pathname === "/almacen" : pathname.startsWith(href));
   return (
-    <nav className="chips" aria-label="Almacén">
-      {TABS.filter((t) => !t.ownerOnly || owner).map((t) => (
-        <Link key={t.href} href={t.href} className="chip" aria-current={active(t.href) ? "page" : undefined}>
+    <nav className="seg" aria-label="Almacén" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+      {tabs.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={active(t.href) ? "page" : undefined}>
           {t.label}
         </Link>
       ))}
@@ -32,6 +34,57 @@ export function StoreNav() {
 export function StockBadge({ stock, low }: { stock: number; low: boolean }) {
   if (stock === 0) return <span className="stock out">Agotado</span>;
   return <span className={`stock${low ? " low" : ""}`}>{low ? `Quedan ${stock}` : `${stock} en bodega`}</span>;
+}
+
+/** Barra de cuánto queda: llena con el triple del mínimo; verde, amarilla (por reponer) o roja (agotado). El texto va al lado. */
+export function StockBar({ stock, min, low }: { stock: number; min: number; low: boolean }) {
+  const tone = stock === 0 ? "out" : low ? "low" : "ok";
+  const pct = Math.min(100, Math.round((stock / Math.max(min * 3, 10)) * 100));
+  return (
+    <div className="stockbar">
+      <span className={`bar ${tone}`} aria-hidden>
+        <i style={{ width: `${pct}%` }} />
+      </span>
+      <StockBadge stock={stock} low={low} />
+    </div>
+  );
+}
+
+/**
+ * Hoja que sube desde abajo en el celular (y ventana centrada en pantallas grandes). Esc o tocar afuera la cierra.
+ * Va en <body>, encima de la barra de pestañas, no dentro de la página que se desplaza.
+ */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const first = box.current?.querySelector<HTMLElement>("[autofocus], input, button:not([aria-label='Cerrar'])");
+    (first ?? box.current)?.focus();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("keydown", esc);
+      before?.focus?.();
+    };
+  }, []);
+  return createPortal(
+    <div className="sheet-bg" onClick={onClose}>
+      <div ref={box} className="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+        <div className="row between">
+          <h2 id="sheet-title">{title}</h2>
+          <button type="button" className="btn small ghost icon-n" aria-label="Cerrar" onClick={onClose}>
+            <X size={16} aria-hidden />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
 }
 
 // ---------- Escanear con la cámara ----------
@@ -56,13 +109,13 @@ export function useCameraScan(): boolean {
   );
 }
 
-export function CameraButton({ onCode, label = "Escanear con la cámara" }: { onCode: (code: string) => void; label?: string }) {
+export function CameraButton({ onCode, label = "Escanear con la cámara", className = "btn ghost" }: { onCode: (code: string) => void; label?: string; className?: string }) {
   const can = useCameraScan();
   const [open, setOpen] = useState(false);
   if (!can) return null;
   return (
     <>
-      <button type="button" className="btn ghost" onClick={() => setOpen(true)} aria-label={label} title={label}>
+      <button type="button" className={className} onClick={() => setOpen(true)} aria-label={label} title={label}>
         <Camera size={18} aria-hidden />
       </button>
       {open && (

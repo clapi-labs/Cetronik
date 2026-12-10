@@ -123,7 +123,7 @@ export default function ProductoPage() {
               </div>
             </section>
 
-            <section className="card stack" aria-label="Etiqueta">
+            <section className="card stack" aria-label="Etiqueta" id="etiqueta">
               <h2>Código de barras</h2>
               {/* La API dibuja la etiqueta (EAN-13 o Code 128); se imprime y se pega en el producto o el estante. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -145,7 +145,7 @@ export default function ProductoPage() {
               </div>
             </section>
 
-            <section className="card stack" aria-label="Inventario">
+            <section className="card stack" aria-label="Inventario" id="inventario">
               <h2>Inventario</h2>
               <div className="chips" role="group" aria-label="Tipo de movimiento">
                 <button type="button" className="chip" aria-pressed={stockMode === "PURCHASE"} onClick={() => setStockMode("PURCHASE")}>Entrada de mercancía</button>
