@@ -195,6 +195,7 @@ def run(viewport, label):
         @step(S("detalle: el historial registra el cambio de urgencia"))
         def _():
             page.reload()
+            page.click("button.fold")
             page.wait_for_selector(".timeline")
             txt = page.locator(".timeline").inner_text()
             assert "Se necesita para el" in txt and "Se quitó la fecha límite" in txt
@@ -208,6 +209,7 @@ def run(viewport, label):
             page.wait_for_selector("dd:has-text('MarcaE2E')")
             assert "Falla corregida e2e" in page.locator(".kv").first.inner_text()
             page.reload()
+            page.click("button.fold")
             page.wait_for_selector(".timeline")
             assert "Se corrigió: falla, marca" in page.locator(".timeline").inner_text()
 
@@ -231,7 +233,7 @@ def run(viewport, label):
             page.fill("input[name=customerName]", "Nombre Corregido E2E")
             page.click("form button:has-text('Guardar')")
             page.wait_for_selector("p:has-text('Nombre Corregido E2E')")
-            assert "311 222 3344" in page.locator("section.card").nth(0).inner_text()
+            assert "311 222 3344" in page.locator("section[aria-label=Cliente]").inner_text()
 
         @step(S("equipo entregado no ofrece editar"))
         def _():
@@ -422,16 +424,21 @@ def run(viewport, label):
             page.get_by_role("button", name="Sí, borrar").click()
             expect(page.locator(".photo-thumb")).to_have_count(antes)
 
-        @step(S("Recordatorios: lista los vencidos, atender uno lo saca de Pendientes y queda en el Historial"))
+        @step(S("Recordatorios: lo que necesita a alguien va arriba; ver el mensaje; confirmar el reciclaje lo saca"))
         def _():
             page.goto(f"{BASE}/recordatorios")
-            page.wait_for_selector(".rem")
-            before = page.locator(".rem").count()
-            assert before >= 1, before
-            page.locator(".rem").first.get_by_role("button", name="Ya lo atendí").click()
-            expect(page.locator(".rem")).to_have_count(before - 1)
-            page.get_by_role("button", name="Historial").click()
-            page.wait_for_selector(".rem .state:has-text('Atendido')")
+            page.wait_for_selector(".rmd")
+            expect(page.locator("h2", has_text="Necesitan a alguien")).to_be_visible()
+            needs = page.locator(".rmd.needs", has_text="Confirmar reciclaje")
+            expect(needs).to_have_count(1)
+            assert page.locator("a:has-text('WhatsApp')").count() == 0  # ya no se abre WhatsApp desde aquí
+            page.locator(".rmd:not(.needs)").first.get_by_role("button", name="Ver mensaje").click()
+            expect(page.locator(".rmd .bubble").first).to_be_visible()
+            needs.get_by_role("button", name="Reciclar").click()
+            page.get_by_role("button", name="Sí, reciclar").click()
+            expect(page.locator(".rmd.needs")).to_have_count(0)
+            page.get_by_role("button", name="Enviados").click()
+            page.wait_for_selector(".rmd:has-text('Reciclado')")
 
         @step(S("accesibilidad: cada pantalla, sin violaciones serias o críticas (WCAG 2.1 AA)"))
         def _():
@@ -466,11 +473,13 @@ def run(viewport, label):
             page.click("button:has-text('Guardar gasto')")
             page.wait_for_timeout(500)
             axe_check(page, "formulario de gastos con error")
-            # Recordatorios con las opciones de «Posponer» abiertas.
+            # Recordatorios con el menú ⋯ (posponer / no enviar) abierto y un mensaje desplegado.
             page.goto(f"{BASE}/recordatorios")
-            page.wait_for_selector(".rem")
-            page.locator(".rem").first.get_by_role("button", name="Posponer").click()
-            axe_check(page, "recordatorios con Posponer abierto")
+            page.wait_for_selector(".rmd")
+            page.get_by_role("button", name="Más opciones").first.click()
+            page.wait_for_selector(".rmd .menu")
+            page.get_by_role("button", name="Ver mensaje").first.click()
+            axe_check(page, "recordatorios con el menú abierto")
             # Visor de fotos abierto (se sube una foto de prueba y se borra al terminar).
             png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
             page.goto(f"{BASE}/")
@@ -490,15 +499,17 @@ def run(viewport, label):
         @step(S("equipo: la sección Recordatorios se ve y se gestiona desde el detalle"))
         def _():
             page.goto(f"{BASE}/recordatorios")
-            page.wait_for_selector(".rem")
-            page.locator(".rem a").first.click()
+            page.wait_for_selector(".rmd")
+            page.locator(".rmd:has(button[aria-label='Más opciones']) a.who-link").first.click()
             page.wait_for_selector("#rem-title")
-            antes = page.locator(".rem").count()
-            assert antes >= 1, antes
+            assert page.locator(".rmd.compact").count() >= 1
             axe_check(page, "detalle con recordatorios")
-            page.locator(".rem").first.get_by_role("button", name="Posponer").click()
-            page.locator(".rem").first.get_by_role("button", name="1 día").click()
-            page.wait_for_selector(".rem .state:not(.late)")
+            card = page.locator(".rmd.compact:has(button[aria-label='Más opciones'])").first
+            card.get_by_role("button", name="Más opciones").click()
+            card.get_by_role("menuitem", name="1 día").click()
+            expect(page.locator(".rmd .menu")).to_have_count(0)
+            expect(page.locator(".rmd .error")).to_have_count(0)
+            expect(page.locator(".rmd.compact .foot2", has_text="Sale").first).to_be_visible()
 
         @step(S("Equipos: «Mostrando N de M» y «Ver más» solo aparecen en Entregados con muchos equipos"))
         def _():

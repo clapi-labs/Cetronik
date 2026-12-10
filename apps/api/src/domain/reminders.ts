@@ -22,7 +22,7 @@ export type PickupReminderKind = "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYC
 /**
  * Recordatorios de retiro, contados desde que el equipo queda terminado (listo o devuelto sin reparar).
  * A los 30 días: recordatorio. A los 60: aviso final (24 h para recoger o se recicla).
- * 24 h después del aviso final el sistema recicla solo; Daniel no confirma nada.
+ * 24 h después del aviso final una persona confirma el reciclaje en el portal (no se puede deshacer).
  */
 export function pickupReminders(finishedAt: Date): { kind: PickupReminderKind; at: Date }[] {
   const finalAt = nextBusinessWindow(new Date(finishedAt.getTime() + 60 * DAY_MS));

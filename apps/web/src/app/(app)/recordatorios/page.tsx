@@ -3,54 +3,65 @@ import { useState } from "react";
 import { useApi } from "@/lib/useApi";
 import type { ReminderView, RemindersResponse } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
-import { ReminderRow } from "@/components/Reminders";
+import { dayGroup, ReminderCard } from "@/components/Reminders";
 
-const VIEWS: { key: ReminderView; label: string; empty: string }[] = [
-  { key: "due", label: "Pendientes", empty: "No tienes recordatorios pendientes. Aquí aparecen las cotizaciones sin respuesta y los equipos sin retirar." },
-  { key: "upcoming", label: "Próximos", empty: "No hay recordatorios programados." },
-  { key: "history", label: "Historial", empty: "Todavía no has atendido ni descartado recordatorios." },
-];
+const GROUPS = ["Hoy", "Mañana", "Esta semana", "Más adelante"] as const;
 
 export default function RecordatoriosPage() {
-  const [view, setView] = useState<ReminderView>("due");
+  const [view, setView] = useState<ReminderView>("next");
   const { data, error, loading, reload } = useApi<RemindersResponse>(`/reminders?view=${view}`);
-
-  const current = VIEWS.find((v) => v.key === view)!;
   const items = data?.items ?? [];
+  const needs = items.filter((i) => i.state === "NEEDS");
+  const scheduled = items.filter((i) => i.state === "SCHEDULED");
+  const groups = GROUPS.map((g) => ({ g, items: scheduled.filter((i) => dayGroup(i.dueAt) === g) })).filter((x) => x.items.length);
 
   return (
     <>
       <header className="topbar">
         <h1>Recordatorios</h1>
-        <p className="sub">Cotizaciones sin respuesta y equipos sin retirar</p>
+        <p className="sub">Se envían solos por WhatsApp, de lunes a viernes de 9:30 a 6:00</p>
       </header>
 
       <div className="stack">
-        <div className="chips" role="group" aria-label="Ver recordatorios">
-          {VIEWS.map((v) => (
-            <button key={v.key} className="chip" aria-pressed={view === v.key} onClick={() => setView(v.key)}>
-              {v.label}
-              {data && v.key !== "history" && <span className="count">{data.counts[v.key]}</span>}
-            </button>
-          ))}
-        </div>
-
-        {view !== "history" && (
-          <p className="muted" style={{ fontSize: "0.82rem" }}>
-            Mientras WhatsApp no esté conectado, estos avisos los haces tú: contacta al cliente y márcalo como atendido.
-          </p>
+        {data && (
+          <div className="rmd-sum">
+            <div><b>{data.counts.today}</b><span>salen hoy</span></div>
+            <div className={data.counts.needs ? "warn" : ""}><b>{data.counts.needs}</b><span>necesitan a alguien</span></div>
+            <div><b>{data.counts.sentWeek}</b><span>enviados en 7 días</span></div>
+          </div>
         )}
+
+        <div className="chips" role="group" aria-label="Ver recordatorios">
+          <button className="chip" aria-pressed={view === "next"} onClick={() => setView("next")}>Por enviar</button>
+          <button className="chip" aria-pressed={view === "sent"} onClick={() => setView("sent")}>Enviados</button>
+        </div>
 
         {error && <ErrorBox message={error} onRetry={reload} />}
         {loading && !data && <Spinner />}
-        {data && items.length === 0 && <p className="empty">{current.empty}</p>}
 
-        {items.length > 0 && (
-          <section className="card">
-            {items.map((r) => (
-              <ReminderRow key={r.id} r={r} onChanged={reload} />
+        {data && view === "next" && (
+          <>
+            {items.length === 0 && <p className="empty">No hay recordatorios por enviar. Se programan solos al enviar una cotización o al terminar un equipo.</p>}
+            {needs.length > 0 && (
+              <section className="stack" aria-labelledby="g-needs">
+                <h2 className="rmd-h" id="g-needs">Necesitan a alguien</h2>
+                {needs.map((r) => <ReminderCard key={r.id} r={r} onChanged={reload} />)}
+              </section>
+            )}
+            {groups.map(({ g, items: list }) => (
+              <section key={g} className="stack" aria-labelledby={`g-${g}`}>
+                <h2 className="rmd-h" id={`g-${g}`}>{g}</h2>
+                {list.map((r) => <ReminderCard key={r.id} r={r} onChanged={reload} />)}
+              </section>
             ))}
-          </section>
+          </>
+        )}
+
+        {data && view === "sent" && (
+          <>
+            {items.length === 0 && <p className="empty">Todavía no se ha enviado ningún recordatorio.</p>}
+            {items.map((r) => <ReminderCard key={r.id} r={r} onChanged={reload} />)}
+          </>
         )}
       </div>
     </>

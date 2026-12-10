@@ -105,7 +105,7 @@ describe("usuarios del negocio (#30)", () => {
     expect(sale.statusCode).toBe(201);
     const saleId = sale.json<{ id: string }>().id;
     expect((await owner("POST", `/store/sales/${saleId}/void`, { reason: "Se equivocó de producto" })).statusCode).toBe(200);
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 10); // el día en Colombia, como lo filtra la API
     const sales = (await owner("GET", `/store/sales?from=${today}&to=${today}`)).json<{ id: string; soldBy: { name: string }; voidedBy: { name: string } }[]>();
     expect(sales.find((s) => s.id === saleId)).toMatchObject({ soldBy: { name: "Daniel" }, voidedBy: { name: "Ana Dueña" } });
     const moves = (await daniel.call("GET", `/store/products/${p.id}/movements`)).json<{ kind: string; actor: { name: string } | null }[]>();

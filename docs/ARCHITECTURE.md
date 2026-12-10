@@ -28,7 +28,7 @@ Reglas transversales:
 - **Fotos del equipo**: se guardan en la base (`Attachment.data`, bytea). Daniel envía la foto por Telegram con el código en el pie (`A-11 pantalla rota`) y queda guardada de una vez; el portal las sube/lista/ve/borra con `/orders/:id/photos` y `/photos/:id` (sesión del mismo negocio). Solo JPG/PNG/WebP (por los bytes), máx. 5 MB y 12 por equipo; la misma foto no se duplica. En un álbum de Telegram basta el código en la primera foto: las demás van al mismo equipo (`Attachment.groupId`). Los listados nunca cargan los bytes. En el portal, la pestaña Equipos muestra la miniatura y el conteo de fotos de cada equipo, y el detalle trae una galería con visor (ampliar, navegar, borrar con confirmación) y botón «Agregar» (el navegador reduce la foto a 1600 px antes de subirla).
 - **Abono**: monto y si ya se recibió o no. Se puede cambiar en cualquier etapa desde Telegram.
 - **La revisión no se cobra.**
-- **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado, sea reparado o devuelto sin reparar: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje. Pasadas esas 24 horas el sistema lo marca como reciclado solo; Daniel no confirma nada.
+- **Recordatorios de retiro** (a cliente y a Daniel), contados desde que el equipo queda terminado, sea reparado o devuelto sin reparar: a los 30 días, y a los 60 el aviso final de que, si no lo recoge en 24 horas, el equipo se va a reciclaje. Pasadas esas 24 horas el equipo aparece en el portal como «Confirmar reciclaje»: una persona lo recicla o le da 7 días más, porque reciclar no se puede deshacer.
 - **Garantía**: se acuerda verbalmente en persona; el sistema no la gestiona.
 - **Horario de avisos al cliente**: lunes a viernes, 9:30 a.m. a 6:00 p.m. (hora de Colombia). Fuera de horario se programan para la siguiente ventana.
 - **Tono de WhatsApp**: formal, sin exceso de formalidad.
@@ -101,9 +101,9 @@ anulaciones y cierre del mes (ventas, costo de lo vendido y ganancia). Sus tabla
 
 ## Fases
 
-1. **Base (en curso; falta conectar WhatsApp y el motor de recordatorios):** dominio, modelo de datos, bot de Telegram (hecho: recepción, búsqueda, cotización, etapas, abono y fecha límite).
+1. **Base (en curso; falta conectar WhatsApp):** dominio, modelo de datos, bot de Telegram (hecho: recepción, búsqueda, cotización, etapas, abono y fecha límite).
 2. **WhatsApp:** avisos por etapa, cotización con aprobación y regateo, recordatorios.
-   - **Recordatorios en el portal (hecho):** pestaña *Recordatorios* con Pendientes, Próximos e Historial. Los recordatorios que ya programa el sistema (cotización sin respuesta, retiro a 30 y 60 días, reciclaje) no se mandan por Telegram: se gestionan ahí (contactar por WhatsApp o llamada, *Ya lo atendí*, *Posponer* 1 a 30 días, *Descartar*; `services/reminders.ts`). Varios vencidos del mismo equipo y tipo se muestran como una sola tarea. El de reciclaje pasa el equipo a «reciclado» solo cuando se confirma desde el portal. Cuando WhatsApp esté conectado, el envío automático marcará los recordatorios como atendidos.
+   - **Recordatorios automáticos (hecho):** cada minuto, en horario de atención, el API envía los recordatorios vencidos (cotización sin respuesta, retiro a 30 y 60 días) por la cola de mensajes del chat del cliente; sin WhatsApp conectado quedan en cola. Varios vencidos del mismo equipo y tipo salen como un solo aviso; si el equipo ya cambió de etapa o venció el aviso final, el que sobra se cancela; si el chat está en manos de una persona, el aviso queda retenido. La pestaña *Recordatorios* muestra lo que sale y lo enviado, y en *Necesitan a alguien* solo lo que pide una persona: confirmar el reciclaje, un aviso retenido o uno que no se pudo enviar (`services/reminders.ts`).
 3. **Portal móvil (hecho):** login, equipos, detalle e historial.
 4. **Panel contable (hecho):** ingresos, gastos, utilidad, reparados por tipo.
 5. **Pulido:** backups, reportes, despliegue.

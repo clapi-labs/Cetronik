@@ -2,7 +2,7 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import type { PrismaClient, Prisma } from "@prisma/client";
-import { completeReminder, countDueReminders, dismissReminder, listOrderReminders, listReminders, snoozeReminder } from "./services/reminders.js";
+import { completeReminder, countNeedsReminders, dismissReminder, listOrderReminders, listReminders, resolveReminder, snoozeReminder } from "./services/reminders.js";
 import { addPhoto, deletePhoto, getPhoto, getPhotoThumb, listPhotos } from "./services/photos.js";
 import { z } from "zod";
 import type { Config } from "./config.js";
@@ -418,21 +418,26 @@ export async function buildApp(
     return reply.code(204).send();
   });
 
-  // ---------- Recordatorios (se gestionan desde el portal) ----------
+  // ---------- Recordatorios (los envía el sistema; en el portal queda lo que necesita a una persona) ----------
   app.get("/reminders", async (req) => {
     const s = requireAuth(req);
-    const q = z.object({ view: z.enum(["due", "upcoming", "history"]).default("due") }).parse(req.query);
+    const q = z.object({ view: z.enum(["next", "sent"]).default("next") }).parse(req.query);
     return listReminders(prisma, s.tid, q.view);
   });
   // Burbuja de la pestaña Recordatorios.
   app.get("/reminders/count", async (req) => {
     const s = requireAuth(req);
-    return { count: await countDueReminders(prisma, s.tid) };
+    return { count: await countNeedsReminders(prisma, s.tid) };
   });
   const reminderId = (req: FastifyRequest) => z.object({ id: z.string().min(1) }).parse(req.params).id;
   app.post("/reminders/:id/complete", async (req, reply) => {
     const s = requireAuth(req);
     await completeReminder(prisma, s.tid, reminderId(req), new Date(), s.uid);
+    return reply.code(204).send();
+  });
+  app.post("/reminders/:id/resolve", async (req, reply) => {
+    const s = requireAuth(req);
+    await resolveReminder(prisma, s.tid, reminderId(req), new Date(), s.uid);
     return reply.code(204).send();
   });
   app.post("/reminders/:id/snooze", async (req) => {

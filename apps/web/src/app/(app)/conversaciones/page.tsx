@@ -168,6 +168,15 @@ export default function ConversacionesPage() {
     return () => clearInterval(id);
   }, [selectedId, loadThread]);
 
+  // Desde el detalle de un equipo se llega con ?tel=<celular>: se abre ese chat apenas carga la bandeja.
+  const wanted = useRef<string | null>(typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tel"));
+  useEffect(() => {
+    if (!wanted.current || list.length === 0) return;
+    const match = list.find((c) => c.phone === wanted.current);
+    wanted.current = null;
+    if (match) setSelectedId(match.id);
+  }, [list]);
+
   const messages = thread ? [...older, ...thread.messages] : [];
   // Baja al último mensaje solo cuando llega uno nuevo al final.
   useEffect(() => {

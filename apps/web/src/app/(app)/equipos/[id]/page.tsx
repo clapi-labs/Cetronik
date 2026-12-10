@@ -2,14 +2,15 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Pencil } from "lucide-react";
+import { ChevronDown, MessageSquare, Pencil, Phone } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
-import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, waLink, whoName } from "@/lib/format";
+import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, whoName } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
-import { ErrorBox, Spinner, StatusBadge, Tape, UrgencyBadge } from "@/components/ui";
+import { ErrorBox, Spinner, Tape, UrgencyBadge } from "@/components/ui";
 import { Photos } from "@/components/Photos";
-import { ReminderRow } from "@/components/Reminders";
+import { ReminderCard } from "@/components/Reminders";
+import { OrderSteps } from "@/components/Stepper";
 
 const QUOTE_STATUS: Record<string, string> = {
   SENT: "Enviada",
@@ -38,6 +39,7 @@ export default function EquipoPage() {
       setSaving(false);
     }
   }
+  const [history, setHistory] = useState(false);
   const [editing, setEditing] = useState<"customer" | "device" | null>(null);
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
@@ -78,20 +80,21 @@ export default function EquipoPage() {
       {loading && !o && <Spinner />}
       {o && (
         <div className="stack">
-          <div className="row" style={{ gap: 14 }}>
-            <Tape code={o.code} big />
-            <div>
-              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-                <StatusBadge status={o.status} />
-                <UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} />
+          <section className="card hero" aria-label="Estado del equipo">
+            <div className="row" style={{ gap: 14, alignItems: "flex-start" }}>
+              <Tape code={o.code} big />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="title">{o.deviceType}{o.brand ? ` ${o.brand}` : ""}{o.model ? ` · ${o.model}` : ""}</div>
+                <p className="muted" style={{ fontSize: "0.85rem" }}>
+                  {STATUS_LABEL[o.status]} · llegó {daysLabel(daysSince(o.receivedAt))}
+                </p>
               </div>
-              <p className="muted" style={{ fontSize: "0.85rem", marginTop: 4 }}>
-                Recibido {daysLabel(daysSince(o.receivedAt))}
-              </p>
             </div>
-          </div>
+            {o.neededBy && <div><UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} /></div>}
+            <OrderSteps o={o} />
+          </section>
 
-          <section className="card">
+          <section className="card" aria-label="Cliente">
             <div className="row between">
               <h2>Cliente</h2>
               {editable && editing !== "customer" && (
@@ -121,10 +124,10 @@ export default function EquipoPage() {
             ) : (
             <>
             <p style={{ fontWeight: 650 }}>{o.customer.fullName}</p>
-            <p className="muted num">{phoneLabel(o.customer.phone)}</p>
-            <div className="row" style={{ marginTop: 10 }}>
-              <a className="btn small" href={`tel:${o.customer.phone}`}>Llamar</a>
-              <a className="btn small ghost" href={waLink(o.customer.phone)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <p className="muted num" style={{ fontSize: "0.88rem" }}>{phoneLabel(o.customer.phone)}</p>
+            <div className="row" style={{ marginTop: 10, gap: 8 }}>
+              <Link className="btn small" href={`/conversaciones?tel=${encodeURIComponent(o.customer.phone)}`}><MessageSquare size={14} aria-hidden /> Abrir chat</Link>
+              <a className="btn small ghost" href={`tel:${o.customer.phone}`}><Phone size={14} aria-hidden /> Llamar</a>
             </div>
             {o.deliveredByName && (
               <p className="muted" style={{ marginTop: 10, fontSize: "0.9rem" }}>
@@ -208,41 +211,50 @@ export default function EquipoPage() {
           {o.reminders.length > 0 && (
             <section className="card" aria-labelledby="rem-title">
               <h2 id="rem-title">Recordatorios</h2>
-              {o.reminders.map((r) => (
-                <ReminderRow key={r.id} r={r} onChanged={reload} showOrder={false} />
-              ))}
+              <div className="stack">
+                {o.reminders.map((r) => (
+                  <ReminderCard key={r.id} r={r} onChanged={reload} compact />
+                ))}
+              </div>
             </section>
           )}
 
-          <section className="card">
-            <h2>Dinero</h2>
-            <dl className="kv">
-              <dt>Abono</dt>
-              <dd>
-                {o.depositAmount ? (
-                  <span className={`dep ${o.depositPaid ? "ok" : "pending"} num`}>
-                    {money(o.depositAmount)} · {o.depositPaid ? "recibido" : "pendiente"}
-                  </span>
-                ) : (
-                  <span className="muted">Sin abono</span>
+          <section className="card" aria-labelledby="money-title">
+            <h2 id="money-title">Dinero</h2>
+            <div className="money3">
+              <div>
+                <span className="k">Abono</span>
+                <b className={o.depositAmount ? (o.depositPaid ? "ok" : "warn") : ""}>{o.depositAmount ? money(o.depositAmount) : "—"}</b>
+                <small>{o.depositAmount ? (o.depositPaid ? "recibido" : "pendiente") : "sin abono"}</small>
+              </div>
+              <div>
+                <span className="k">Precio</span>
+                <b>{o.finalPrice ? money(o.finalPrice) : "—"}</b>
+                <small>{o.finalPrice ? "acordado" : "aún sin aprobar"}</small>
+              </div>
+              <div>
+                <span className="k">Saldo</span>
+                <b>{o.finalPrice ? money(Math.max(0, o.finalPrice - o.payments.reduce((sum, p) => sum + p.amount, 0))) : "—"}</b>
+                <small>{o.status === "DELIVERED" ? "al entregar" : "por cobrar"}</small>
+              </div>
+            </div>
+            {(o.payNow !== null || o.payments.length > 0) && (
+              <dl className="kv" style={{ marginTop: 12 }}>
+                {o.payNow !== null && (<><dt>Pago</dt><dd>{o.payNow ? "El cliente paga ahora" : "El cliente paga después"}</dd></>)}
+                {o.payments.length > 0 && (
+                  <>
+                    <dt>Pagos</dt>
+                    <dd>
+                      {o.payments.map((p) => (
+                        <div key={p.id} className="num">
+                          {p.kind === "DEPOSIT" ? "Abono" : "Saldo"} {money(p.amount)} · {dateOnly(p.paidAt)}
+                        </div>
+                      ))}
+                    </dd>
+                  </>
                 )}
-              </dd>
-              <dt>Precio acordado</dt>
-              <dd className="num">{o.finalPrice ? money(o.finalPrice) : <span className="muted">Aún sin aprobar</span>}</dd>
-              {o.payNow !== null && (<><dt>Pago</dt><dd>{o.payNow ? "El cliente paga ahora" : "El cliente paga después"}</dd></>)}
-              {o.payments.length > 0 && (
-                <>
-                  <dt>Pagos</dt>
-                  <dd>
-                    {o.payments.map((p) => (
-                      <div key={p.id} className="num">
-                        {p.kind === "DEPOSIT" ? "Abono" : "Saldo"} {money(p.amount)} · {dateOnly(p.paidAt)}
-                      </div>
-                    ))}
-                  </dd>
-                </>
-              )}
-            </dl>
+              </dl>
+            )}
           </section>
 
           {o.quotes.length > 0 && (
@@ -266,8 +278,14 @@ export default function EquipoPage() {
           )}
 
           <section className="card">
-            <h2>Historial</h2>
-            <ul className="timeline">
+            <h2>
+              <button className="fold" aria-expanded={history} onClick={() => setHistory((h) => !h)}>
+                Todo el historial ({o.events.length})
+                <ChevronDown size={16} aria-hidden style={{ transform: history ? "rotate(180deg)" : undefined }} />
+              </button>
+            </h2>
+            {history && (
+            <ul className="timeline" style={{ marginTop: 12 }}>
               {[...o.events].reverse().map((e) => (
                 <li key={e.id}>
                   <div>{e.toStatus && e.type === "STATUS_CHANGE" ? STATUS_LABEL[e.toStatus] : e.note ?? e.type}</div>
@@ -279,6 +297,7 @@ export default function EquipoPage() {
                 </li>
               ))}
             </ul>
+            )}
           </section>
         </div>
       )}

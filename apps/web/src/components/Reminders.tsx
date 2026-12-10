@@ -1,53 +1,86 @@
 "use client";
-import { MessageCircle, Phone } from "lucide-react";
+import { CheckCheck, ChevronDown, CirclePause, Clock, Ellipsis, MessageSquare, Phone, Recycle, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { dateTime, money, phoneLabel, waLink } from "@/lib/format";
-import type { ReminderItem, ReminderKind } from "@/lib/types";
+import { dateTime, todayBogota } from "@/lib/format";
+import type { ReminderItem, ReminderKind, ReminderNeed } from "@/lib/types";
 import { Tape } from "@/components/ui";
 
-const TITLE: Record<ReminderKind, string> = {
-  QUOTE_DAILY: "Cotización sin respuesta",
-  PICKUP_30D: "Equipo sin retirar (30 días)",
-  PICKUP_FINAL_60D: "Aviso final de retiro (60 días)",
-  AUTO_RECYCLE: "Reciclar el equipo",
+/**
+ * Un recordatorio. El sistema los envía solo; aquí solo se actúa sobre lo que necesita a una persona (confirmar el
+ * reciclaje, un aviso retenido o uno que no se pudo entregar) y, en el menú ⋯, posponer o no enviar uno pendiente.
+ * Lo usan la pestaña Recordatorios y el detalle del equipo (`compact`).
+ */
+
+export const KIND: Record<ReminderKind, { label: string; cls: string }> = {
+  QUOTE_DAILY: { label: "Cotización sin respuesta", cls: "b-quote" },
+  PICKUP_30D: { label: "Retiro · 30 días", cls: "b-pickup" },
+  PICKUP_FINAL_60D: { label: "Último aviso · 60 días", cls: "b-return" },
+  AUTO_RECYCLE: { label: "Reciclaje", cls: "b-closed" },
 };
 
-const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
-const device = (o: ReminderItem["order"]) => [o.deviceType, o.brand].filter(Boolean).join(" ");
+const NEED: Record<ReminderNeed, { title: string; why: string }> = {
+  HELD: { title: "Aviso retenido", why: "Alguien está atendiendo este chat. El aviso sale cuando lo devuelvas al sistema." },
+  FAILED: { title: "No se pudo enviar", why: "WhatsApp no pudo entregar el mensaje. Llama al cliente." },
+  RECYCLE: { title: "Confirmar reciclaje", why: "Pasaron 24 horas desde el último aviso y no lo han retirado." },
+};
 
-function hint(r: ReminderItem): string {
-  const who = firstName(r.customer.fullName);
-  switch (r.kind) {
-    case "QUOTE_DAILY":
-      return `${who} no ha respondido la cotización${r.order.amount ? ` de ${money(r.order.amount)}` : ""}. Escríbele o llámale para saber si la aprueba.`;
-    case "PICKUP_30D":
-      return `Recuérdale a ${who} que su equipo está listo y sigue esperando que lo retire.`;
-    case "PICKUP_FINAL_60D":
-      return `Pasaron 60 días. Avísale a ${who} que tiene 24 horas para retirarlo o el equipo se recicla.`;
-    case "AUTO_RECYCLE":
-      return `Se cumplió el plazo del aviso final. Si ${who} no lo retiró, puedes reciclar el equipo.`;
-  }
+const MSG_STATUS: Record<string, string> = { QUEUED: "en cola", HELD: "retenido", SENT: "enviado", DELIVERED: "entregado", READ: "leído", FAILED: "no se pudo enviar" };
+
+const bogotaDay = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
+const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" });
+
+/** «hoy 2:00 p. m.», «mañana 9:30 a. m.» o la fecha completa. */
+export function whenLabel(iso: string): string {
+  const today = todayBogota();
+  const day = bogotaDay(iso);
+  if (day === today) return `hoy ${timeOnly(iso)}`;
+  const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  if (day === tomorrow) return `mañana ${timeOnly(iso)}`;
+  return dateTime(iso);
 }
 
-const stateText = (r: ReminderItem) =>
-  r.state === "DONE" ? `Atendido ${dateTime(r.handledAt!)}` : r.state === "CANCELLED" ? `Descartado ${dateTime(r.cancelledAt!)}` : r.state === "DUE" ? `Venció ${dateTime(r.dueAt)}` : `Programado para ${dateTime(r.dueAt)}`;
+/** En qué grupo de la lista va un recordatorio programado. */
+export function dayGroup(iso: string): "Hoy" | "Mañana" | "Esta semana" | "Más adelante" {
+  const today = Date.parse(`${todayBogota()}T00:00:00Z`);
+  const diff = Math.round((Date.parse(`${bogotaDay(iso)}T00:00:00Z`) - today) / 86_400_000);
+  return diff <= 0 ? "Hoy" : diff === 1 ? "Mañana" : diff < 7 ? "Esta semana" : "Más adelante";
+}
 
-/** Un recordatorio con sus acciones (atender, posponer, descartar). Lo usan la pestaña Recordatorios y el detalle del equipo. */
-export function ReminderRow({ r, onChanged, showOrder = true }: { r: ReminderItem; onChanged: () => void | Promise<void>; showOrder?: boolean }) {
+function statusLine(r: ReminderItem): { text: string; tone?: "warn" | "ok" } {
+  if (r.state === "NEEDS") {
+    if (r.need === "RECYCLE") return { text: `Venció ${whenLabel(r.dueAt)}`, tone: "warn" };
+    if (r.need === "HELD") return { text: `Retenido desde ${whenLabel(r.sentAt!)}`, tone: "warn" };
+    return { text: `Falló ${whenLabel(r.sentAt!)}`, tone: "warn" };
+  }
+  if (r.state === "SCHEDULED") return { text: new Date(r.dueAt) <= new Date() ? "Sale en el próximo horario de atención" : `Sale ${whenLabel(r.dueAt)}` };
+  if (r.state === "CANCELLED") return { text: `No se envió · ${whenLabel(r.cancelledAt!)}` };
+  if (r.kind === "AUTO_RECYCLE") return { text: `Reciclado ${whenLabel(r.sentAt!)}`, tone: "ok" };
+  const st = r.message ? (MSG_STATUS[r.message.status] ?? r.message.status) : "enviado";
+  if (r.resolvedAt) return { text: `Resuelto a mano ${whenLabel(r.resolvedAt)}`, tone: "ok" };
+  return { text: `Enviado ${whenLabel(r.sentAt!)} · ${st}`, tone: r.message?.status === "QUEUED" ? undefined : "ok" };
+}
+
+/** El texto de WhatsApp con sus negritas (*así*). */
+function WaText({ text }: { text: string }) {
+  return <>{text.split(/(\*[^*\n]+\*)/).map((p, k) => (p.startsWith("*") && p.endsWith("*") && p.length > 2 ? <strong key={k}>{p.slice(1, -1)}</strong> : p))}</>;
+}
+
+export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderItem; onChanged: () => void | Promise<void>; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState(false);
-  const [snoozing, setSnoozing] = useState(false);
 
-  async function act(action: "complete" | "snooze" | "dismiss", body?: unknown) {
+  async function act(action: "complete" | "snooze" | "dismiss" | "resolve", body?: unknown) {
     setBusy(true);
     setError(null);
+    setMenu(false);
     try {
       await api(`/reminders/${r.id}/${action}`, { method: "POST", body: JSON.stringify(body ?? {}) });
       setConfirm(false);
-      setSnoozing(false);
       await onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo completar la acción");
@@ -56,71 +89,100 @@ export function ReminderRow({ r, onChanged, showOrder = true }: { r: ReminderIte
     }
   }
 
-  const pending = r.state === "DUE" || r.state === "UPCOMING";
-  const recycle = r.kind === "AUTO_RECYCLE";
+  const need = r.need ? NEED[r.need] : null;
+  const pending = r.state === "SCHEDULED" || r.need === "RECYCLE";
+  const line = statusLine(r);
+  const device = [r.order.deviceType, r.order.brand].filter(Boolean).join(" ");
+
   return (
-    <article className="rem">
+    <article className={`card rmd${need ? " needs" : ""}${compact ? " compact" : ""}`}>
       <div className="head2">
-        {showOrder ? (
-          <Link href={`/equipos/${r.order.id}`} className="row" style={{ gap: 10 }}>
-            <Tape code={r.order.code} />
-            <span>{device(r.order)}</span>
-          </Link>
+        {compact ? (
+          <div className="who"><div className="title">{KIND[r.kind].label}</div></div>
         ) : (
-          <span className="title">{TITLE[r.kind]}</span>
+          <Link href={`/equipos/${r.order.id}`} className="head2 who-link">
+            <Tape code={r.order.code} />
+            <span className="who">
+              <span className="title">{device}</span>
+              <span className="meta">{r.customer.fullName}</span>
+            </span>
+          </Link>
         )}
-        <span className={`state${r.state === "DUE" ? " late" : ""}`}>{stateText(r)}</span>
-      </div>
-      <div>
-        {showOrder && <div className="title">{TITLE[r.kind]}</div>}
-        {showOrder && (
-          <div className="muted" style={{ fontSize: "0.88rem" }}>
-            {r.customer.fullName} · {phoneLabel(r.customer.phone)}
+        {pending && (
+          <div className="rmd-more">
+            <button className="btn small ghost icon-n" aria-label="Más opciones" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+              <Ellipsis size={18} aria-hidden />
+            </button>
+            {menu && (
+              <div className="menu" role="menu">
+                <p>Posponer</p>
+                {[1, 3, 7].map((d) => (
+                  <button key={d} role="menuitem" disabled={busy} onClick={() => act("snooze", { days: d })}>{d === 1 ? "1 día" : `${d} días`}</button>
+                ))}
+                {r.kind !== "AUTO_RECYCLE" && <button role="menuitem" className="out" disabled={busy} onClick={() => act("dismiss")}>No enviar este aviso</button>}
+              </div>
+            )}
           </div>
         )}
-        {pending && <p style={{ margin: "6px 0 0", fontSize: "0.9rem" }}>{hint(r)}</p>}
+      </div>
+
+      <div className="foot2">
+        {!compact && <span className={`badge ${KIND[r.kind].cls}`}>{KIND[r.kind].label}</span>}
+        {r.step && <span>{r.step.n} de {r.step.of}</span>}
+        <span className={`nowrap${line.tone ? ` rmd-${line.tone}` : ""}`}>
+          {line.tone === "warn" ? <TriangleAlert size={12} aria-hidden /> : line.tone === "ok" ? <CheckCheck size={13} aria-hidden /> : <Clock size={12} aria-hidden />} {line.text}
+        </span>
       </div>
 
       {error && <div className="error" role="alert">{error}</div>}
-      {pending && (
-        <div className="acts">
-          {r.state === "DUE" && !recycle && (
-            <>
-              <a className="btn small" href={waLink(r.customer.phone)} target="_blank" rel="noreferrer">
-                <MessageCircle size={14} aria-hidden /> WhatsApp
-              </a>
-              <a className="btn small ghost" href={`tel:${r.customer.phone}`}>
-                <Phone size={14} aria-hidden /> Llamar
-              </a>
-            </>
-          )}
-          {r.state === "DUE" &&
-            (recycle ? (
-              confirm ? (
+
+      {need && (
+        <div className="rmd-need">
+          <div><b>{need.title}.</b> {need.why}</div>
+          <div className="acts">
+            {r.need === "HELD" && (
+              <Link className="btn small" href={`/conversaciones?tel=${encodeURIComponent(r.customer.phone)}`}><MessageSquare size={14} aria-hidden /> Abrir chat</Link>
+            )}
+            {r.need === "FAILED" && (
+              <>
+                <a className="btn small" href={`tel:${r.customer.phone}`}><Phone size={14} aria-hidden /> Llamar</a>
+                <button className="btn small ghost" disabled={busy} onClick={() => act("resolve")}>Ya lo llamé</button>
+              </>
+            )}
+            {r.need === "RECYCLE" &&
+              (confirm ? (
                 <>
                   <button className="btn small danger" disabled={busy} onClick={() => act("complete")}>Sí, reciclar</button>
                   <button className="btn small ghost" onClick={() => setConfirm(false)}>No</button>
                 </>
               ) : (
-                <button className="btn small accent" onClick={() => setConfirm(true)}>Reciclar equipo</button>
-              )
-            ) : (
-              <button className="btn small accent" disabled={busy} onClick={() => act("complete")}>Ya lo atendí</button>
-            ))}
-          {snoozing ? (
-            <>
-              {[1, 3, 7].map((d) => (
-                <button key={d} className="btn small ghost" disabled={busy} onClick={() => act("snooze", { days: d })}>
-                  {d === 1 ? "1 día" : `${d} días`}
-                </button>
+                <>
+                  <button className="btn small danger" onClick={() => setConfirm(true)}><Recycle size={14} aria-hidden /> Reciclar</button>
+                  <button className="btn small ghost" disabled={busy} onClick={() => act("snooze", { days: 7 })}>Darle 7 días más</button>
+                </>
               ))}
-              <button className="btn small ghost" onClick={() => setSnoozing(false)}>Cancelar</button>
-            </>
-          ) : (
-            <button className="btn small ghost" onClick={() => setSnoozing(true)}>Posponer</button>
-          )}
-          <button className="btn small ghost" disabled={busy} onClick={() => act("dismiss")}>Descartar</button>
+          </div>
         </div>
+      )}
+
+      {r.text && (
+        <>
+          <button className="rmd-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            {open ? "Ocultar mensaje" : "Ver mensaje"} <ChevronDown size={14} aria-hidden style={{ transform: open ? "rotate(180deg)" : undefined }} />
+          </button>
+          {open && (
+            <div className="rmd-chat">
+              <div className="row-msg mine">
+                <div className="bubble">
+                  <WaText text={r.text} />
+                  <div className="meta">
+                    {r.need === "HELD" ? (<><CirclePause size={11} aria-hidden /> retenido</>) : r.sentAt ? (<>{whenLabel(r.sentAt)} <CheckCheck size={12} aria-hidden /></>) : r.state === "CANCELLED" ? "no se envió" : "se enviará"}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
     </article>
   );

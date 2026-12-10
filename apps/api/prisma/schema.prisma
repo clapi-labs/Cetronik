@@ -291,6 +291,7 @@ model Message {
   // Quién lo escribió desde el portal (mensajes AGENT): rastro ante un mensaje indebido a un cliente (R11).
   sentById       String?
   sentBy         User?            @relation(fields: [sentById], references: [id])
+  reminder       Reminder?
 
   @@index([conversationId, createdAt])
   @@index([status, scheduledAt])
@@ -301,7 +302,7 @@ enum ReminderKind {
   QUOTE_DAILY
   PICKUP_30D
   PICKUP_FINAL_60D
-  AUTO_RECYCLE // 24 h después del aviso final: el sistema marca la orden como reciclada
+  AUTO_RECYCLE // 24 h después del aviso final: una persona confirma el reciclaje en el portal
 }
 
 // Recordatorios programados; se cancelan cuando cambia el estado de la orden.
@@ -311,8 +312,14 @@ model Reminder {
   order       Order        @relation(fields: [orderId], references: [id])
   kind        ReminderKind
   dueAt       DateTime
+  // Cuándo el sistema lo envió solo (puso el aviso en la cola de WhatsApp) o, en el de reciclaje, cuándo se confirmó.
   sentAt      DateTime?
   cancelledAt DateTime?
+  // El aviso de WhatsApp que se puso en cola al vencer: de él sale si quedó retenido, en cola, enviado o leído.
+  messageId   String?   @unique
+  message     Message?  @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  // Una persona resolvió a mano un aviso que no pudo salir (por ejemplo, llamó al cliente).
+  resolvedAt  DateTime?
 
   @@index([dueAt, sentAt, cancelledAt])
   @@index([orderId, kind])

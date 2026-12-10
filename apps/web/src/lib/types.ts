@@ -122,21 +122,29 @@ export interface ThreadResponse {
 }
 
 export type ReminderKind = "QUOTE_DAILY" | "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE";
-export type ReminderView = "due" | "upcoming" | "history";
+export type ReminderView = "next" | "sent";
+/** Lo que necesita a una persona: confirmar el reciclaje, un aviso retenido (chat en atención) o uno que no se pudo entregar. */
+export type ReminderNeed = "RECYCLE" | "HELD" | "FAILED";
 
 export interface ReminderItem {
   id: string;
   kind: ReminderKind;
-  state: "DUE" | "UPCOMING" | "DONE" | "CANCELLED";
+  state: "SCHEDULED" | "NEEDS" | "SENT" | "CANCELLED";
+  need: ReminderNeed | null;
   dueAt: string;
-  handledAt: string | null;
+  sentAt: string | null;
   cancelledAt: string | null;
+  resolvedAt: string | null;
+  step: { n: number; of: number } | null;
+  /** El texto que le llega (o le llegará) al cliente. */
+  text: string | null;
+  message: { status: string; scheduledAt: string; sentAt: string | null } | null;
   order: { id: string; code: string; status: Status; deviceType: string; brand: string | null; amount: number | null };
   customer: { fullName: string; phone: string };
 }
 
 export interface RemindersResponse {
-  counts: { due: number; upcoming: number };
+  counts: { today: number; needs: number; sentWeek: number };
   items: ReminderItem[];
 }
 

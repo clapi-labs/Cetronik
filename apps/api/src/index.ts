@@ -5,6 +5,7 @@ import { loadWebhookConfig } from "./webhooks/config.js";
 import { registerWebhooks } from "./webhooks/routes.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
 import { sendMorningDigests } from "./services/digest.js";
+import { dispatchDueReminders } from "./services/reminders.js";
 import { runRetention } from "./services/privacy.js";
 import { Watchdog } from "./services/watchdog.js";
 import { createTelegramApi, isBotToken } from "./bot/telegram.js";
@@ -30,6 +31,12 @@ const digestTimer = telegramApi
   ? setInterval(() => void sendMorningDigests(prisma, telegramApi, new Date(), (m) => app.log.warn(m)).catch((e: unknown) => app.log.error(e)), 60_000)
   : null;
 
+// Recordatorios al cliente: cada minuto, en horario de atención, se envían los vencidos (services/reminders.ts).
+const remindersTimer = setInterval(
+  () => void dispatchDueReminders(prisma, new Date(), { log: (m) => app.log.warn(m) }).catch((e: unknown) => app.log.error(e)),
+  60_000,
+);
+
 // Vigilante: cada minuto comprueba la base y el resumen de la mañana, y avisa por Telegram a quien administra.
 // Sin ALERT_TELEGRAM_CHAT_ID (o sin bot) el aviso queda solo en los logs.
 const alertTo = config.ALERT_TELEGRAM_CHAT_ID;
@@ -47,6 +54,7 @@ const retentionTimer = setInterval(retention, 6 * 3_600_000);
 const shutdown = async () => {
   clearInterval(retentionTimer);
   clearInterval(watchdogTimer);
+  clearInterval(remindersTimer);
   if (digestTimer) clearInterval(digestTimer);
   await app.close();
   await prisma.$disconnect();
