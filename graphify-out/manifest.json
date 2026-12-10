@@ -280,14 +280,14 @@
     "semantic_hash": "dd79ea9c179bef1be7de41fec969cb2e"
   },
   "docs/e2e-check.py": {
-    "mtime": 1796865938.6795905,
-    "ast_hash": "83f05d25daa7c4009656d7488ec3f56d",
-    "semantic_hash": "83f05d25daa7c4009656d7488ec3f56d"
+    "mtime": 1796873343.9664538,
+    "ast_hash": "e9f2cd6f4bfae1e8863a94c5030825ca",
+    "semantic_hash": "e9f2cd6f4bfae1e8863a94c5030825ca"
   },
   "docs/responsive-check.py": {
-    "mtime": 1796805778.6281319,
-    "ast_hash": "ce8bb776fceed46672fa9d173c3afd8d",
-    "semantic_hash": "ce8bb776fceed46672fa9d173c3afd8d"
+    "mtime": 1796873355.7312717,
+    "ast_hash": "81e588a4bfe0ad2cd0e354c8c1ebdd06",
+    "semantic_hash": "81e588a4bfe0ad2cd0e354c8c1ebdd06"
   },
   "apps/api/vitest.config.ts": {
     "mtime": 1796851752.385578,
@@ -795,24 +795,24 @@
     "semantic_hash": "281486bc158c0760d6d9209d601108ae"
   },
   "apps/web/src/app/(app)/almacen/page.tsx": {
-    "mtime": 1796797053.8867319,
-    "ast_hash": "9ae705dd31c5ef52401095697b7b2deb",
-    "semantic_hash": "9ae705dd31c5ef52401095697b7b2deb"
+    "mtime": 1796873685.1511502,
+    "ast_hash": "1164c4e3e52a502e36e6faa6b3ca2397",
+    "semantic_hash": "1164c4e3e52a502e36e6faa6b3ca2397"
   },
   "apps/web/src/app/(app)/almacen/productos/[id]/page.tsx": {
-    "mtime": 1796805648.6746368,
-    "ast_hash": "871ea3b0d637f47a8d9c1c0bb77ea1c0",
-    "semantic_hash": "871ea3b0d637f47a8d9c1c0bb77ea1c0"
+    "mtime": 1796873293.9846647,
+    "ast_hash": "497b6e0119da19ad86fef6ec61f3c230",
+    "semantic_hash": "497b6e0119da19ad86fef6ec61f3c230"
   },
   "apps/web/src/app/(app)/almacen/productos/page.tsx": {
-    "mtime": 1796796061.5782206,
-    "ast_hash": "99e760aa9e4b1719fa0d7534015810f9",
-    "semantic_hash": "99e760aa9e4b1719fa0d7534015810f9"
+    "mtime": 1796873311.3114843,
+    "ast_hash": "7fc7c4411c645ab8cffe0cf7a4c1ee71",
+    "semantic_hash": "7fc7c4411c645ab8cffe0cf7a4c1ee71"
   },
   "apps/web/src/app/(app)/almacen/ventas/page.tsx": {
-    "mtime": 1796805645.084472,
-    "ast_hash": "5ab9a8d19e8fac80cdfc4477152b7821",
-    "semantic_hash": "5ab9a8d19e8fac80cdfc4477152b7821"
+    "mtime": 1796874367.0443459,
+    "ast_hash": "748fb0b636b8561a409c0b7b613911fa",
+    "semantic_hash": "748fb0b636b8561a409c0b7b613911fa"
   },
   "apps/web/src/app/(app)/cuenta/usuarios/page.tsx": {
     "mtime": 1796805725.3354857,
@@ -825,9 +825,9 @@
     "semantic_hash": "a0ec78245dd534d6345d2ce15eaf0668"
   },
   "apps/web/src/components/Store.tsx": {
-    "mtime": 1796805636.7363234,
-    "ast_hash": "a23a1d9b97754cd53e309aeb86db8ae3",
-    "semantic_hash": "a23a1d9b97754cd53e309aeb86db8ae3"
+    "mtime": 1796874005.9154322,
+    "ast_hash": "9daaa75b33d4badcf9722c005cd52c11",
+    "semantic_hash": "9daaa75b33d4badcf9722c005cd52c11"
   },
   "apps/web/src/lib/me.tsx": {
     "mtime": 1796805609.603928,
@@ -858,10 +858,5 @@
     "mtime": 1796865344.610349,
     "ast_hash": "aef14e75184ee39dcd670001ed2b631b",
     "semantic_hash": "aef14e75184ee39dcd670001ed2b631b"
-  },
-  "apps/web/src/app/(app)/almacen/propuesta/page.tsx": {
-    "mtime": 1796866343.0164056,
-    "ast_hash": "8e5b96ea6af208a32e87d38e79692f45",
-    "semantic_hash": "8e5b96ea6af208a32e87d38e79692f45"
   }
 }
