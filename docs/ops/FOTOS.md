@@ -40,7 +40,7 @@ conservadores. Cuando haya uso real, la consulta de «Cómo medirlo» reemplaza 
 
 - Las fotos mayores de 1 600 px se reducen al guardarlas (Telegram «como archivo», cámaras de 12 MP). Las pequeñas que traen metadatos (EXIF, ubicación) se vuelven a escribir sin ellos.
 - La lista de Equipos usa miniaturas (`GET /photos/:id?size=thumb`), no la foto completa.
-- Tope por foto de entrada: **5 MB** y **12 fotos por equipo**. **Se mantienen**: con la reducción en el servidor, el máximo de 12 × 5 MB (60 MB por equipo) ya no es el peor caso real, y bajarlo solo rechazaría fotos buenas.
+- Tope por foto de entrada: **5 MB** y **3 fotos por equipo** (antes 12; Daniel lo decidió el 2026-12-11). El peor caso baja de 60 MB a 15 MB por equipo. Los equipos que ya tenían más fotos las conservan; solo se rechazan las nuevas.
 - Las fotos de un cliente se borran al anonimizarlo (24 meses).
 
 ## Cómo medirlo (a los 3 meses y luego cada 6)

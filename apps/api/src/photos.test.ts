@@ -427,15 +427,18 @@ describe("webhook de Telegram con fotos", () => {
     expect(await prisma.attachment.count({ where: { orderId } })).toBe(2);
   });
   it("las fotos de un álbum conservan su media_group_id", async () => {
-    await post({ caption: "A-00", media_group_id: "g-77", photo: [{ file_id: "p1", file_size: 100 }] });
+    // Otro equipo: el tope por equipo es 3 y el A-00 ya tiene 2 de las pruebas anteriores.
+    const other = await createOrder(prisma, { tenantId, customer: { fullName: "Cliente Álbum Apellido", phone: "3013001998" }, device: { type: "Nevera", fault: "No enfría" } });
+    await post({ caption: other.code, media_group_id: "g-77", photo: [{ file_id: "p1", file_size: 100 }] });
     await post({ media_group_id: "g-77", photo: [{ file_id: "p2", file_size: 100 }] });
-    expect(await prisma.attachment.count({ where: { orderId, groupId: "g-77" } })).toBe(2);
+    expect(await prisma.attachment.count({ where: { orderId: other.id, groupId: "g-77" } })).toBe(2);
   });
   it("un documento que no es imagen se ignora", async () => {
     const before = downloaded.length;
+    const photos = await prisma.attachment.count({ where: { orderId } });
     await post({ caption: "A-00", document: { file_id: "pdf1", mime_type: "application/pdf" } });
     expect(downloaded).toHaveLength(before);
-    expect(await prisma.attachment.count({ where: { orderId } })).toBe(4);
+    expect(await prisma.attachment.count({ where: { orderId } })).toBe(photos);
   });
   it("chat no autorizado: no se descarga nada", async () => {
     const before = downloaded.length;
