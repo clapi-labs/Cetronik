@@ -6,7 +6,7 @@ import { DomainError } from "../errors.js";
 import { money } from "../messages/templates.js";
 import { isPressing, urgencyOf } from "../domain/urgency.js";
 import { bogotaDay } from "../services/dashboard.js";
-import { changeStatus, createOrder, setDeposit, setNeededBy } from "../services/orders.js";
+import { changeStatus, createOrder, setDeposit, setNeededBy, type Claim } from "../services/orders.js";
 import { addPhoto, MAX_PHOTO_BYTES, orderOfAlbum } from "../services/photos.js";
 import { answerQuote, sendQuote } from "../services/quotes.js";
 import type { TelegramMessage } from "../webhooks/routes.js";
@@ -93,6 +93,15 @@ async function savePending(env: Env, rows: { code: string | null; kind: string; 
     data: rows.map((r, position) => ({ position, tenantId: env.tenantId, chatId: env.chatId, batchId, code: r.code, kind: r.kind, payload: r.payload as Prisma.InputJsonValue })),
   });
 }
+
+/** Registrar y cotizar duplican si se repiten: su pendiente se consume dentro de la misma transacción del cambio. */
+const consumesPending = (r: PendingRow) => r.kind === "register" || r.kind === "quote";
+class AlreadyTaken extends Error {}
+const claimOf =
+  (r: PendingRow): Claim =>
+  async (tx) => {
+    if ((await tx.botPending.deleteMany({ where: { id: r.id } })).count === 0) throw new AlreadyTaken();
+  };
 
 async function restorePending(env: Env, r: PendingRow) {
   await env.prisma.botPending.create({
@@ -182,14 +191,14 @@ async function plan(env: Env, ins: Instruction): Promise<{ preview: string; payl
 
 /** Ejecuta una acción ya confirmada con los mismos servicios del portal. Devuelve la línea de resultado. */
 async function execute(env: Env, row: PendingRow): Promise<string> {
-  if (row.kind === "register") return register(env, row.payload as unknown as ParsedRegistration);
+  if (row.kind === "register") return register(env, row.payload as unknown as ParsedRegistration, claimOf(row));
   const o = await findOrder(env, row.code!);
   if (!o) throw new DomainError(`No encuentro el equipo ${row.code}`);
   const p = row.payload;
   const code = o.code;
   switch (row.kind) {
     case "quote": {
-      const q = await sendQuote(env.prisma, o.id, { laborCost: p.labor as number, partsCost: p.parts as number });
+      const q = await sendQuote(env.prisma, o.id, { laborCost: p.labor as number, partsCost: p.parts as number }, claimOf(row));
       return `✅ ${code}: cotización v${q.version} de ${money(q.total)} enviada. El aviso al cliente queda programado.`;
     }
     case "approve":
@@ -221,7 +230,7 @@ async function execute(env: Env, row: PendingRow): Promise<string> {
   }
 }
 
-async function register(env: Env, r: ParsedRegistration): Promise<string> {
+async function register(env: Env, r: ParsedRegistration, claim: Claim): Promise<string> {
   const order = await createOrder(env.prisma, {
     tenantId: env.tenantId,
     customer: { fullName: r.name, phone: r.phone },
@@ -230,7 +239,7 @@ async function register(env: Env, r: ParsedRegistration): Promise<string> {
     deposit: r.depositAmount ? { amount: r.depositAmount, paid: r.depositPaid === true } : undefined,
     neededBy: r.neededBy ?? null,
     ...(r.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
-  });
+  }, claim);
   const today = todayOf(env);
   const urgent = r.neededBy && isPressing(urgencyOf(r.neededBy, "RECEIVED", today)) ? `
 ⏰ Urgente: lo necesita ${dayText(r.neededBy, today)}. Te lo recuerdo en el resumen de cada mañana.` : "";
@@ -358,19 +367,23 @@ async function handleConfirmation(env: Env, c: { yes: boolean; code: string | nu
   }
   const lines: string[] = [];
   for (const row of [...chosen].sort((a, b) => a.position - b.position)) {
-    // Se retira primero: si llegan dos «sí» seguidos, la acción corre una sola vez.
-    const taken = await env.prisma.botPending.deleteMany({ where: { id: row.id } });
-    if (taken.count === 0) continue;
+    const atomic = consumesPending(row);
+    // Lo demás se puede repetir sin daño: se retira antes, así dos «sí» seguidos la corren una sola vez.
+    if (!atomic && (await env.prisma.botPending.deleteMany({ where: { id: row.id } })).count === 0) continue;
     try {
       lines.push(await execute(env, row));
     } catch (e) {
+      if (e instanceof AlreadyTaken) continue;
       if (!(e instanceof DomainError)) {
         // Fallo del sistema (base caída, red): la acción vuelve a quedar pendiente y las que siguen no se tocan.
         env.log?.(`No se pudo ejecutar una acción confirmada: ${(e as Error).message}`);
-        await restorePending(env, row);
+        // Si consume su propio pendiente, este sigue ahí salvo que el cambio sí haya quedado guardado.
+        if (!atomic) await restorePending(env, row);
         lines.push(`⚠️ ${row.code ?? "Registro"}: no pude completarlo por un problema del sistema. Revisa en el portal y, si no quedó, vuelve a responder SÍ en un momento.`);
         break;
       }
+      // Rechazada por una regla del negocio: no queda pendiente.
+      if (atomic) await env.prisma.botPending.deleteMany({ where: { id: row.id } });
       lines.push(`⚠️ ${row.code ?? "Registro"}: ${e.message}`);
     }
   }

@@ -4,7 +4,7 @@ import { quoteMessage } from "../messages/templates.js";
 import { NotFoundError } from "../errors.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
-import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
+import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders, type Claim } from "./orders.js";
 
 export interface SendQuoteInput {
   laborCost: number;
@@ -20,7 +20,7 @@ function assertMoney(value: number, label: string) {
  * Daniel envía una cotización, o una nueva versión si habló con el cliente desde el portal.
  * La revisión no se cobra: solo se cotiza mano de obra y repuestos.
  */
-export async function sendQuote(prisma: PrismaClient, orderId: string, input: SendQuoteInput): Promise<Quote> {
+export async function sendQuote(prisma: PrismaClient, orderId: string, input: SendQuoteInput, claim?: Claim): Promise<Quote> {
   assertMoney(input.laborCost, "La mano de obra");
   assertMoney(input.partsCost, "Los repuestos");
   const total = input.laborCost + input.partsCost;
@@ -28,6 +28,7 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
 
   return prisma.$transaction(async (tx) => {
     await lockOrder(tx, orderId);
+    await claim?.(tx);
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError("Orden no encontrada");
 

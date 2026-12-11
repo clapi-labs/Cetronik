@@ -42,14 +42,37 @@ function amounts(text: string): number[] {
   return out;
 }
 
-/** El monto que sigue a una etiqueta ("mano de obra 90 mil", "repuestos: 60.000"). */
-function amountAfter(text: string, label: RegExp): number | null | undefined {
-  const m = label.exec(text);
-  if (!m) return undefined;
-  const after = text.slice(m.index + m[0].length, m.index + m[0].length + 30);
-  if (/^\W*(?:es|de|son|:)?\W*(?:0\b|sin\b|nada\b|ninguno\b|ninguna\b)/.test(after)) return 0;
-  const first = after.match(AMOUNT_RE)?.[0];
-  return first ? parseMoney(first) : null;
+/**
+ * Cotización desglosada: "mano de obra 90 mil, repuestos 20 mil" o "90 mil de mano de obra y 20 mil de repuestos".
+ * Cada monto va con una etiqueta vecina; solo se acepta si hay una única forma de repartirlos (si no, se pregunta).
+ * undefined si el texto no nombra ni mano de obra ni repuestos.
+ */
+function breakdown(text: string): { labor: number; parts: number } | null | undefined {
+  const tokens: { at: number; label?: "labor" | "parts"; value?: number }[] = [];
+  for (const m of text.matchAll(/mano de obra|repuestos?/g)) tokens.push({ at: m.index, label: m[0].startsWith("mano") ? "labor" : "parts" });
+  if (!tokens.length) return undefined;
+  for (const m of text.matchAll(AMOUNT_RE)) {
+    const value = parseMoney(m[0]);
+    if (value) tokens.push({ at: m.index, value });
+  }
+  // "repuestos sin", "sin repuestos", "mano de obra 0": ese valor es cero.
+  for (const m of text.matchAll(/\b(?:sin|nada|ninguno|ninguna)\b|(?<![\d.,])0(?![\d.,])/g)) tokens.push({ at: m.index, value: 0 });
+  tokens.sort((a, b) => a.at - b.at);
+
+  const labels = tokens.flatMap((t, i) => (t.label ? [i] : []));
+  const names = new Set(labels.map((i) => tokens[i]!.label));
+  if (names.size !== labels.length || tokens.length !== labels.length * 2) return null;
+  const options: number[][] = [];
+  const assign = (chosen: number[]) => {
+    if (chosen.length === labels.length) return void options.push(chosen);
+    const at = labels[chosen.length]!;
+    for (const i of [at - 1, at + 1]) if (tokens[i]?.value !== undefined && !chosen.includes(i)) assign([...chosen, i]);
+  };
+  assign([]);
+  if (options.length !== 1) return null;
+  const out = { labor: 0, parts: 0 };
+  labels.forEach((at, n) => (out[tokens[at]!.label!] = tokens[options[0]![n]!]!.value!));
+  return out;
 }
 
 /** Códigos de equipo que aparecen en un texto ("A-11", "a11"), sin repetir. */
@@ -98,12 +121,9 @@ export function parseInstruction(line: string, today: string): LineResult {
   if (/\b(aprob\w*|acept\w*|dio el visto|dijo que si)\b/.test(text)) return plain({ kind: "approve" });
 
   if (/cotiz|precio|valor|costo/.test(text) && !/abono/.test(text)) {
-    const labor = amountAfter(text, /mano de obra/);
-    const parts = amountAfter(text, /repuestos?/);
-    if (labor !== undefined || parts !== undefined) {
-      if (labor === null || parts === null) return { error: "No entendí el monto de la cotización. Ej: A-11 cotización 190000" };
-      return withData({ kind: "quote", labor: labor ?? 0, parts: parts ?? 0 });
-    }
+    const split = breakdown(text);
+    if (split === null) return { error: "No entendí el monto de cada cosa. Ej: A-11 cotización mano de obra 90 mil repuestos 20 mil" };
+    if (split) return withData({ kind: "quote", ...split });
     const list = amounts(text);
     if (list.length !== 1) {
       return { error: list.length ? "Veo varios montos. Dime el total, o «mano de obra X repuestos Y»." : "¿De cuánto es la cotización? Ej: A-11 cotización 190000" };

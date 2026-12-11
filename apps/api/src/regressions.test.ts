@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { afterAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { buildApp } from "./app.js";
@@ -290,5 +291,103 @@ describe("limpieza y dobles toques", () => {
 
     const left = await prisma.inboundEvent.findMany({ where: { externalId: { in: [old, recent] } }, select: { externalId: true } });
     expect(left.map((e) => e.externalId)).toEqual([recent]);
+  });
+});
+
+describe("bot: registrar y cotizar no se duplican aunque se pierda la respuesta de la base", () => {
+  it("si el cambio quedó guardado, repetir el «sí» no lo guarda dos veces", async () => {
+    const t = await tenant();
+    const o = await order(t);
+    const sent: string[] = [];
+    let lost = false;
+    // La transacción se confirma, pero la respuesta no llega.
+    const lossy = new Proxy(prisma, {
+      get(target, key) {
+        if (key !== "$transaction" || !lost) return Reflect.get(target, key) as unknown;
+        return async (fn: Parameters<PrismaClient["$transaction"]>[0]) => {
+          await target.$transaction(fn);
+          throw new Error("se perdió la respuesta");
+        };
+      },
+    });
+    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
+    const say = (text: string, updateId: number) =>
+      handleTelegramUpdate({ prisma: lossy, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
+
+    await say(`${o.code} la cotización es de 90000`, 1);
+    lost = true;
+    await say("sí", 2);
+    expect(sent.at(-1)).toContain("Revisa en el portal");
+    lost = false;
+    await say("sí", 3);
+
+    expect(sent.at(-1)).toContain("No tengo nada pendiente");
+    expect(await prisma.quote.count({ where: { orderId: o.id } })).toBe(1);
+  });
+
+  it("dos «sí» a la vez registran un solo equipo", async () => {
+    const t = await tenant();
+    const sent: string[] = [];
+    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
+    const say = (text: string, updateId: number) =>
+      handleTelegramUpdate({ prisma, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
+
+    await say("Nombre: Marta Ruiz\nCelular: 3015556677\nEquipo: Licuadora\nFalla: no prende\nAutorizó datos: sí", 1);
+    await Promise.all([say("sí", 2), say("sí", 3), say("sí", 4)]);
+
+    expect(await prisma.order.count({ where: { tenantId: t } })).toBe(1);
+    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
+  });
+
+  it("una acción que el negocio rechaza deja de estar pendiente", async () => {
+    const t = await tenant();
+    const o = await order(t);
+    const sent: string[] = [];
+    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
+    const say = (text: string, updateId: number) =>
+      handleTelegramUpdate({ prisma, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
+
+    await say(`${o.code} la cotización es de 90000`, 1);
+    await changeStatus(prisma, o.id, "RETURN_READY", { returnReason: "no hay repuesto" });
+    await say("sí", 2);
+
+    expect(sent.at(-1)).toContain("⚠️");
+    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
+  });
+});
+
+describe("fotos: no se guardan la ubicación ni los datos del celular", () => {
+  const photo = () => sharp({ create: { width: 400, height: 200, channels: 3, background: "#336699" } });
+  const stored = async (bytes: Buffer) => {
+    const t = await tenant();
+    const o = await order(t);
+    const { photo: saved } = await addPhoto(prisma, t, o.id, { bytes, source: "TELEGRAM" });
+    const row = await prisma.attachment.findUniqueOrThrow({ where: { id: saved.id } });
+    return { row, meta: await sharp(Buffer.from(row.data)).metadata() };
+  };
+
+  it.each(["jpeg", "png", "webp"] as const)("una foto %s pequeña llega con metadatos y se guarda sin ellos", async (format) => {
+    const bytes = await photo().withExif({ IFD0: { Make: "MiCelular" } })[format]().toBuffer();
+    expect((await sharp(bytes).metadata()).exif).toBeDefined();
+
+    const { row, meta } = await stored(bytes);
+
+    expect(meta.exif).toBeUndefined();
+    expect(meta.format).toBe(format);
+    expect(row.mimeType).toBe(`image/${format}`);
+    expect(row.sizeBytes).toBe(row.data.length);
+  });
+
+  it("la orientación se aplica antes de quitarla", async () => {
+    const bytes = await photo().withMetadata({ orientation: 6 }).jpeg().toBuffer();
+    const { meta } = await stored(bytes);
+    expect([meta.width, meta.height]).toEqual([200, 400]);
+    expect(meta.orientation).toBeUndefined();
+  });
+
+  it("sin metadatos se guarda tal cual llegó", async () => {
+    const bytes = await photo().jpeg().toBuffer();
+    const { row } = await stored(bytes);
+    expect(Buffer.from(row.data).equals(bytes)).toBe(true);
   });
 });

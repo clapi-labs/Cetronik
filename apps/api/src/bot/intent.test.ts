@@ -105,3 +105,19 @@ describe("líneas", () => {
     expect(instructionLines(Array.from({ length: 30 }, (_, i) => `A-${i} listo`).join("\n"))).toHaveLength(10);
   });
 });
+
+describe("cotización desglosada: cada monto con su etiqueta", () => {
+  it("entiende el monto antes o después de la etiqueta", () => {
+    expect(one("A-11 cotización 90 mil de mano de obra y 20 mil de repuestos")).toEqual({ kind: "quote", labor: 90000, parts: 20000 });
+    expect(one("A-11 cotización 20 mil de mano de obra, repuestos 50 mil")).toEqual({ kind: "quote", labor: 20000, parts: 50000 });
+    expect(one("A-11 cotización mano de obra 90 mil y 20 mil de repuestos")).toEqual({ kind: "quote", labor: 90000, parts: 20000 });
+    expect(one("A-11 cotización mano de obra 90 mil sin repuestos")).toEqual({ kind: "quote", labor: 90000, parts: 0 });
+  });
+  it.each([
+    "A-11 cotización 190000, repuestos 30000", // antes descartaba los 190000
+    "A-11 cotización mano de obra repuestos 50 mil",
+    "A-11 cotización mano de obra 90 mil repuestos 20 mil y repuestos 5 mil",
+  ])("si no hay una sola lectura posible, pregunta: %s", (line) => {
+    expect(parseInstruction(line, "2026-12-10")).toHaveProperty("error");
+  });
+});

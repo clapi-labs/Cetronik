@@ -42,3 +42,20 @@ export async function shrinkIfLarge(bytes: Buffer): Promise<Buffer | null> {
     return null;
   }
 }
+
+/**
+ * Una foto pequeña no se reduce, pero si trae metadatos (Telegram «como archivo»: ubicación, modelo del celular) se
+ * vuelve a escribir sin ellos, en su mismo formato y con la orientación ya aplicada. Null si no trae o no se puede leer.
+ */
+export async function stripMetadata(bytes: Buffer): Promise<Buffer | null> {
+  try {
+    const meta = await open(bytes).metadata();
+    if (!meta.exif && !meta.xmp && !meta.iptc && !meta.comments?.length) return null;
+    const image = open(bytes).rotate();
+    if (meta.format === "png") return await image.png().toBuffer();
+    if (meta.format === "webp") return await image.webp({ quality: 90 }).toBuffer();
+    return await image.jpeg({ quality: 92, mozjpeg: true }).toBuffer();
+  } catch {
+    return null;
+  }
+}

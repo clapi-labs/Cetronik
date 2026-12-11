@@ -39,13 +39,22 @@ Revisión del código de la API y del portal, con una prueba por cada fallo corr
 | Baja | Si fallaba la búsqueda al vender, decía que el producto no existía | Dice que no pudo buscar |
 | Baja | Accesibilidad: el foco se salía de las hojas del Almacén; el menú de recordatorios no cerraba con Esc; un botón de 26 px | Corregido |
 
+### Segunda tanda (lo que había quedado pendiente)
+
+| Gravedad | Fallo | Arreglo |
+|---|---|---|
+| Alta | «20 mil de mano de obra, repuestos 50 mil» armaba una cotización de 50 + 50 mil, y «190000, repuestos 30000» descartaba los 190.000 | Cada monto va con su etiqueta vecina; si hay más de una lectura, pregunta |
+| Media | Si la base guardaba pero no respondía, repetir el «sí» duplicaba el registro o la cotización | El pendiente se consume en la misma transacción que el cambio |
+| Media | Una foto pequeña enviada como archivo conservaba la ubicación | Se vuelve a escribir sin metadatos (solo las fotos nuevas) |
+| Baja | El paquete de graphify era más viejo que su skill (en el equipo, no en el repo) | Fijado en 0.9.75 |
+
 ## Verificación
 
 | Prueba | Resultado |
 |---|---|
 | `npm run lint` (cero advertencias), typecheck de API y portal, build del portal | Sin errores |
-| Pruebas de la API | 1055 / 1055 |
-| Cobertura (sentencias / ramas / funciones / líneas) | 97,1 / 93,1 / 98,1 / 97,8 % |
+| Pruebas de la API | 1067 / 1067, y 50 corridas completas seguidas sin fallos |
+| Cobertura (sentencias / ramas / funciones / líneas) | 97,0 / 93,1 / 97,8 / 97,7 % |
 | `docs/e2e-check.py` (celular y escritorio, incluye axe) | 122 / 122 |
 | `docs/responsive-check.py` (12 tamaños, de 280 a 1180 px) | 0 problemas |
 | Revisión aparte a 375, 768, 1280 y 1920 px (recordatorios, cuenta, chat, hojas) | Sin desbordes ni errores |
@@ -60,9 +69,10 @@ entrada, aislamiento por negocio, SQL parametrizado, fotos y datos personales. E
 
 ## Pendiente
 
-- `npm audit` completo reporta 4 vulnerabilidades altas en la CLI de Prisma (`deepmerge-ts`, `effect`). Son de desarrollo y
-  el CI ya las trata como informativas.
-- `export.test.ts` falló una vez en una corrida completa y no se repitió en las siguientes. No se identificó la causa.
-- Una foto pequeña enviada por Telegram como archivo conserva sus metadatos (puede incluir ubicación).
+- `npm audit` completo reporta 4 vulnerabilidades altas en la CLI de Prisma (`deepmerge-ts`, `effect`). Se corrigen
+  pasando a Prisma 7, que ya tiene su plan en el issue #31: cambia la conexión a la base y el TLS de producción, y hay que
+  probarlo en un entorno de pruebas antes.
+- `export.test.ts` falló una vez, en la llamada a la base y no al comparar cifras. No se capturó el mensaje y no se
+  repitió en 50 corridas; probablemente sea el rechazo de conexiones de Docker descrito en el issue #27.
 - Cuando se conecte WhatsApp, el envío debe tomar solo los mensajes `QUEUED`.
 - No se revisaron a fondo los datos de demostración, los scripts de respaldo ni los flujos de CI.

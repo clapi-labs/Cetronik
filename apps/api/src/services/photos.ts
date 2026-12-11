@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { type Prisma, type PrismaClient } from "@prisma/client";
 import { DomainError, NotFoundError } from "../errors.js";
-import { makeThumb, shrinkIfLarge } from "./images.js";
+import { makeThumb, shrinkIfLarge, stripMetadata } from "./images.js";
 
 /**
  * Fotos de los equipos, guardadas en la base (bytea). Entran por dos lados —el bot de Telegram y el portal— y
@@ -44,7 +44,7 @@ export async function addPhoto(
   // Lo pesado (decodificar y reducir) va antes de la transacción, para no tener tomado el candado del equipo mientras tanto.
   // El sha256 es el de lo que se recibió: un reintento con los mismos bytes sigue detectándose como repetido.
   const smaller = await shrinkIfLarge(bytes);
-  const stored = smaller ?? bytes;
+  const stored = smaller ?? (await stripMetadata(bytes)) ?? bytes;
   const storedMime: ImageMime = smaller ? "image/jpeg" : mimeType;
   const thumb = await makeThumb(stored);
 

@@ -28,8 +28,11 @@ export interface CreateOrderInput {
   consent?: ConsentInput;
 }
 
+/** Algo que debe guardarse junto con el cambio o no guardarse (el bot consume así su «pendiente»). */
+export type Claim = (tx: Prisma.TransactionClient) => Promise<void>;
+
 /** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
-export async function createOrder(prisma: PrismaClient, input: CreateOrderInput): Promise<Order> {
+export async function createOrder(prisma: PrismaClient, input: CreateOrderInput, claim?: Claim): Promise<Order> {
   const phone = normalizeColombianMobile(input.customer.phone);
   if (!phone) throw new DomainError("Celular inválido: debe ser un celular colombiano de 10 dígitos");
   const fullName = input.customer.fullName.trim().replace(/\s+/g, " ");
@@ -49,6 +52,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput)
   return prisma.$transaction(async (tx) => {
     // Un solo registro a la vez por negocio: evita que dos órdenes tomen el mismo código.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.tenantId}))`;
+    await claim?.(tx);
 
     const customer =
       (await tx.customer.findFirst({ where: { tenantId: input.tenantId, phone, fullName } })) ??
