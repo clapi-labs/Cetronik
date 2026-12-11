@@ -35,6 +35,11 @@ export async function recordConsent(db: Db, customerId: string, consent: Consent
   });
 }
 
+/** ¿Otro cliente vigente del negocio usa ese celular? (una familia): su chat no es solo de quien pide sus datos. */
+async function sharesPhone(db: Db, tenantId: string, customerId: string, phone: string) {
+  return db.customer.findFirst({ where: { tenantId, phone, id: { not: customerId }, anonymizedAt: null }, select: { id: true } });
+}
+
 /** Consulta del titular (art. 14): todo lo que el negocio guarda de él, para entregárselo. */
 export async function exportCustomerData(prisma: PrismaClient, tenantId: string, customerId: string) {
   const customer = await prisma.customer.findFirst({ where: { id: customerId, tenantId } });
@@ -44,9 +49,14 @@ export async function exportCustomerData(prisma: PrismaClient, tenantId: string,
     orderBy: { receivedAt: "asc" },
     include: { quotes: { orderBy: { version: "asc" } }, payments: { orderBy: { paidAt: "asc" } }, attachments: { select: { id: true } } },
   });
-  const conversations = await prisma.conversation.findMany({
-    where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] },
-    include: { messages: { orderBy: { createdAt: "asc" }, select: { createdAt: true, direction: true, role: true, body: true } } },
+  const conversations = await prisma.conversation.findMany({ where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] }, select: { id: true, phone: true } });
+  // De un chat compartido solo se entrega lo que habla de sus equipos: lo demás puede ser de la otra persona.
+  const own: string[] = [];
+  for (const c of conversations) if (!(await sharesPhone(prisma, tenantId, customerId, c.phone))) own.push(c.id);
+  const messages = await prisma.message.findMany({
+    where: { OR: [{ conversationId: { in: own } }, { orderId: { in: orders.map((o) => o.id) } }] },
+    orderBy: { createdAt: "asc" },
+    select: { createdAt: true, direction: true, role: true, body: true },
   });
   return {
     generatedAt: new Date(),
@@ -69,7 +79,7 @@ export async function exportCustomerData(prisma: PrismaClient, tenantId: string,
       payments: o.payments.map((p) => ({ kind: p.kind, amount: p.amount, paidAt: p.paidAt })),
       photos: o.attachments.length,
     })),
-    messages: conversations.flatMap((c) => c.messages),
+    messages,
   };
 }
 
@@ -88,13 +98,19 @@ export async function anonymizeCustomer(prisma: PrismaClient, tenantId: string, 
 
     const orders = await tx.order.findMany({ where: { customerId }, select: { id: true } });
     const orderIds = orders.map((o) => o.id);
-    const convs = await tx.conversation.findMany({ where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] }, select: { id: true } });
-    const convIds = convs.map((c) => c.id);
+    const convs = await tx.conversation.findMany({ where: { tenantId, OR: [{ customerId }, { phone: customer.phone }] }, select: { id: true, phone: true } });
 
     // Los avisos enviados llevan el nombre del cliente: se borran junto con lo que él escribió.
-    await tx.message.deleteMany({ where: { OR: [{ conversationId: { in: convIds } }, { orderId: { in: orderIds } }] } });
-    for (const id of convIds) {
-      await tx.conversation.update({ where: { id }, data: { phone: `anon:${id}`, lastText: "", escalationReason: null, needsHelp: false } });
+    await tx.message.deleteMany({ where: { orderId: { in: orderIds } } });
+    for (const { id, phone } of convs) {
+      const other = await sharesPhone(tx, tenantId, customerId, phone);
+      if (other) {
+        // El chat sigue siendo de la otra persona: conserva sus mensajes y deja de estar a nombre de quien se borra.
+        await tx.conversation.update({ where: { id }, data: { customerId: other.id, lastText: "", escalationReason: null, needsHelp: false } });
+      } else {
+        await tx.message.deleteMany({ where: { conversationId: id } });
+        await tx.conversation.update({ where: { id }, data: { phone: `anon:${id}`, lastText: "", escalationReason: null, needsHelp: false } });
+      }
     }
     await tx.order.updateMany({ where: { id: { in: orderIds } }, data: { deliveredByName: null, deliveredByPhone: null } });
     await tx.quote.updateMany({ where: { orderId: { in: orderIds } }, data: { clientNote: null } });

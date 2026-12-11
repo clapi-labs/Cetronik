@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
+import { useIsOwner } from "@/lib/me";
 import { dateTime, formText, money, PAYMENT_LABEL, saleLabel, whoName } from "@/lib/format";
 import type { Sale } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
@@ -15,6 +16,7 @@ import { StoreNav } from "@/components/Store";
  */
 export default function VentasPage() {
   const period = usePeriod("today");
+  const owner = useIsOwner(); // la ganancia es del dueño (#30)
   const { data, error, loading, reload } = useApi<Sale[]>(period.valid ? `/store/sales?${period.query}` : null);
   const [open, setOpen] = useState<string | null>(null);
   const [voiding, setVoiding] = useState<string | null>(null);
@@ -73,6 +75,7 @@ export default function VentasPage() {
         {error && <ErrorBox message={error} onRetry={reload} />}
         {loading && !data && <Spinner />}
         {data && data.length === 0 && <p className="empty">No hay ventas en este periodo.</p>}
+        {data && data.length >= 1000 && <p className="notice" role="status">Se muestran las 1.000 ventas más recientes y el total es de esas. Elige un periodo más corto o mira el Cierre.</p>}
 
         {data && data.length > 0 && (
           <ul className="sale-list" aria-label="Ventas">
@@ -109,7 +112,7 @@ export default function VentasPage() {
                       </ul>
                       <p className="muted sale-meta">
                         {whoName(s.soldBy) ? `Vendió ${whoName(s.soldBy)}` : "Venta del mostrador"}
-                        {!s.voidedAt && ` · ganancia ${money(s.total - s.totalCost)}`}
+                        {owner && !s.voidedAt && ` · ganancia ${money(s.total - s.totalCost)}`}
                       </p>
                       {s.note && <p className="muted sale-meta">Nota: {s.note}</p>}
                       {s.voidedAt && (

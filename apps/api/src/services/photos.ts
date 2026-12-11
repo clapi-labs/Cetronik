@@ -99,8 +99,10 @@ export async function getPhotoThumb(prisma: PrismaClient, tenantId: string, id: 
 export async function deletePhoto(prisma: PrismaClient, tenantId: string, id: string, actorId?: string): Promise<void> {
   const photo = await prisma.attachment.findFirst({ where: { id, order: { tenantId } }, select: { id: true, orderId: true } });
   if (!photo) throw new NotFoundError("Foto no encontrada");
-  await prisma.$transaction([
-    prisma.attachment.delete({ where: { id } }),
-    prisma.orderEvent.create({ data: { orderId: photo.orderId, type: "PHOTO_DELETED", note: "Foto borrada desde el portal", actorId } }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    // Dos toques a la vez: el segundo no encuentra nada que borrar y no deja otra nota en el historial.
+    const { count } = await tx.attachment.deleteMany({ where: { id } });
+    if (count === 0) throw new NotFoundError("Foto no encontrada");
+    await tx.orderEvent.create({ data: { orderId: photo.orderId, type: "PHOTO_DELETED", note: "Foto borrada desde el portal", actorId } });
+  });
 }

@@ -64,10 +64,21 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     const before = document.activeElement as HTMLElement | null;
     const first = box.current?.querySelector<HTMLElement>("[autofocus], input, button:not([aria-label='Cerrar'])");
     (first ?? box.current)?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && close.current();
-    window.addEventListener("keydown", esc);
+    // Esc cierra; Tab no se sale de la hoja hacia la página que quedó detrás.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return close.current();
+      if (e.key !== "Tab" || !box.current) return;
+      const items = Array.from(box.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), select, textarea"));
+      if (!items.length) return;
+      const edge = e.shiftKey ? items[0] : items[items.length - 1];
+      if (document.activeElement === edge || !box.current.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", esc);
+      window.removeEventListener("keydown", onKey);
       before?.focus?.();
     };
   }, []);

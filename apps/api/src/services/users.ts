@@ -101,5 +101,7 @@ export async function resetUserPassword(prisma: PrismaClient, tenantId: string, 
     if (problem) throw new DomainError(problem);
     await tx.user.update({ where: { id }, data: { passwordHash: await hashPassword(password), sessionVersion: { increment: 1 } } });
     await revokeOtherSessions(tx, id);
+    // Con contraseña nueva, los fallos con la anterior no deben dejarlo bloqueado.
+    await tx.loginAttempt.deleteMany({ where: { username: user.username } });
   });
 }

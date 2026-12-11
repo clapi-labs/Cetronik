@@ -29,6 +29,19 @@ export function parseMoney(input: string): number | null {
   return Number.isSafeInteger(total) && total > 0 && total <= 1_000_000_000 ? total : null;
 }
 
+/**
+ * ¿El abono ya se recibió? Recibe el texto en minúsculas y sin tildes. "no ha pagado" o "pendiente de pago" es
+ * pendiente, aunque traiga la palabra "pago". undefined si no lo dice o se contradice (se pregunta).
+ */
+export function readPaid(raw: string): boolean | undefined {
+  // Lo que se diga del saldo ("falta el resto") no habla del abono.
+  const text = raw.replace(/\b(falta|pendiente|despues) (el |lo )?(resto|saldo|demas)\b/g, " ");
+  if (/\b(no|sin|falta|pendiente)\b(?: (?:de|por|el|se|ha|han|lo|la|le|me|he|esta|fue))* (recib\w*|pag\w*|cobr\w*|dado|dio)\b|\bpago pendiente\b/.test(text)) return false;
+  const paid = /\b(recibid\w*|pagad\w*|pago|cobrad\w*|ya lo dio)\b/.test(text);
+  const pending = /\b(pendiente|falta|despues|no ha)\b/.test(text);
+  return paid === pending ? undefined : paid;
+}
+
 /** Sí / no. Null si no es ninguna de las dos. */
 export function parseYesNo(input: string): boolean | null {
   const t = norm(input).replace(/[.!¡]/g, "");

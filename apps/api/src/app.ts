@@ -41,6 +41,13 @@ const EVENTS = { orderBy: { at: "asc" }, include: { actor: { select: { name: tru
 // Hash falso para que un usuario inexistente tarde lo mismo que uno real (evita enumerar usuarios).
 const DUMMY_HASH = await hashPassword("no-existe");
 
+/** Respuesta a un usuario bloqueado por intentos fallidos. */
+function tooManyAttempts(reply: FastifyReply, wait: number) {
+  const minutes = Math.ceil(wait / 60_000);
+  reply.header("Retry-After", Math.ceil(wait / 1000));
+  return reply.code(429).send({ error: `Demasiados intentos. Intenta de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` });
+}
+
 export async function buildApp(
   prisma: PrismaClient,
   config: Pick<Config, "SESSION_SECRET" | "NODE_ENV"> & Partial<Pick<Config, "TRUST_PROXY">>,
@@ -139,11 +146,7 @@ export async function buildApp(
       const body = z.object({ username: z.string().min(1).max(64), password: z.string().min(1).max(MAX_PASSWORD_LENGTH) }).parse(req.body);
       const username = body.username.trim().toLowerCase();
       const wait = await throttle.retryAfter(username);
-      if (wait > 0) {
-        const minutes = Math.ceil(wait / 60_000);
-        reply.header("Retry-After", Math.ceil(wait / 1000));
-        return reply.code(429).send({ error: `Demasiados intentos. Intenta de nuevo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` });
-      }
+      if (wait > 0) return tooManyAttempts(reply, wait);
       const user = await prisma.user.findUnique({ where: { username } });
       const ok = await verifyPassword(body.password, user?.passwordHash ?? DUMMY_HASH);
       if (!user || !ok) {
@@ -186,6 +189,9 @@ export async function buildApp(
         .object({ current: z.string().min(1).max(MAX_PASSWORD_LENGTH), next: z.string().max(MAX_PASSWORD_LENGTH) })
         .parse(req.body);
       const user = await prisma.user.findUniqueOrThrow({ where: { id: s.uid } });
+      // El mismo bloqueo que al entrar: una sesión abierta no sirve para seguir probando la contraseña.
+      const wait = await throttle.retryAfter(user.username);
+      if (wait > 0) return tooManyAttempts(reply, wait);
       if (!(await verifyPassword(body.current, user.passwordHash))) {
         await throttle.fail(user.username);
         return reply.code(400).send({ error: "La contraseña actual no es correcta" });

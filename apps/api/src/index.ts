@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { loadWebhookConfig } from "./webhooks/config.js";
-import { registerWebhooks } from "./webhooks/routes.js";
+import { pruneInboundEvents, registerWebhooks } from "./webhooks/routes.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
 import { sendMorningDigests } from "./services/digest.js";
 import { dispatchDueReminders } from "./services/reminders.js";
@@ -47,7 +47,10 @@ const watchdog = new Watchdog(prisma, async (message) => {
 const watchdogTimer = setInterval(() => void watchdog.check().catch((e: unknown) => app.log.error(e)), 60_000);
 
 // Conservación de datos (Ley 1581): al arrancar y cada 6 horas se anonimizan los clientes cuyo plazo venció.
-const retention = () => void runRetention(prisma, new Date(), (m) => app.log.info(m)).catch((e: unknown) => app.log.error(e));
+const retention = () => {
+  void runRetention(prisma, new Date(), (m) => app.log.info(m)).catch((e: unknown) => app.log.error(e));
+  void pruneInboundEvents(prisma).catch((e: unknown) => app.log.error(e));
+};
 retention();
 const retentionTimer = setInterval(retention, 6 * 3_600_000);
 

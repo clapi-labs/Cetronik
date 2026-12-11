@@ -82,7 +82,9 @@ export default function VenderPage() {
         add(await api<Product>(`/store/products/by-code/${encodeURIComponent(value)}`));
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 404)) return setFlash({ ok: false, text: e instanceof Error ? e.message : "No se pudo buscar" });
-        const found = await api<Product[]>(`/store/products?q=${encodeURIComponent(value)}`).catch(() => []);
+        const found = await api<Product[]>(`/store/products?q=${encodeURIComponent(value)}`).catch(() => null);
+        // Si la búsqueda falló no se puede decir que el producto no existe (ni invitar a registrarlo otra vez).
+        if (!found) return setFlash({ ok: false, text: "No se pudo buscar. Inténtalo de nuevo." });
         if (found.length === 1) return add(found[0]);
         setResults(found.length ? found : null);
         setFlash(found.length ? null : { ok: false, text: `No hay productos con «${value}».`, register: value });

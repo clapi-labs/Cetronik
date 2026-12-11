@@ -59,7 +59,7 @@ A un handler solo llegan eventos que ya pasaron la firma, la validación de form
 | Tabla `InboundEvent` con índice único (`channel`, `externalId`). Telegram se deduplica por `update_id`; WhatsApp, por id de mensaje y por id+estado en los estados de entrega | ✅ |
 | Si el handler falla, el evento se borra de `InboundEvent` y se responde 500, así el reintento del proveedor sí se procesa | ✅ |
 | No se rechazan eventos por antigüedad. Meta reintenta hasta 7 días y Telegram guarda updates hasta 24 h, así que cortar por edad perdería mensajes legítimos tras una caída. La firma más la deduplicación cubren el reenvío | ✅ (decisión) |
-| Un trabajo periódico que borre de `InboundEvent` lo que tenga más de 30 días | ⬜ bot (con pg-boss) |
+| Un trabajo periódico que borre de `InboundEvent` lo que tenga más de 30 días | ✅ `pruneInboundEvents`, al arrancar y cada 6 horas |
 | Las operaciones de dinero del bot (abono, precio) son idempotentes por sí mismas: «fijar el abono en X», no «sumar X» | ✅ `setDeposit` fija el monto; la entrega pide confirmación antes de cobrar el saldo |
 
 ## 5. Validación de entradas (R14)

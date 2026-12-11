@@ -155,6 +155,15 @@ async function forget(prisma: PrismaClient, channel: MessageChannel, externalId:
   await prisma.inboundEvent.deleteMany({ where: { channel, externalId } });
 }
 
+/** Cuánto se recuerda un evento recibido: de sobra para los reintentos de Telegram y WhatsApp. */
+const INBOUND_KEEP_MS = 30 * 86_400_000;
+
+/** La tabla de eventos ya procesados solo sirve para descartar repetidos: lo viejo se borra. */
+export async function pruneInboundEvents(prisma: PrismaClient, now = new Date()): Promise<number> {
+  const { count } = await prisma.inboundEvent.deleteMany({ where: { receivedAt: { lt: new Date(now.getTime() - INBOUND_KEEP_MS) } } });
+  return count;
+}
+
 export async function registerWebhooks(
   app: FastifyInstance,
   prisma: PrismaClient,

@@ -111,7 +111,8 @@ export interface ConversationListItem {
 /** Bandeja: los chats que piden ayuda o están atendidos por una persona van primero; luego por recencia. */
 export async function listConversations(prisma: PrismaClient, tenantId: string): Promise<ConversationListItem[]> {
   const rows = await prisma.conversation.findMany({
-    where: { tenantId },
+    // Los chats de clientes cuyos datos se borraron quedan vacíos: no se muestran.
+    where: { tenantId, NOT: { phone: { startsWith: "anon:" } } },
     include: {
       customer: {
         select: {

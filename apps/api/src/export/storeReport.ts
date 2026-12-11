@@ -18,7 +18,7 @@ export interface StoreExport {
 export async function buildStoreExport(prisma: PrismaClient, tenantId: string, range: DashboardRange, now = new Date()): Promise<StoreExport> {
   const [report, sales, tenant] = await Promise.all([
     getStoreReport(prisma, tenantId, range),
-    listSales(prisma, tenantId, range),
+    listSales(prisma, tenantId, range, null),
     prisma.tenant.findUniqueOrThrow({ where: { id: tenantId }, select: { name: true } }),
   ]);
   return {

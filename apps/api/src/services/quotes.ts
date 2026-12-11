@@ -4,7 +4,7 @@ import { quoteMessage } from "../messages/templates.js";
 import { NotFoundError } from "../errors.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
-import { DomainError, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
+import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
 
 export interface SendQuoteInput {
   laborCost: number;
@@ -27,6 +27,7 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
   if (total <= 0) throw new DomainError("El total de la cotización debe ser mayor a cero");
 
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError("Orden no encontrada");
 
@@ -91,6 +92,7 @@ export class QuoteAnswerRejected extends DomainError {}
  */
 export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer, guard?: QuoteAnswerGuard): Promise<Order> {
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order || (guard && order.tenantId !== guard.tenantId)) throw new NotFoundError("Orden no encontrada");
     if (!isAwaitingQuoteAnswer(order.status)) throw new DomainError(`La orden ${order.code} no tiene una cotización pendiente`);

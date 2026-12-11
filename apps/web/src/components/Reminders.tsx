@@ -1,7 +1,7 @@
 "use client";
 import { CheckCheck, ChevronDown, CirclePause, Clock, Ellipsis, MessageSquare, Phone, Recycle, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { dateTime, todayBogota } from "@/lib/format";
 import type { ReminderItem, ReminderKind, ReminderNeed } from "@/lib/types";
@@ -26,7 +26,7 @@ const NEED: Record<ReminderNeed, { title: string; why: string }> = {
   RECYCLE: { title: "Confirmar reciclaje", why: "Pasaron 24 horas desde el último aviso y no lo han retirado." },
 };
 
-const MSG_STATUS: Record<string, string> = { QUEUED: "en cola", HELD: "retenido", SENT: "enviado", DELIVERED: "entregado", READ: "leído", FAILED: "no se pudo enviar" };
+const MSG_STATUS: Record<string, string> = { QUEUED: "en cola", HELD: "retenido", SENT: "enviado", DELIVERED: "entregado", READ: "leído", FAILED: "no se pudo enviar", CANCELLED: "no se envió" };
 
 const bogotaDay = (iso: string) => new Date(new Date(iso).getTime() - 5 * 3_600_000).toISOString().slice(0, 10);
 const timeOnly = (iso: string) => new Date(iso).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" });
@@ -73,6 +73,20 @@ export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderIte
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const more = useRef<HTMLDivElement>(null);
+
+  // El menú ⋯ se cierra con Esc o al tocar afuera, como los demás menús del portal.
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: PointerEvent) => !more.current?.contains(e.target as Node) && setMenu(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("pointerdown", away);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("pointerdown", away);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [menu]);
 
   async function act(action: "complete" | "snooze" | "dismiss" | "resolve", body?: unknown) {
     setBusy(true);
@@ -109,7 +123,7 @@ export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderIte
           </Link>
         )}
         {pending && (
-          <div className="rmd-more">
+          <div ref={more} className="rmd-more">
             <button className="btn small ghost icon-n" aria-label="Más opciones" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
               <Ellipsis size={18} aria-hidden />
             </button>

@@ -319,11 +319,14 @@ export async function voidSale(prisma: PrismaClient, tenantId: string, saleId: s
 
 const rangeBounds = (range: DashboardRange) => ({ gte: startOfBogotaDay(range.from), lt: new Date(startOfBogotaDay(range.to).getTime() + DAY_MS) });
 
-export async function listSales(prisma: PrismaClient, tenantId: string, range: DashboardRange) {
+/** Tope de la lista del portal; el archivo para el contador las pide todas (`limit: null`). */
+export const SALES_LIMIT = 1000;
+
+export async function listSales(prisma: PrismaClient, tenantId: string, range: DashboardRange, limit: number | null = SALES_LIMIT) {
   return prisma.productSale.findMany({
     where: { tenantId, soldAt: rangeBounds(range) },
     orderBy: [{ soldAt: "desc" }, { number: "desc" }],
-    take: 1000,
+    ...(limit === null ? {} : { take: limit }),
     include: { items: { orderBy: { id: "asc" } }, soldBy: WHO, voidedBy: WHO },
   });
 }

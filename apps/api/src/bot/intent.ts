@@ -1,4 +1,4 @@
-import { cleanText, parseDay, parseMoney, parseOrderCode } from "./parse.js";
+import { cleanText, parseDay, parseMoney, parseOrderCode, readPaid } from "./parse.js";
 
 /**
  * Lo que Daniel escribe, en lenguaje natural: "para el equipo A-11 la cotización es de 190000",
@@ -62,6 +62,20 @@ export function findOrderCodes(text: string): string[] {
   return codes;
 }
 
+/** El texto sin las menciones de ese equipo (para guardar el pie de una foto sin su propio código). */
+export function stripOrderCode(text: string, code: string): string {
+  return text.replace(CODE_RE, (m: string, letter: string, digits: string) => (parseOrderCode(`${letter}-${digits}`) === code ? " " : m));
+}
+
+/**
+ * ¿La acción está negada? "no está listo", "aún no se ha entregado", "falta terminarlo". Solo cuentan palabras
+ * auxiliares entre la negación y el verbo: "listo, no cobrar todavía" no niega que esté listo.
+ */
+const negated = (text: string, verbs: string) =>
+  // eslint-disable-next-line security/detect-non-literal-regexp -- los verbos son constantes de este archivo
+  new RegExp(`\\b(no|sin|falta|faltan)\\b(?: (?:esta|estan|quedo|quedaron|se|ha|han|he|hemos|lo|la|los|las|le|fue|sido|por|podido|alcanzo a))* (?:${verbs})`).test(text);
+const NOT_YET: LineResult = { error: "Entiendo que eso todavía no ha pasado, así que no cambio nada. Escríbeme cuando pase. Ej: A-11 listo" };
+
 /** Entiende una línea. Puede traer varios códigos si la acción no lleva datos ("A-11 y A-12 listos"). */
 export function parseInstruction(line: string, today: string): LineResult {
   const original = cleanText(line, 400);
@@ -77,7 +91,10 @@ export function parseInstruction(line: string, today: string): LineResult {
     codes.length > 1 ? { error: `Esa acción va de a un equipo por línea (veo ${codes.join(", ")}).` } : { instructions: [{ code: codes[0]!, intent }] };
   const plain = (intent: Intent): LineResult => ({ instructions: codes.map((code) => ({ code, intent })) });
 
+  // "todavía no aprobó" no es un rechazo: el cliente aún no ha respondido.
+  if (/\b(aun|todavia)\b/.test(text) && negated(text, "aprob|acept")) return NOT_YET;
   if (/\b(rechaz\w*|no acept\w*|no quiso|no aprob\w*|no la quiere)\b/.test(text)) return plain({ kind: "reject" });
+  if (negated(text, "aprob|acept")) return NOT_YET;
   if (/\b(aprob\w*|acept\w*|dio el visto|dijo que si)\b/.test(text)) return plain({ kind: "approve" });
 
   if (/cotiz|precio|valor|costo/.test(text) && !/abono/.test(text)) {
@@ -101,7 +118,7 @@ export function parseInstruction(line: string, today: string): LineResult {
   }
 
   if (/\babono\b/.test(text)) {
-    const paid = /\b(recibid\w*|pagad\w*|pago|cobrad\w*|ya lo dio)\b/.test(text) ? true : /\b(pendiente|falta|despues|no ha)\b/.test(text) ? false : undefined;
+    const paid = readPaid(text);
     const list = amounts(text);
     if (list.length > 1) return { error: "Veo varios montos en el abono. Escribe uno solo. Ej: A-11 abono 50 mil recibido" };
     if (list.length === 0 && paid === undefined) return { error: "¿De cuánto es el abono? Ej: A-11 abono 50 mil recibido" };
@@ -116,6 +133,7 @@ export function parseInstruction(line: string, today: string): LineResult {
     return day ? withData({ kind: "needed", day }) : { error: "No entendí la fecha. Ej: A-11 lo necesita para el viernes (hoy, mañana, 25/12)" };
   }
 
+  if (negated(text, "listo|lista|listos|listas|termin|reparad|arreglad|entreg|recog|retir")) return NOT_YET;
   const ready = /\b(listo|lista|listos|listas|termin\w*|reparad\w*|arreglad\w*)\b/.test(text);
   const deliver = /\b(entregad\w*|entregu\w*|se entrego|recogi\w*|retiro|retiraron)\b/.test(text);
   if (ready && deliver) return { error: "¿Quedó listo o ya se entregó? Escríbelo en mensajes separados." };

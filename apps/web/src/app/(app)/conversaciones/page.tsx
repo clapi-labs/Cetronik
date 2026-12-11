@@ -1,10 +1,11 @@
 "use client";
-import { ArrowLeft, Bot, Check, CheckCheck, Clock, Hand, Headset, MessagesSquare, Phone, SendHorizontal, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Ban, Bot, Check, CheckCheck, Clock, Hand, Headset, MessagesSquare, Phone, SendHorizontal, TriangleAlert } from "lucide-react";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import { phoneLabel, waLink } from "@/lib/format";
 import type { ChatMessage, ConversationItem, ThreadResponse } from "@/lib/types";
 import { useRouter } from "next/navigation";
+import { Spinner } from "@/components/ui";
 
 type Tab = "all" | "help" | "mine";
 const TABS: { key: Tab; label: string; empty: string }[] = [
@@ -39,6 +40,7 @@ function dayLabel(iso: string) {
 function StatusMark({ m }: { m: ChatMessage }) {
   if (m.role === "CUSTOMER") return null;
   if (m.status === "HELD") return <span className="meta wait"><Hand size={11} /> Retenido: atiendes tú</span>;
+  if (m.status === "CANCELLED") return <span className="meta wait"><Ban size={11} /> No se envió: ya no aplicaba</span>;
   if (m.status === "FAILED") return <span className="meta wait"><TriangleAlert size={11} /> No se pudo enviar</span>;
   if (m.status === "QUEUED") {
     const later = new Date(m.scheduledAt).getTime() - Date.now() > 60_000;
@@ -99,8 +101,8 @@ export default function ConversacionesPage() {
   const [tab, setTab] = useState<Tab>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [thread, setThread] = useState<ThreadResponse | null>(null);
-  const [older, setOlder] = useState<ChatMessage[]>([]);
-  const [hasOlder, setHasOlder] = useState(false);
+  // El error de una acción (enviar, intervenir) se muestra en el hilo: en el celular la lista está oculta.
+  const [actionError, setActionError] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -110,9 +112,9 @@ export default function ConversacionesPage() {
   selectedRef.current = selectedId;
 
   const fail = useCallback(
-    (e: unknown) => {
+    (e: unknown, show: (message: string) => void = setError) => {
       if (e instanceof ApiError && e.status === 401) router.replace("/login");
-      else setError(e instanceof Error ? e.message : "Ocurrió un error");
+      else show(e instanceof Error ? e.message : "Ocurrió un error");
     },
     [router],
   );
@@ -133,9 +135,12 @@ export default function ConversacionesPage() {
       try {
         const t = await api<ThreadResponse>(`/conversations/${id}`);
         if (selectedRef.current !== id) return;
-        setThread(t);
-        setHasOlder(t.hasOlder);
-        setOlder([]);
+        // El refresco solo trae los últimos mensajes: los anteriores que ya se habían cargado se conservan.
+        setThread((prev) => {
+          const first = t.messages[0];
+          const kept = prev && first ? prev.messages.filter((m) => m.createdAt < first.createdAt) : [];
+          return kept.length ? { ...t, messages: [...kept, ...t.messages], hasOlder: prev!.hasOlder } : t;
+        });
       } catch (e) {
         fail(e);
       }
@@ -144,14 +149,14 @@ export default function ConversacionesPage() {
   );
 
   async function loadOlder() {
-    const first = older[0] ?? thread?.messages[0];
+    const first = thread?.messages[0];
     if (!first || !selectedId) return;
     try {
       const t = await api<ThreadResponse>(`/conversations/${selectedId}?before=${encodeURIComponent(first.createdAt)}`);
-      setOlder((prev) => [...t.messages, ...prev]);
-      setHasOlder(t.hasOlder);
+      if (selectedRef.current !== selectedId) return;
+      setThread((prev) => prev && { ...prev, messages: [...t.messages, ...prev.messages], hasOlder: t.hasOlder });
     } catch (e) {
-      fail(e);
+      fail(e, setActionError);
     }
   }
 
@@ -177,7 +182,7 @@ export default function ConversacionesPage() {
     if (match) setSelectedId(match.id);
   }, [list]);
 
-  const messages = thread ? [...older, ...thread.messages] : [];
+  const messages = thread?.messages ?? [];
   // Baja al último mensaje solo cuando llega uno nuevo al final.
   useEffect(() => {
     const last = messages.at(-1)?.id ?? null;
@@ -195,7 +200,7 @@ export default function ConversacionesPage() {
   function open(id: string | null) {
     lastSeen.current = null;
     setThread(null);
-    setOlder([]);
+    setActionError(null);
     setText("");
     setSelectedId(id);
   }
@@ -208,11 +213,12 @@ export default function ConversacionesPage() {
     const patch =
       action === "pause" ? { botPaused: true } : action === "resume" ? { botPaused: false, needsHelp: false, escalationReason: null } : { needsHelp: false, escalationReason: null };
     setList((prev) => prev.map((c) => (c.id === selected.id ? { ...c, ...patch } : c)));
+    setActionError(null);
     try {
       await api(`/conversations/${selected.id}`, { method: "POST", body: JSON.stringify({ action }) });
       setNotice(action === "pause" ? "Atiendes tú este chat" : action === "resume" ? "Chat devuelto al sistema" : "Marcado como atendido");
     } catch (e) {
-      fail(e);
+      fail(e, setActionError);
     }
     void loadList();
     void loadThread(selected.id);
@@ -221,12 +227,13 @@ export default function ConversacionesPage() {
   async function send() {
     if (!selected || !text.trim() || sending) return;
     setSending(true);
+    setActionError(null);
     try {
       await api(`/conversations/${selected.id}/messages`, { method: "POST", body: JSON.stringify({ text }) });
       setText("");
       await Promise.all([loadThread(selected.id), loadList()]);
     } catch (e) {
-      fail(e);
+      fail(e, setActionError);
     } finally {
       setSending(false);
     }
@@ -247,6 +254,7 @@ export default function ConversacionesPage() {
           </div>
           <div className="chat-rows no-scrollbar">
             {error && <p className="error" style={{ margin: 12 }} role="alert">{error}</p>}
+            {!loaded && <Spinner />}
             {loaded && list.filter((c) => inTab(c, tab)).length === 0 && !error && (
               <div className="empty">
                 <MessagesSquare size={22} style={{ opacity: 0.6 }} />
@@ -330,7 +338,7 @@ export default function ConversacionesPage() {
               )}
 
               <div className="msgs no-scrollbar">
-                {hasOlder && <button className="more" onClick={() => void loadOlder()}>Cargar anteriores</button>}
+                {thread?.hasOlder && <button className="more" onClick={() => void loadOlder()}>Cargar anteriores</button>}
                 {!thread && <p className="chat-empty">Cargando…</p>}
                 {messages.map((m, i) => (
                   <Fragment key={m.id}>
@@ -340,6 +348,8 @@ export default function ConversacionesPage() {
                 ))}
                 <div ref={bottom} />
               </div>
+
+              {actionError && <p className="error" role="alert" style={{ margin: "0 12px 8px" }}>{actionError}</p>}
 
               {selected.botPaused ? (
                 <div>

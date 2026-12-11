@@ -7,7 +7,7 @@ Sistema de gestión de reparaciones para el taller de Daniel Moncada. Daniel tra
 ## Telegram y portal: quién hace qué
 
 - **Telegram** (Daniel) se usa solo para **registrar equipos** y **pasar las etapas**.
-- **Negociar no existe como opción del cliente.** Si por WhatsApp el cliente quiere negociar o escribe algo que el sistema no entiende, el chat se marca **«Necesita tu ayuda»** (contador en la pestaña Chats del portal) y los avisos automáticos de ese cliente quedan retenidos hasta que Daniel lo atienda, escriba y lo devuelva al sistema.
+- **Negociar no existe como opción del cliente.** Si por WhatsApp el cliente quiere negociar o escribe algo que el sistema no entiende, el chat se marca **«Necesita tu ayuda»** (contador en la pestaña Chats del portal) y los avisos automáticos de ese cliente quedan retenidos hasta que Daniel lo atienda, escriba y lo devuelva al sistema. Un recordatorio que seguía retenido o en cola cuando el equipo cambia de etapa (el cliente respondió, ya lo recogió) se descarta y no sale.
 
 ## Flujo
 
@@ -37,7 +37,7 @@ Reglas transversales:
 
 Código en `apps/api/src/bot/`. Es **solo para registrar equipos y pasar sus etapas**: no muestra listados ni consultas (eso es el portal) y **no usa botones**. Solo atiende los chats de `Tenant.telegramChatIds`; llega por el webhook ya verificado (ver [WEBHOOKS_SECURITY.md](WEBHOOKS_SECURITY.md)) y usa los mismos servicios que el portal, así que las reglas de negocio no se duplican.
 
-**Siempre con confirmación.** Daniel escribe lo que pasó, el bot responde con lo que va a hacer («nada cambia hasta que confirmes») y Daniel contesta **sí** o **no**. Solo con el «sí» se ejecuta y se programa el aviso de WhatsApp al cliente. Las acciones sin confirmar caducan a los 30 minutos.
+**Siempre con confirmación.** Daniel escribe lo que pasó, el bot responde con lo que va a hacer («nada cambia hasta que confirmes») y Daniel contesta **sí** o **no**. Solo con el «sí» se ejecuta y se programa el aviso de WhatsApp al cliente. Si lo escrito dice que algo todavía no ha pasado («no está listo», «no ha aprobado»), no cambia nada y lo dice; «no ha pagado» deja el abono pendiente. Si la ejecución falla por un problema del sistema, la acción vuelve a quedar pendiente. Las acciones sin confirmar caducan a los 30 minutos.
 
 | Daniel escribe | Qué hace al confirmar |
 |---|---|

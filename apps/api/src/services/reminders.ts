@@ -3,7 +3,7 @@ import { isWithinBusinessHours, nextBusinessWindow } from "../domain/businessHou
 import { DomainError, NotFoundError } from "../errors.js";
 import { pickupFinalMessage, pickupReminderMessage, quoteReminderMessage, type BuiltMessage, type MessageContext } from "../messages/templates.js";
 import { queueCustomerNotice } from "./conversations.js";
-import { transition } from "./orders.js";
+import { lockOrder, transition } from "./orders.js";
 
 /**
  * Recordatorios al cliente. El sistema los programa (cotización sin respuesta, retiro a 30 y 60 días) y, al vencer en
@@ -315,6 +315,8 @@ export async function completeReminder(prisma: PrismaClient, tenantId: string, i
     const r = await pendingOrThrow(tx, tenantId, id);
     if (r.kind !== "AUTO_RECYCLE") throw new DomainError("Este recordatorio lo envía el sistema");
     if (r.dueAt > now) throw new DomainError("Todavía no se cumple el plazo del aviso final");
+    // Mismo orden de bloqueo que cualquier cambio de etapa (equipo y luego recordatorios): así no se traban entre sí.
+    await lockOrder(tx, r.orderId);
     const closed = await tx.reminder.updateMany({
       where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } },
       data: { sentAt: now },

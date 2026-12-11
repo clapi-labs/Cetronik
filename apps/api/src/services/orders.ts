@@ -2,6 +2,7 @@ import type { Order, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
 import { nextAvailableCode } from "../domain/orderCode.js";
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
+import { nextBusinessWindow } from "../domain/businessHours.js";
 import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
 import { DomainError, NotFoundError } from "../errors.js";
 import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from "../messages/templates.js";
@@ -110,6 +111,7 @@ export async function setDeposit(
   change: { amount?: number; paid?: boolean },
 ): Promise<Order> {
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
     const order = await getOrThrow(tx, orderId);
     if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada; el abono no se puede cambiar`);
     const amount = change.amount ?? order.depositAmount;
@@ -175,6 +177,7 @@ const clean = (v: string | null | undefined): string | null => (v == null ? null
  */
 export async function updateOrder(prisma: PrismaClient, orderId: string, input: UpdateOrderInput, actorId?: string): Promise<Order> {
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { customer: true } });
     if (!order) throw new NotFoundError("Orden no encontrada");
     if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada; no se puede editar`);
@@ -244,6 +247,13 @@ export async function updateOrder(prisma: PrismaClient, orderId: string, input: 
         where: { orderId, direction: "OUT", status: { in: ["QUEUED", "HELD"] } },
         data: { conversationId: conversation.id },
       });
+      // Si nadie está atendiendo el chat nuevo, lo retenido en el anterior ya no tiene quién lo libere.
+      if (!conversation.botPaused) {
+        await tx.message.updateMany({
+          where: { orderId, direction: "OUT", status: "HELD" },
+          data: { status: "QUEUED", scheduledAt: nextBusinessWindow(new Date()) },
+        });
+      }
     }
     await tx.orderEvent.create({ data: { orderId, type: "EDITED", note: `Se corrigió: ${changed.join(", ")}`, actorId } });
     return updated;
@@ -257,6 +267,7 @@ export async function setNeededBy(prisma: PrismaClient, orderId: string, day: st
     if (bad) throw new DomainError(bad);
   }
   return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new NotFoundError("Orden no encontrada");
     if (!isActive(order.status)) throw new DomainError(`La orden ${order.code} ya está cerrada`);
@@ -288,6 +299,15 @@ export async function changeStatus(
   return prisma.$transaction((tx) => transition(tx, orderId, to, opts));
 }
 
+/**
+ * Bloquea el equipo hasta que termine la transacción: dos acciones a la vez (un doble toque, el portal y Telegram) se
+ * aplican una tras otra y la segunda ve lo que dejó la primera. Sin esto podían cobrar o avisar dos veces.
+ * «NO KEY» no estorba a los registros que solo apuntan al equipo (mensajes, historial).
+ */
+export async function lockOrder(tx: Tx, orderId: string) {
+  await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR NO KEY UPDATE`;
+}
+
 async function getOrThrow(tx: Tx, orderId: string): Promise<Order> {
   const order = await tx.order.findUnique({ where: { id: orderId } });
   if (!order) throw new NotFoundError("Orden no encontrada");
@@ -295,6 +315,7 @@ async function getOrThrow(tx: Tx, orderId: string): Promise<Order> {
 }
 
 export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts: ChangeStatusOptions = {}): Promise<Order> {
+  await lockOrder(tx, orderId);
   const order = await getOrThrow(tx, orderId);
   const from = order.status;
   if (!canTransition(from, to)) {
@@ -337,14 +358,18 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
   }
 
   // Al salir de la espera de cotización se cancelan sus recordatorios; lo mismo con los de retiro al cerrar.
-  if (from === "QUOTE_SENT") await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
+  if (from === "QUOTE_SENT") {
+    await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
+    await withdrawReminderNotices(tx, orderId, ["QUOTE_DAILY"]);
+  }
   if (isAwaitingPickup(to)) {
     await tx.reminder.createMany({
       data: pickupReminders(now).map((r) => ({ orderId, kind: r.kind, dueAt: r.at })),
     });
   }
-  if (!isActive(to) || !isAwaitingPickup(to)) {
-    if (isAwaitingPickup(from)) await cancelReminders(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
+  if (isAwaitingPickup(from) && !isAwaitingPickup(to)) {
+    await cancelReminders(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
+    await withdrawReminderNotices(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D"]);
   }
   return updated;
 }
@@ -354,6 +379,20 @@ export async function cancelReminders(tx: Tx, orderId: string, kinds: ReminderKi
     where: { orderId, kind: { in: kinds }, sentAt: null, cancelledAt: null },
     data: { cancelledAt: new Date() },
   });
+}
+
+/**
+ * Un recordatorio puede haberse puesto en cola (o retenido) y no haber salido todavía. Si el equipo ya cambió de etapa,
+ * ese aviso no se envía: ni «pasa a recogerlo» a quien ya lo recogió, ni al devolver un chat al sistema.
+ */
+async function withdrawReminderNotices(tx: Tx, orderId: string, kinds: ReminderKind[]) {
+  const waiting = await tx.reminder.findMany({
+    where: { orderId, kind: { in: kinds }, resolvedAt: null, message: { status: { in: ["QUEUED", "HELD"] } } },
+    select: { id: true, messageId: true },
+  });
+  if (!waiting.length) return;
+  await tx.message.updateMany({ where: { id: { in: waiting.map((r) => r.messageId!) } }, data: { status: "CANCELLED" } });
+  await tx.reminder.updateMany({ where: { id: { in: waiting.map((r) => r.id) } }, data: { sentAt: null, cancelledAt: new Date() } });
 }
 
 export async function scheduleQuoteReminders(tx: Tx, orderId: string, sentAt: Date) {

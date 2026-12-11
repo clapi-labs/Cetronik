@@ -59,7 +59,7 @@ En la plantilla de recepción (#4), al final:
 - *Consultas:* se responden en máximo **10 días hábiles**. Si no es posible, se le informa el motivo y se responde en máximo **5 días hábiles** más.
 - *Reclamos* (corrección, supresión, revocatoria o incumplimiento): se responden en máximo **15 días hábiles**, prorrogables **8 días hábiles** informando el motivo. Si al reclamo le falta información, se le pide dentro de los 5 días siguientes; si en 2 meses no la envía, se entiende que desistió.
 
-**Conservación.** Los datos personales se conservan mientras haya un equipo en el taller y hasta **24 meses** después de entregado o reciclado el último. Después se anonimizan: se borran nombre, celulares, mensajes y fotos, y se conservan solo los valores contables sin datos que identifiquen a la persona.
+**Conservación.** Los datos personales se conservan mientras haya un equipo en el taller y hasta **24 meses** después de entregado o reciclado el último. Después se anonimizan: se borran nombre, celulares, mensajes y fotos, y se conservan solo los valores contables sin datos que identifiquen a la persona. Si otro cliente vigente usa el mismo celular (una familia), su chat no se borra: se eliminan solo los mensajes sobre los equipos de quien se anonimiza, y la consulta de datos tampoco entrega los mensajes de la otra persona.
 
 **Vigencia.** Esta política rige desde [fecha]. Los cambios importantes se informan por WhatsApp o en el local antes de aplicarlos.
 

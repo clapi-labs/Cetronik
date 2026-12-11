@@ -1,6 +1,6 @@
 import { normalizeColombianMobile } from "../domain/phone.js";
 import { validateNeededBy } from "../domain/urgency.js";
-import { cleanText, isSkip, parseDay, parseMoney, parseYesNo, splitNameAndPhone } from "./parse.js";
+import { cleanText, isSkip, parseDay, parseMoney, parseYesNo, readPaid, splitNameAndPhone } from "./parse.js";
 
 /**
  * Registro de un equipo en UN solo mensaje (plantilla). Sin estado: cada mensaje se basta solo, así Daniel
@@ -153,11 +153,12 @@ export function validateRecord(raw: RawRecord, today: string): { value?: ParsedR
   let depositPaid: boolean | undefined;
   if (!blank(raw.deposit)) {
     const text = norm(raw.deposit ?? "");
-    const paid = /\b(recibido|pagado|pago|cobrado)\b/.test(text);
-    const pending = /\b(pendiente|falta|despues)\b/.test(text);
-    const amount = parseMoney((raw.deposit ?? "").replace(/recibid[oa]|pagad[oa]|pend\w*|cobrad[oa]|despu[eé]s/gi, " "));
+    const paid = readPaid(text);
+    // Lo que queda al quitar las palabras sobre el pago es el monto.
+    const words = /\b(recib\w*|pag\w*|cobr\w*|pend\w*|despues|falta|no|sin|aun|todavia|ya|se|ha|han|lo|la|le|me|he|el|de|por|esta|fue)\b/g;
+    const amount = parseMoney((raw.deposit ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(words, " "));
     if (!amount) errors.push("Abono: no entendí el monto (ej. 50 mil recibido)");
-    else if (paid === pending) errors.push("Abono: di si está «recibido» o «pendiente» (ej. 50 mil recibido)");
+    else if (paid === undefined) errors.push("Abono: di si está «recibido» o «pendiente» (ej. 50 mil recibido)");
     else {
       depositAmount = amount;
       depositPaid = paid;

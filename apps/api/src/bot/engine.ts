@@ -11,7 +11,7 @@ import { addPhoto, MAX_PHOTO_BYTES, orderOfAlbum } from "../services/photos.js";
 import { answerQuote, sendQuote } from "../services/quotes.js";
 import type { TelegramMessage } from "../webhooks/routes.js";
 import { dayText, prettyPhone, STATUS_LABEL } from "./format.js";
-import { findOrderCodes, instructionLines, parseInstruction, type Instruction } from "./intent.js";
+import { findOrderCodes, instructionLines, parseInstruction, stripOrderCode, type Instruction } from "./intent.js";
 import { cleanText, parseOrderCode } from "./parse.js";
 import { looksLikeTemplate, parseTemplate, TEMPLATE, TEMPLATE_HELP, validateRecord, type ParsedRegistration } from "./template.js";
 import type { TelegramApi } from "./telegram.js";
@@ -84,6 +84,7 @@ interface PendingRow {
   code: string | null;
   kind: string;
   payload: Payload;
+  createdAt: Date;
 }
 
 async function savePending(env: Env, rows: { code: string | null; kind: string; payload: Payload }[]) {
@@ -93,11 +94,17 @@ async function savePending(env: Env, rows: { code: string | null; kind: string; 
   });
 }
 
+async function restorePending(env: Env, r: PendingRow) {
+  await env.prisma.botPending.create({
+    data: { id: r.id, tenantId: env.tenantId, chatId: env.chatId, batchId: r.batchId, position: r.position, code: r.code, kind: r.kind, payload: r.payload as Prisma.InputJsonValue, createdAt: r.createdAt },
+  });
+}
+
 async function pendings(env: Env): Promise<PendingRow[]> {
   const cutoff = new Date(nowOf(env).getTime() - PENDING_TTL_MS);
   await env.prisma.botPending.deleteMany({ where: { tenantId: env.tenantId, chatId: env.chatId, createdAt: { lt: cutoff } } });
   const rows = await env.prisma.botPending.findMany({ where: { tenantId: env.tenantId, chatId: env.chatId }, orderBy: [{ createdAt: "desc" }, { position: "asc" }] });
-  return rows.map((r) => ({ id: r.id, batchId: r.batchId, position: r.position, code: r.code, kind: r.kind, payload: r.payload as Payload }));
+  return rows.map((r) => ({ id: r.id, batchId: r.batchId, position: r.position, code: r.code, kind: r.kind, payload: r.payload as Payload, createdAt: r.createdAt }));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -357,7 +364,13 @@ async function handleConfirmation(env: Env, c: { yes: boolean; code: string | nu
     try {
       lines.push(await execute(env, row));
     } catch (e) {
-      if (!(e instanceof DomainError)) throw e;
+      if (!(e instanceof DomainError)) {
+        // Fallo del sistema (base caída, red): la acción vuelve a quedar pendiente y las que siguen no se tocan.
+        env.log?.(`No se pudo ejecutar una acción confirmada: ${(e as Error).message}`);
+        await restorePending(env, row);
+        lines.push(`⚠️ ${row.code ?? "Registro"}: no pude completarlo por un problema del sistema. Revisa en el portal y, si no quedó, vuelve a responder SÍ en un momento.`);
+        break;
+      }
       lines.push(`⚠️ ${row.code ?? "Registro"}: ${e.message}`);
     }
   }
@@ -392,7 +405,7 @@ async function savePhoto(env: Env, msg: TelegramMessage, o: OrderRow, caption: s
     env.log?.(`No se pudo descargar la foto de Telegram: ${(e as Error).message}`);
     return say(env, "No pude descargar la foto. Envíala de nuevo.");
   }
-  const note = cleanText(caption.replace(/\b[a-z]\s?-?\s?\d{1,2}\b/gi, " "), 200);
+  const note = cleanText(stripOrderCode(caption, o.code), 200);
   const { duplicate, total } = await addPhoto(env.prisma, env.tenantId, o.id, { bytes, source: "TELEGRAM", caption: note || null, groupId: msg.mediaGroupId ?? null });
   return say(env, duplicate ? `Esa foto ya estaba guardada en ${o.code}. (${total} ${total === 1 ? "foto" : "fotos"})` : `📷 Foto guardada en ${o.code} · ${name(o)} (${total} ${total === 1 ? "foto" : "fotos"}).`);
 }
