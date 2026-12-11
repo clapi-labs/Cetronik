@@ -54,9 +54,10 @@
     "semantic_hash": "036feef3aae82c752ffe20b08cabb3c1"
   },
   "README.md": {
-    "mtime": 1796852319.6250095,
-    "ast_hash": "9deb972f7ab951150461b1dc188084e6",
-    "semantic_hash": ""
+    "mtime": 1796870972.0029504,
+    "seen": 1797016114.8698668,
+    "ast_hash": "46594b4c8532c72eee98795c7310d224",
+    "semantic_hash": "46594b4c8532c72eee98795c7310d224"
   },
   "docker-compose.yml": {
     "mtime": 1796274363.0431395,
@@ -64,9 +65,10 @@
     "semantic_hash": "6b5b70f9bff885bd584092b095a5b530"
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1796951228.5367012,
-    "ast_hash": "870104edeae821f919364b22311558e7",
-    "semantic_hash": "870104edeae821f919364b22311558e7"
+    "mtime": 1797015627.8863714,
+    "seen": 1797016114.8698668,
+    "ast_hash": "897a69066f4d7f0b6ffa0b1a597479f5",
+    "semantic_hash": "897a69066f4d7f0b6ffa0b1a597479f5"
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
     "mtime": 1796244214.4432926,
@@ -483,9 +485,10 @@
     "semantic_hash": "b6d4ae4907bee2b063770d1c099dda03"
   },
   "docs/THREAT_MODEL.md": {
-    "mtime": 1796806517.528421,
-    "ast_hash": "b8185ccae98038232abb4cd2b4a0946f",
-    "semantic_hash": "b8185ccae98038232abb4cd2b4a0946f"
+    "mtime": 1797015627.9093711,
+    "seen": 1797016114.8698668,
+    "ast_hash": "8e98e036960ad4402330893a310a7fc3",
+    "semantic_hash": "8e98e036960ad4402330893a310a7fc3"
   },
   "docs/WEBHOOKS_SECURITY.md": {
     "mtime": 1796951228.5296948,
@@ -631,16 +634,16 @@
     "semantic_hash": "3ecff45961c2ad75b71956590169f7bd"
   },
   "apps/api/src/photos.test.ts": {
-    "mtime": 1796844700.107891,
-    "seen": 1796957746.666509,
-    "ast_hash": "ca0bbd2404f64fce78cda8f313950322",
-    "semantic_hash": "ca0bbd2404f64fce78cda8f313950322"
+    "mtime": 1797015766.8273163,
+    "seen": 1797016114.8588676,
+    "ast_hash": "a59bf5910bcd82cdf62d0aa674f565f8",
+    "semantic_hash": "a59bf5910bcd82cdf62d0aa674f565f8"
   },
   "apps/api/src/services/photos.ts": {
-    "mtime": 1796956690.48445,
-    "seen": 1796957746.666509,
-    "ast_hash": "caff2550722ee72dd65fed4ede799034",
-    "semantic_hash": "caff2550722ee72dd65fed4ede799034"
+    "mtime": 1797015627.85937,
+    "seen": 1797016114.8608685,
+    "ast_hash": "27691f15c01f7e7b0294e20e88d69932",
+    "semantic_hash": "27691f15c01f7e7b0294e20e88d69932"
   },
   "apps/api/prisma/migrations/20261203080000_photo_album/migration.sql": {
     "mtime": 1796316162.326205,
@@ -813,10 +816,10 @@
     "semantic_hash": "03aa2159d44bc84b81e44bcb72cafcf5"
   },
   "docs/ops/FOTOS.md": {
-    "mtime": 1796956803.061886,
-    "seen": 1796957746.666509,
-    "ast_hash": "c211532351e143ec3d89fe53daf0faa6",
-    "semantic_hash": "c211532351e143ec3d89fe53daf0faa6"
+    "mtime": 1797015627.932372,
+    "seen": 1797016114.8698668,
+    "ast_hash": "166b6cccc463d9d3e7422c22dbf38912",
+    "semantic_hash": "166b6cccc463d9d3e7422c22dbf38912"
   },
   "docs/ops/MONITOREO.md": {
     "mtime": 1796791354.2034233,
@@ -986,9 +989,10 @@
     "semantic_hash": "4792137a0f9fa406d950eeb2ce5d939d"
   },
   "docs/ALMACEN.md": {
-    "mtime": 1796806170.753632,
-    "ast_hash": "5bce456b10e69b8c2d9a8b885d8191bd",
-    "semantic_hash": ""
+    "mtime": 1796874651.6354513,
+    "seen": 1797016114.8698668,
+    "ast_hash": "baa521b8df88e1c57b95a946838934c3",
+    "semantic_hash": "baa521b8df88e1c57b95a946838934c3"
   },
   "apps/api/tsconfig.build.json": {
     "mtime": 1796851795.4243102,
