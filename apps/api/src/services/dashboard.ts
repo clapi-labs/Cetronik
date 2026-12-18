@@ -23,6 +23,15 @@ export interface Dashboard {
   income: { total: number; deposits: number; balances: number };
   expenses: { total: number; byCategory: { category: string; total: number }[] };
   profit: number;
+  /** Ganancia real de los equipos que se terminaron en el periodo: precio acordado menos lo gastado en cada uno (repuestos y demás). */
+  repairs: {
+    price: number;
+    costs: number;
+    profit: number;
+    /** Reparados sin ningún costo anotado: su ganancia puede estar inflada. */
+    withoutCosts: number;
+    items: { id: string; code: string; deviceType: string; brand: string | null; price: number; costs: number; profit: number; returned: boolean }[];
+  };
   repaired: { count: number; byType: { type: string; count: number }[] };
   returned: { count: number };
   delivered: { count: number };
@@ -46,7 +55,7 @@ export async function getDashboard(prisma: PrismaClient, tenantId: string, range
     prisma.expense.findMany({ where: { tenantId, spentAt: { gte: start, lt: end } }, select: { amount: true, category: true, spentAt: true } }),
     prisma.order.findMany({
       where: { tenantId, finishedAt: { gte: start, lt: end } },
-      select: { id: true, deviceType: true, receivedAt: true, finishedAt: true },
+      select: { id: true, code: true, deviceType: true, brand: true, finalPrice: true, receivedAt: true, finishedAt: true },
     }),
     prisma.order.count({ where: { tenantId, receivedAt: { gte: start, lt: end } } }),
     prisma.order.count({ where: { tenantId, deliveredAt: { gte: start, lt: end } } }),
@@ -74,6 +83,27 @@ export async function getDashboard(prisma: PrismaClient, tenantId: string, range
   const byType = new Map<string, number>();
   for (const o of repairedOrders) byType.set(o.deviceType, (byType.get(o.deviceType) ?? 0) + 1);
 
+  // Lo gastado en cada equipo (en cualquier fecha: un repuesto comprado después igual es de ese equipo).
+  const orderCosts = new Map<string, number>();
+  for (const e of await prisma.expense.findMany({ where: { tenantId, orderId: { in: finished.map((o) => o.id) } }, select: { orderId: true, amount: true } })) {
+    orderCosts.set(e.orderId!, (orderCosts.get(e.orderId!) ?? 0) + e.amount);
+  }
+  const repairItems = finished
+    .map((o) => {
+      const returned = wasReturned.has(o.id);
+      const price = returned ? 0 : (o.finalPrice ?? 0);
+      const costs = orderCosts.get(o.id) ?? 0;
+      return { id: o.id, code: o.code, deviceType: o.deviceType, brand: o.brand, price, costs, profit: price - costs, returned, at: o.finishedAt!.getTime() };
+    })
+    .sort((a, b) => b.at - a.at);
+  const repairs = {
+    price: sum(repairItems.map((i) => i.price)),
+    costs: sum(repairItems.map((i) => i.costs)),
+    profit: sum(repairItems.map((i) => i.profit)),
+    withoutCosts: repairItems.filter((i) => !i.returned && i.costs === 0).length,
+    items: repairItems.slice(0, 100).map(({ at: _at, ...i }) => i),
+  };
+
   const days = repairedOrders.map((o) => (o.finishedAt!.getTime() - o.receivedAt.getTime()) / DAY_MS);
 
   const byStatus: Record<string, number> = {};
@@ -94,6 +124,7 @@ export async function getDashboard(prisma: PrismaClient, tenantId: string, range
       byCategory: [...byCategory].map(([category, total]) => ({ category, total })).sort((a, b) => b.total - a.total),
     },
     profit: deposits + balances - expenseTotal,
+    repairs,
     repaired: {
       count: repairedOrders.length,
       byType: [...byType].map(([type, count]) => ({ type, count })).sort((a, b) => b.count - a.count),

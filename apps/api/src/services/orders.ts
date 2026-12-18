@@ -1,11 +1,11 @@
 import type { Order, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
 import { nextAvailableCode } from "../domain/orderCode.js";
-import { normalizeColombianMobile } from "../domain/phone.js";
+import { normalizePhone } from "../domain/phone.js";
 import { canTransition, isActive, isAwaitingPickup, type OrderStatus } from "../domain/orderStatus.js";
 import { nextBusinessWindow } from "../domain/businessHours.js";
 import { pickupReminders, quoteReminderTimes } from "../domain/reminders.js";
 import { DomainError, NotFoundError } from "../errors.js";
-import { deliveredMessage, readyMessage, receptionMessage, returnMessage } from "../messages/templates.js";
+import { deliveredMessage, readyMessage, receptionMessage, receptionPriceMessage, returnMessage } from "../messages/templates.js";
 import { validateNeededBy } from "../domain/urgency.js";
 import { bogotaDay } from "./dashboard.js";
 import { queueCustomerNotice } from "./conversations.js";
@@ -24,21 +24,30 @@ export interface CreateOrderInput {
   deposit?: { amount: number; paid: boolean };
   /** Urgencia: día límite (AAAA-MM-DD, hora de Colombia). "Para hoy" = la fecha de hoy. */
   neededBy?: string | null;
-  /** Autorización de datos (Ley 1581). El bot DEBE enviarla al registrar un cliente nuevo; ver docs/PRIVACIDAD.md. */
+  /** Autorización de datos (Ley 1581), si se quiere dejar constancia; el portal ya no la pide. Ver docs/PRIVACIDAD.md. */
   consent?: ConsentInput;
+  /** Precio que se le da al cliente al recibir el equipo. `accepted`: ya dijo que sí (pasa directo a reparación); si no, queda como cotización esperando su respuesta. */
+  price?: { total: number; accepted: boolean };
+  /** Quién lo registró desde el portal (queda en el historial del equipo). */
+  actorId?: string;
 }
+
+const BAD_PHONE = "Celular inválido: 10 dígitos si es de Colombia, o con el código del país (+34…) si es de otro país";
 
 /** Algo que debe guardarse junto con el cambio o no guardarse (el bot consume así su «pendiente»). */
 export type Claim = (tx: Prisma.TransactionClient) => Promise<void>;
 
 /** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
 export async function createOrder(prisma: PrismaClient, input: CreateOrderInput, claim?: Claim): Promise<Order> {
-  const phone = normalizeColombianMobile(input.customer.phone);
-  if (!phone) throw new DomainError("Celular inválido: debe ser un celular colombiano de 10 dígitos");
+  const phone = normalizePhone(input.customer.phone);
+  if (!phone) throw new DomainError(BAD_PHONE);
   const fullName = input.customer.fullName.trim().replace(/\s+/g, " ");
-  if (fullName.split(" ").length < 2) throw new DomainError("Se necesita el nombre completo del cliente");
+  if (!fullName) throw new DomainError("Se necesita el nombre del cliente");
   if (!input.device.type.trim() || !input.device.fault.trim()) {
     throw new DomainError("El tipo de equipo y la falla son obligatorios");
+  }
+  if (input.price && (!Number.isInteger(input.price.total) || input.price.total <= 0)) {
+    throw new DomainError("El precio debe ser un monto entero mayor a cero (COP)");
   }
   if (input.deposit && (!Number.isInteger(input.deposit.amount) || input.deposit.amount <= 0)) {
     throw new DomainError("El abono debe ser un monto entero mayor a cero (COP)");
@@ -83,7 +92,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput,
         accessories: input.device.accessories?.trim() || null,
         deliveredByName: input.deliveredBy?.name.trim() || null,
         deliveredByPhone: input.deliveredBy?.phone
-          ? (normalizeColombianMobile(input.deliveredBy.phone) ?? input.deliveredBy.phone)
+          ? (normalizePhone(input.deliveredBy.phone) ?? input.deliveredBy.phone)
           : null,
         neededBy: input.neededBy ? new Date(`${input.neededBy}T00:00:00Z`) : null,
         depositAmount: input.deposit?.amount ?? null,
@@ -92,19 +101,34 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput,
       },
     });
     await tx.orderEvent.create({
-      data: { orderId: order.id, type: "CREATED", toStatus: "RECEIVED", note: `Equipo registrado con código ${code}` },
+      data: { orderId: order.id, type: "CREATED", toStatus: "RECEIVED", note: `Equipo registrado con código ${code}`, actorId: input.actorId },
     });
     if (input.deposit?.paid) {
       await tx.payment.create({ data: { orderId: order.id, kind: "DEPOSIT", amount: input.deposit.amount } });
+    }
+    const ctx = { customerName: fullName, code, deviceType: order.deviceType, brand: order.brand };
+    if (input.price) {
+      // El precio se habló en el local: queda como la cotización v1 (por dentro, todo como mano de obra).
+      const { total, accepted } = input.price;
+      const quote = await tx.quote.create({
+        data: { orderId: order.id, version: 1, laborCost: total, partsCost: 0, total, status: accepted ? "APPROVED" : "SENT", answeredAt: accepted ? new Date() : null },
+      });
+      if (accepted) {
+        await tx.order.update({ where: { id: order.id }, data: { finalPrice: total } });
+        await transition(tx, order.id, "IN_REPAIR", { note: `Precio acordado al recibir: ${total} COP`, actorId: input.actorId });
+      } else {
+        await transition(tx, order.id, "QUOTE_SENT", { note: `Cotización v1 al recibir: ${total} COP`, actorId: input.actorId });
+        await scheduleQuoteReminders(tx, order.id, quote.sentAt);
+      }
     }
     await queueCustomerNotice(tx, {
       tenantId: input.tenantId,
       customerId: customer.id,
       phone,
       orderId: order.id,
-      message: receptionMessage({ customerName: fullName, code, deviceType: order.deviceType, brand: order.brand }),
+      message: input.price ? receptionPriceMessage(ctx, input.price) : receptionMessage(ctx),
     });
-    return order;
+    return tx.order.findUniqueOrThrow({ where: { id: order.id } });
   });
 }
 
@@ -113,6 +137,7 @@ export async function setDeposit(
   prisma: PrismaClient,
   orderId: string,
   change: { amount?: number; paid?: boolean },
+  actorId?: string,
 ): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     await lockOrder(tx, orderId);
@@ -142,9 +167,36 @@ export async function setDeposit(
       await tx.payment.deleteMany({ where: { orderId, kind: "DEPOSIT" } });
     }
     await tx.orderEvent.create({
-      data: { orderId, type: "DEPOSIT_CHANGE", note: `Abono ${amount} COP: ${paid ? "recibido" : "pendiente"}` },
+      data: { orderId, type: "DEPOSIT_CHANGE", note: `Abono ${amount} COP: ${paid ? "recibido" : "pendiente"}`, actorId },
     });
     return updated;
+  });
+}
+
+/**
+ * La reparación ya se pagó antes: se salta la cotización. El equipo pasa directo a reparación con ese valor como precio
+ * acordado y el pago registrado, así al entregar no queda saldo. No se le avisa al cliente.
+ * Sirve desde la revisión o con una cotización enviada que ya no aplica (queda reemplazada).
+ */
+export async function markPaidInAdvance(prisma: PrismaClient, orderId: string, input: { amount: number; actorId?: string }): Promise<Order> {
+  if (!Number.isInteger(input.amount) || input.amount <= 0) throw new DomainError("El valor pagado debe ser un monto entero mayor a cero (COP)");
+  return prisma.$transaction(async (tx) => {
+    await lockOrder(tx, orderId);
+    const order = await getOrThrow(tx, orderId);
+    if (order.status !== "RECEIVED" && order.status !== "QUOTE_SENT") {
+      throw new DomainError(`La orden ${order.code} ya pasó de la etapa de cotización`);
+    }
+    const paid = (await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } }))._sum.amount ?? 0;
+    if (paid > input.amount) throw new DomainError(`Ya hay ${paid} COP cobrados, más que el valor indicado (${input.amount})`);
+    // Un abono que seguía pendiente queda cubierto por este pago.
+    const pendingDeposit = order.depositAmount !== null && !order.depositPaid;
+    await tx.order.update({
+      where: { id: orderId },
+      data: { finalPrice: input.amount, payNow: true, ...(pendingDeposit ? { depositAmount: null, depositPaidAt: null } : {}) },
+    });
+    if (input.amount > paid) await tx.payment.create({ data: { orderId, kind: "DEPOSIT", amount: input.amount - paid } });
+    await tx.quote.updateMany({ where: { orderId, status: "SENT" }, data: { status: "SUPERSEDED" } });
+    return transition(tx, orderId, "IN_REPAIR", { note: `Reparación pagada por adelantado (${input.amount} COP): no se cotizó`, actorId: input.actorId });
   });
 }
 
@@ -210,8 +262,8 @@ export async function updateOrder(prisma: PrismaClient, orderId: string, input: 
     set("deliveredByName", order.deliveredByName, clean(input.deliveredByName), () => (data.deliveredByName = clean(input.deliveredByName)));
     if (input.deliveredByPhone !== undefined) {
       const raw = clean(input.deliveredByPhone);
-      const v = raw ? normalizeColombianMobile(raw) : null;
-      if (raw && !v) throw new DomainError("Celular de quien entregó inválido: debe ser un celular colombiano de 10 dígitos");
+      const v = raw ? normalizePhone(raw) : null;
+      if (raw && !v) throw new DomainError("Celular de quien entregó inválido: 10 dígitos si es de Colombia, o con el código del país (+34…) si es de otro país");
       set("deliveredByPhone", order.deliveredByPhone, v, () => (data.deliveredByPhone = v));
     }
 
@@ -220,9 +272,9 @@ export async function updateOrder(prisma: PrismaClient, orderId: string, input: 
     let movedTo: { customerId: string; phone: string } | null = null;
     if (wantsCustomer) {
       const fullName = clean(input.customerName ?? order.customer.fullName)!;
-      if (fullName.split(" ").length < 2) throw new DomainError("Se necesita el nombre completo del cliente");
-      const phone = input.customerPhone !== undefined ? normalizeColombianMobile(input.customerPhone) : order.customer.phone;
-      if (!phone) throw new DomainError("Celular inválido: debe ser un celular colombiano de 10 dígitos");
+      if (!fullName) throw new DomainError("Se necesita el nombre del cliente");
+      const phone = input.customerPhone !== undefined ? normalizePhone(input.customerPhone) : order.customer.phone;
+      if (!phone) throw new DomainError(BAD_PHONE);
       if (fullName !== order.customer.fullName || phone !== order.customer.phone) {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${order.tenantId}))`;
         const customer =
@@ -372,8 +424,8 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
     });
   }
   if (isAwaitingPickup(from) && !isAwaitingPickup(to)) {
-    await cancelReminders(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
-    await withdrawReminderNotices(tx, orderId, ["PICKUP_30D", "PICKUP_FINAL_60D"]);
+    await cancelReminders(tx, orderId, ["PICKUP_DAILY", "PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
+    await withdrawReminderNotices(tx, orderId, ["PICKUP_DAILY", "PICKUP_30D", "PICKUP_FINAL_60D"]);
   }
   return updated;
 }

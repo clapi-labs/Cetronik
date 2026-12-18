@@ -23,15 +23,15 @@ No se recogen cédula, dirección, correo ni datos sensibles. **Mantenerlo así*
 
 ## 2. Autorización del titular
 
-La autorización debe ser **previa, expresa e informada** y **hay que poder probarla**. Se pide en el local, al recibir el equipo, **antes** de registrarlo en el bot.
+La autorización debe ser **previa, expresa e informada** y **hay que poder probarla**. Se pide en el local, al recibir el equipo. *(Decisión del dueño, 2026-12-17: el portal ya **no** trae la casilla de autorización ni la exige al registrar; la autorización queda en manos del procedimiento del local —guion y cartel— y ya no se guarda una prueba por cliente. La API aún acepta `consent: true` si algún día se quiere volver a dejar constancia.)*
 
 ### 2.1 Guion verbal para Daniel (en el local)
 
 > «Para avisarle por WhatsApp cómo va su equipo, vamos a guardar su nombre y su celular. Los usamos solo para eso y para nuestra contabilidad, y no se los pasamos a nadie más. Puede pedirnos en cualquier momento que los corrijamos o los borremos. La política completa está en [enlace o cartel]. ¿Nos autoriza?»
 
-Si el cliente dice que sí, Daniel lo registra en el bot. El sistema guarda la fecha, la versión del texto (`2026-12`) y el canal (`VERBAL_LOCAL`) en el cliente (`Customer.consentAt`, `consentVersion` y `consentChannel`): esa es la prueba.
+Si el cliente dice que sí, Daniel lo registra en el portal (*Equipos → Registrar equipo*). Si se envía `consent: true` (hoy el portal no lo hace), el sistema guarda la fecha, la versión del texto (`2026-12`) y el canal (`VERBAL_LOCAL`) en el cliente (`Customer.consentAt`, `consentVersion` y `consentChannel`): esa es la prueba.
 
-Si dice que no, se recibe el equipo igual, pero sin avisos por WhatsApp. El cliente pregunta por el estado en el local o por teléfono. *(Pendiente de producto: el bot debe permitir registrar un cliente «sin avisos».)*
+Si dice que no, se recibe el equipo igual, pero sin avisos por WhatsApp. El cliente pregunta por el estado en el local o por teléfono. *(Pendiente de producto: el portal debe permitir registrar un cliente «sin avisos».)*
 
 Si quien entrega no es el dueño, se le pide la autorización por sus propios datos. Los del dueño solo se registran si quien entrega confirma que el dueño está de acuerdo; si no, se registra solo a quien entrega.
 
@@ -101,8 +101,8 @@ En la plantilla de recepción (#4), al final:
 - [ ] Confirmar lo del RNBD y la conservación contable.
 - [ ] Incluir el texto de §2.2 en la plantilla de recepción (#4).
 
-**Para el bot (fase 1)**
-- [ ] Preguntar la autorización antes de registrar a un cliente nuevo y enviarla en `createOrder({ ..., consent: { channel: "VERBAL_LOCAL" } })`. Agregarlo a la checklist de revisión de #11.
+**Para el portal (fase 1)**
+- [ ] ~~Preguntar la autorización en el portal~~ — retirado por decisión del dueño (2026-12-17): `POST /orders` ya no la exige. Sin la casilla no queda prueba por cliente; conviene mantener el cartel y el guion del local. Agregarlo a la checklist de revisión de #11.
 - [ ] Opción «sin avisos por WhatsApp» para quien no autoriza.
 - [ ] Comandos o vistas para consultar, corregir y borrar los datos de un cliente.
 

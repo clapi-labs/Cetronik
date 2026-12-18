@@ -182,7 +182,7 @@ describe("horario de atención: bordes y propiedades", () => {
 
 describe("máquina de estados: matriz completa", () => {
   const EXPECTED: Record<OrderStatus, OrderStatus[]> = {
-    RECEIVED: ["QUOTE_SENT", "RETURN_READY"],
+    RECEIVED: ["QUOTE_SENT", "IN_REPAIR", "RETURN_READY"],
     QUOTE_SENT: ["IN_REPAIR", "RETURN_READY"],
     IN_REPAIR: ["READY", "RETURN_READY", "QUOTE_SENT"],
     RETURN_READY: ["DELIVERED", "RECYCLED"],
@@ -245,17 +245,23 @@ describe("recordatorios: barrido", () => {
     for (const t of times) expect([0, 6]).not.toContain(bogParts(t).dow);
   });
 
-  it("retiro: 30 y 60 días en horario, y reciclaje exactamente 24 h después del aviso final", () => {
+  it("retiro: 7 diarios, final a los 60 días y reciclaje 24 h después, todo en horario", () => {
     const start = bog(2026, 12, 1, 0, 0).getTime();
     for (let h = 0; h < 24 * 8; h += 5) {
       const fin = new Date(start + h * 3_600_000);
-      const [d30, d60, rec] = pickupReminders(fin);
-      expect(d30!.kind).toBe("PICKUP_30D");
+      const all = pickupReminders(fin);
+      const daily = all.filter((r) => r.kind === "PICKUP_DAILY");
+      const [d60, rec] = all.slice(-2);
+      expect(daily).toHaveLength(7);
       expect(d60!.kind).toBe("PICKUP_FINAL_60D");
       expect(rec!.kind).toBe("AUTO_RECYCLE");
-      expect(isWithinBusinessHours(d30!.at)).toBe(true);
-      expect(isWithinBusinessHours(d60!.at)).toBe(true);
-      expect(d30!.at.getTime()).toBeGreaterThanOrEqual(fin.getTime() + 30 * 86_400_000);
+      for (const r of all.filter((x) => x.kind !== "AUTO_RECYCLE")) expect(isWithinBusinessHours(r.at)).toBe(true);
+      daily.forEach((r, i) => {
+        expect(r.at.getTime()).toBeGreaterThanOrEqual(fin.getTime() + 86_400_000);
+        if (i > 0) expect(r.at.getTime() - daily[i - 1]!.at.getTime()).toBeGreaterThanOrEqual(86_400_000 - 1);
+        expect([0, 6]).not.toContain(bogParts(r.at).dow);
+      });
+      expect(new Set(daily.map((r) => bogParts(r.at).day)).size).toBe(7);
       expect(d60!.at.getTime()).toBeGreaterThanOrEqual(fin.getTime() + 60 * 86_400_000);
       expect(rec!.at.getTime() - d60!.at.getTime()).toBe(86_400_000);
     }
@@ -424,7 +430,9 @@ describe("contraseñas y sesión", () => {
   it("una firma alterada, otra clave o basura no sirven", () => {
     const tok = createSession({ uid: "u1", tid: "t1", sv: 0 }, SECRET);
     expect(readSession(tok, "otra".repeat(10))).toBeNull();
-    expect(readSession(tok.slice(0, -2) + "xx", SECRET)).toBeNull();
+    // Se cambia un carácter del medio de la firma (no el final: ahí base64 tiene bits sobrantes y a veces no altera nada).
+    const at = tok.length - 12;
+    expect(readSession(tok.slice(0, at) + (tok[at] === "A" ? "B" : "A") + tok.slice(at + 1), SECRET)).toBeNull();
     const [payload, sig] = tok.split(".");
     const forged = Buffer.from(JSON.stringify({ uid: "u1", tid: "OTRO", exp: Date.now() + 1e9 })).toString("base64url");
     expect(readSession(`${forged}.${sig}`, SECRET)).toBeNull();

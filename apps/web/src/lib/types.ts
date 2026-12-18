@@ -62,6 +62,9 @@ export interface OrderDetail {
   events: { id: string; type: string; fromStatus: Status | null; toStatus: Status | null; note: string | null; at: string; actor: Who | null }[];
   payments: { id: string; kind: "DEPOSIT" | "BALANCE"; amount: number; paidAt: string }[];
   photos: OrderPhoto[];
+  /** Lo gastado en el equipo (repuestos y demás): interno, el cliente nunca lo ve. */
+  costs: { id: string; concept: string; amount: number; spentAt: string }[];
+  costTotal: number;
 }
 
 export interface Dashboard {
@@ -69,6 +72,13 @@ export interface Dashboard {
   income: { total: number; deposits: number; balances: number };
   expenses: { total: number; byCategory: { category: string; total: number }[] };
   profit: number;
+  repairs: {
+    price: number;
+    costs: number;
+    profit: number;
+    withoutCosts: number;
+    items: { id: string; code: string; deviceType: string; brand: string | null; price: number; costs: number; profit: number; returned: boolean }[];
+  };
   repaired: { count: number; byType: { type: string; count: number }[] };
   returned: { count: number };
   delivered: { count: number };
@@ -85,6 +95,7 @@ export interface Expense {
   amount: number;
   spentAt: string;
   orderId: string | null;
+  orderCode: string | null;
 }
 
 export type MessageRole = "CUSTOMER" | "BOT" | "AGENT";
@@ -121,7 +132,7 @@ export interface ThreadResponse {
   hasOlder: boolean;
 }
 
-export type ReminderKind = "QUOTE_DAILY" | "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE";
+export type ReminderKind = "QUOTE_DAILY" | "PICKUP_DAILY" | "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE";
 export type ReminderView = "next" | "sent";
 /** Lo que necesita a una persona: confirmar el reciclaje, un aviso retenido (chat en atención) o uno que no se pudo entregar. */
 export type ReminderNeed = "RECYCLE" | "HELD" | "FAILED";

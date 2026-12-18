@@ -49,24 +49,24 @@ const money = (n: string) => ({ test: (t: string) => t.replace(/\s/g, "").includ
 
 afterAll(() => prisma.$disconnect());
 
-describe("ayuda, plantilla y comandos", () => {
+describe("ayuda y comandos", () => {
   it("/start y /ayuda explican con ejemplos y sin botones", async () => {
     const c = await chat("help");
     await c.say("/start");
     await c.say("/AYUDA@cetronik_taller_bot");
     expect(c.sent).toHaveLength(2);
     expect(c.sent[0]!.text).toContain("A-11 la cotización es de 190000");
-    expect(c.sent[0]!.text).toContain("/nuevo");
+    expect(c.sent[0]!.text).toContain("Registrar equipo");
+    expect(c.sent[0]!.text).not.toContain("/nuevo");
     expect(c.sent.every((s) => !s.html)).toBe(true);
   });
-  it("/nuevo manda la explicación y la plantilla para copiar", async () => {
+  it("/nuevo y /registrar mandan al portal, sin plantilla", async () => {
     const c = await chat("tpl");
     await c.say("/nuevo");
+    await c.say("/registrar");
     expect(c.sent).toHaveLength(2);
-    expect(c.sent[0]!.text).toContain("Copia la plantilla");
-    expect(c.sent[1]).toMatchObject({ html: true });
-    expect(c.sent[1]!.text).toMatch(/^<pre>Nombre:\nCelular:\n/);
-    expect(c.sent[1]!.text).toContain("Autorizó datos:");
+    expect(c.sent.every((m) => m.text.includes("desde el portal") && !m.html)).toBe(true);
+    expect(c.sent[0]!.text).not.toContain("Nombre:");
   });
   it("comando desconocido, mensaje vacío o sin texto no rompen nada", async () => {
     const c = await chat("misc");
@@ -394,113 +394,36 @@ describe("confirmaciones", () => {
   });
 });
 
-describe("registrar equipos con la plantilla", () => {
-  const tpl = (over: Record<string, string> = {}) => {
-    const f = { Nombre: "María Fernanda Gómez", Celular: "300 123 4567", Equipo: "Lavadora", Marca: "Samsung", Modelo: "WA90", Falla: "No centrifuga", Accesorios: "", "Lo trae": "", Abono: "", "Para cuándo": "", "Autorizó datos": "sí", ...over };
-    return Object.entries(f).map(([k, v]) => `${k}: ${v}`).join("\n");
-  };
+describe("registrar equipos ya no se hace por Telegram", () => {
+  const tpl = ["Nombre: María Fernanda Gómez", "Celular: 300 123 4567", "Equipo: Lavadora", "Falla: No centrifuga", "Autorizó datos: sí"].join("\n");
 
-  it("al registrar un equipo urgente avisa que sale en el resumen de la mañana; uno sin prisa, no", async () => {
-    const c = await chat("regurg");
-    await c.say(tpl({ "Para cuándo": "hoy" }));
+  it("la plantilla de antes no registra nada: avisa que ahora es en el portal", async () => {
+    const c = await chat("reg-moved");
+    await c.say(tpl);
+    expect(c.last()).toContain("desde el portal");
     await c.say("sí");
-    expect(c.last()).toContain("⏰ Urgente");
-    expect(c.last()).toContain("resumen de cada mañana");
-    await c.say(tpl({}));
-    await c.say("sí");
-    expect(c.last()).toContain("✅ Equipo registrado");
-    expect(c.last()).not.toContain("Urgente");
-  });
-
-  it("un mensaje registra el equipo, pide confirmación y solo entonces crea la orden y programa el aviso", async () => {
-    const c = await chat("reg");
-    await c.say(tpl({ "Lo trae": "Pedro Ruiz 310 987 6543", Abono: "50 mil recibido", "Para cuándo": "mañana" }));
-    expect(c.last()).toContain("nada se registra hasta que confirmes");
-    expect(c.last()).toContain("María Fernanda Gómez");
-    expect(c.last()).toContain("Pedro Ruiz");
-    expect(c.last()).toMatch(money("50.000"));
-    expect(await c.orders()).toHaveLength(0);
-
-    await c.say("sí");
-    expect(c.last()).toContain("✅ Equipo registrado: A-00");
-    const [o] = await c.orders();
-    expect(o).toMatchObject({ code: "A-00", status: "RECEIVED", brand: "Samsung", model: "WA90", depositAmount: 50000, depositPaid: true, deliveredByName: "Pedro Ruiz" });
-    expect(o!.customer.consentChannel).toBe("VERBAL_LOCAL");
-    expect((await c.notices(o!.id)).map((m) => m.template)).toEqual(["reception"]);
-    expect(await prisma.payment.count({ where: { orderId: o!.id, kind: "DEPOSIT" } })).toBe(1);
-  });
-
-  it("varios equipos en un solo mensaje, con un solo «sí»", async () => {
-    const c = await chat("reg-many");
-    const msg = [tpl(), tpl({ Nombre: "Luis Díaz", Celular: "3001000002", Equipo: "Nevera", Falla: "No enfría" }), tpl({ Nombre: "Sara Gómez Ruiz", Celular: "3205551122", Equipo: "Televisor", Falla: "No enciende" })].join("\n\n");
-    await c.say(msg);
-    expect(await c.pending()).toBe(3);
-    await c.say("sí");
-    expect((await c.orders()).map((o) => [o.code, o.deviceType])).toEqual([["A-00", "Lavadora"], ["A-01", "Nevera"], ["A-02", "Televisor"]]);
-  });
-
-  it("registros con errores se explican y los buenos igual quedan pendientes", async () => {
-    const c = await chat("reg-partial");
-    await c.say([tpl(), tpl({ Nombre: "Ana", Celular: "123", Falla: "" })].join("\n\n"));
-    expect(c.last()).toContain("1)");
-    expect(c.last()).toContain("Registro 2");
-    expect(c.last()).toContain("Nombre: escribe nombre y apellido");
-    expect(c.last()).toContain("Celular");
-    expect(c.last()).toContain("Falla");
-    expect(await c.pending()).toBe(1);
-  });
-
-  it("sin autorización de datos no se registra", async () => {
-    const c = await chat("reg-consent");
-    await c.say(tpl({ "Autorizó datos": "no" }));
-    expect(c.last()).toContain("Ley 1581");
+    expect(c.last()).toContain("No tengo nada pendiente");
     expect(await c.pending()).toBe(0);
-    await c.say(tpl({ "Autorizó datos": "" }));
-    expect(c.last()).toContain("Autorizó datos: falta");
-    expect(await c.pending()).toBe(0);
-    expect(await c.orders()).toHaveLength(0);
-  });
-
-  it("un cliente que ya autorizó no necesita volver a decirlo", async () => {
-    const c = await chat("reg-known");
-    await c.say(tpl());
-    await c.say("sí");
-    await c.say(tpl({ Equipo: "Nevera", "Autorizó datos": "" }));
-    expect(c.last()).toContain("nada se registra hasta que confirmes");
-    await c.say("sí");
-    expect((await c.orders()).map((o) => o.code)).toEqual(["A-00", "A-01"]);
-  });
-
-  it("un cliente igual de otro negocio no cuenta como autorizado", async () => {
-    const a = await chat("reg-iso-a");
-    await a.say(tpl());
-    await a.say("sí");
-    const b = await chat("reg-iso-b");
-    await b.say(tpl({ "Autorizó datos": "" }));
-    expect(b.last()).toContain("Autorizó datos: falta");
-  });
-
-  it("claves que no están en la plantilla se avisan", async () => {
-    const c = await chat("reg-unknown");
-    await c.say(tpl({ Color: "azul" }));
-    expect(c.last()).toContain("No reconozco: «Color»");
-    expect(c.last()).toContain("nada se registra hasta que confirmes"); // el resto sí queda pendiente
-  });
-
-  it("abono sin estado o fecha pasada se rechazan", async () => {
-    const c = await chat("reg-bad");
-    await c.say(tpl({ Abono: "50 mil" }));
-    expect(c.last()).toContain("recibido");
-    await c.say(tpl({ "Para cuándo": "2020-01-01" }));
-    expect(c.last()).toContain("anterior a hoy");
-    expect(await c.pending()).toBe(0);
-  });
-
-  it("«no» descarta el registro y no crea nada", async () => {
-    const c = await chat("reg-no");
-    await c.say(tpl());
-    await c.say("no");
     expect(await c.orders()).toHaveLength(0);
     expect(await prisma.customer.count({ where: { tenantId: c.tenantId } })).toBe(0);
+  });
+
+  it("un registro que quedó pendiente de antes del cambio no se puede confirmar", async () => {
+    const c = await chat("reg-stale");
+    await prisma.botPending.create({
+      data: { tenantId: c.tenantId, chatId: c.chatId, batchId: "lote-viejo", position: 0, code: null, kind: "register", payload: { name: "María Fernanda Gómez", phone: "+573001234567", type: "Lavadora", fault: "No centrifuga", consent: true } },
+    });
+    await c.say("sí");
+    expect(c.last()).toContain("desde el portal");
+    expect(await c.pending()).toBe(0);
+    expect(await c.orders()).toHaveLength(0);
+  });
+
+  it("lo demás sigue funcionando por Telegram: cotizar un equipo registrado en el portal", async () => {
+    const c = await chat("reg-after");
+    await mk(c.tenantId);
+    await c.say("A-00 cotización 100 mil");
+    await c.say("sí");
+    expect((await c.order("A-00")).status).toBe("QUOTE_SENT");
   });
 });

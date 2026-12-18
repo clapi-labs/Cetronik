@@ -51,11 +51,14 @@ afterAll(async () => {
 });
 
 describe("recordatorios: lista", () => {
-  it("al terminar un equipo quedan por enviar el de 30 días y el aviso final; el reciclaje no es un mensaje", async () => {
+  it("al terminar un equipo quedan por enviar el diario de «ya está listo» y el aviso final; el reciclaje no es un mensaje", async () => {
     const t = await tenant("prox");
     await t.waiting();
     const next = await listReminders(prisma, t.id, "next");
-    expect(next.items.map((i) => i.kind).sort()).toEqual(["PICKUP_30D", "PICKUP_FINAL_60D"]);
+    expect(next.items.map((i) => i.kind).sort()).toEqual(["PICKUP_DAILY", "PICKUP_FINAL_60D"]);
+    const daily = next.items.find((i) => i.kind === "PICKUP_DAILY")!;
+    expect(daily.step).toEqual({ n: 1, of: 7 });
+    expect(daily.text).toContain("ya está listo para que lo recojas");
     expect(next.items.every((i) => i.state === "SCHEDULED" && i.need === null)).toBe(true);
     expect(next.counts).toEqual({ today: 0, needs: 0, sentWeek: 0 });
     expect(next.items.find((i) => i.kind === "PICKUP_FINAL_60D")!.text).toContain("último aviso");
@@ -133,14 +136,31 @@ describe("recordatorios: envío automático", () => {
     expect(await prisma.message.count({ where: { orderId: o.id, template: "quote_reminder" } })).toBe(0);
   });
 
-  it("con el aviso final vencido, el de 30 días ya no se manda", async () => {
+  it("con el aviso final vencido, los diarios ya no se mandan", async () => {
     const t = await tenant("final");
     const o = await t.waiting();
-    await prisma.reminder.updateMany({ where: { orderId: o.id, kind: { in: ["PICKUP_30D", "PICKUP_FINAL_60D"] } }, data: { dueAt: new Date(Date.now() - DAY) } });
+    await prisma.reminder.updateMany({ where: { orderId: o.id, kind: { in: ["PICKUP_DAILY", "PICKUP_FINAL_60D"] } }, data: { dueAt: new Date(Date.now() - DAY) } });
     expect(await t.dispatch()).toBe(1);
-    const templates = (await prisma.message.findMany({ where: { orderId: o.id, template: { in: ["pickup_30d", "pickup_final"] } } })).map((m) => m.template);
+    const templates = (await prisma.message.findMany({ where: { orderId: o.id, template: { in: ["pickup_daily", "pickup_final"] } } })).map((m) => m.template);
     expect(templates).toEqual(["pickup_final"]);
-    expect((await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "PICKUP_30D" } })).cancelledAt).not.toBeNull();
+    expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "PICKUP_DAILY", cancelledAt: { not: null } } })).toBe(7);
+  });
+
+  it("el diario de «ya está listo»: sale uno por día aunque se hayan juntado varios, y en reparar de nuevo no sale", async () => {
+    const t = await tenant("diario");
+    const o = await t.waiting();
+    const daily = await prisma.reminder.findMany({ where: { orderId: o.id, kind: "PICKUP_DAILY" }, orderBy: { dueAt: "asc" } });
+    expect(daily).toHaveLength(7);
+    // Tres vencidos de golpe (por ejemplo, un fin de semana de por medio): sale un solo aviso y los otros quedan reemplazados.
+    await prisma.reminder.updateMany({ where: { id: { in: daily.slice(0, 3).map((r) => r.id) } }, data: { dueAt: new Date(Date.now() - DAY) } });
+    expect(await t.dispatch()).toBe(1);
+    expect(await prisma.message.count({ where: { orderId: o.id, template: "pickup_daily" } })).toBe(1);
+    expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "PICKUP_DAILY", sentAt: { not: null } } })).toBe(1);
+    expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "PICKUP_DAILY", cancelledAt: { not: null }, sentAt: null } })).toBe(2);
+    expect(await t.dispatch()).toBe(0); // no se repite el mismo día
+    // Al entregar, los que faltan se cancelan.
+    await changeStatus(prisma, o.id, "DELIVERED");
+    expect(await prisma.reminder.count({ where: { orderId: o.id, sentAt: null, cancelledAt: null } })).toBe(0);
   });
 
   it("dos vueltas a la vez mandan un solo aviso", async () => {
@@ -221,7 +241,7 @@ describe("recordatorios: acciones", () => {
     const o = await t.waiting();
     const recycle = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "AUTO_RECYCLE" } });
     await expect(completeReminder(prisma, t.id, recycle.id)).rejects.toThrow("Todavía no");
-    const pickup = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "PICKUP_30D" } });
+    const pickup = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "PICKUP_DAILY" } });
     await expect(completeReminder(prisma, t.id, pickup.id)).rejects.toThrow("lo envía el sistema");
   });
 
@@ -241,12 +261,16 @@ describe("recordatorios: acciones", () => {
   it("posponer un recordatorio de retiro no puede pasar al siguiente del mismo equipo", async () => {
     const t = await tenant("ordenret");
     const o = await t.waiting();
-    const at = async (kind: "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE", days: number) => {
+    // Se deja un solo diario para mover ese.
+    const [keep, ...rest] = await prisma.reminder.findMany({ where: { orderId: o.id, kind: "PICKUP_DAILY" }, orderBy: { dueAt: "asc" } });
+    await prisma.reminder.deleteMany({ where: { id: { in: rest.map((r) => r.id) } } });
+    expect(keep).toBeTruthy();
+    const at = async (kind: "PICKUP_DAILY" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE", days: number) => {
       const r = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind } });
       await prisma.reminder.update({ where: { id: r.id }, data: { dueAt: new Date(Date.now() + days * DAY) } });
       return r.id;
     };
-    const first = await at("PICKUP_30D", -1);
+    const first = await at("PICKUP_DAILY", -1);
     await at("PICKUP_FINAL_60D", 5);
     await at("AUTO_RECYCLE", 6);
     // 10 días pasarían el aviso final (en 5 días): se rechaza con el motivo y nada cambia.
@@ -354,7 +378,7 @@ describe("recordatorios: aislamiento y HTTP", () => {
     expect(body.counts.needs).toBe(1);
     expect((await app.inject({ method: "GET", url: "/reminders/count", ...opts })).json()).toEqual({ count: 1 });
     const recycle = body.items.find((i) => i.need === "RECYCLE")!;
-    const pickup = body.items.find((i) => i.kind === "PICKUP_30D")!;
+    const pickup = body.items.find((i) => i.kind === "PICKUP_DAILY")!;
     expect((await app.inject({ method: "POST", url: `/reminders/${pickup.id}/complete`, ...opts })).statusCode).toBe(400); // lo envía el sistema
     expect((await app.inject({ method: "POST", url: `/reminders/${pickup.id}/resolve`, ...opts })).statusCode).toBe(400);
     expect((await app.inject({ method: "POST", url: `/reminders/${recycle.id}/snooze`, payload: { days: 0 }, ...opts })).statusCode).toBe(400);

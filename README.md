@@ -1,6 +1,6 @@
 # Cetronik
 
-Gestión de reparaciones de electrodomésticos. Daniel registra los equipos desde Telegram, los clientes reciben avisos por WhatsApp y el dueño consulta todo en un portal pensado para celular. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Gestión de reparaciones de electrodomésticos. Daniel maneja todo el flujo de los equipos desde el portal (registrar, cotizar, pasar las etapas y entregar), los clientes reciben avisos por WhatsApp y el dueño consulta todo en un portal pensado para celular. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Correr en local
 
@@ -35,7 +35,7 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 ## Bot de Telegram
 
-Daniel registra equipos (plantilla de `/nuevo`, en un solo mensaje) y pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). También guarda las **fotos** del equipo (se envían con el código en el pie de foto y se ven y gestionan en el detalle del equipo del portal) y manda **cada mañana desde las 7:00** un resumen de urgentes y equipos por retirar. Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.
+Daniel pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». **Registrar un equipo nuevo ya no se hace por aquí, sino en el portal** (*Equipos → Registrar equipo*, `POST /orders`, con hasta 3 fotos tomadas con la cámara del celular al registrar): si escribe `/nuevo` o pega la plantilla de antes, el bot le avisa y no registra nada. El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). También guarda las **fotos** del equipo (se envían con el código en el pie de foto y se ven y gestionan en el detalle del equipo del portal) y manda **cada mañana desde las 7:00** un resumen de urgentes y equipos por retirar. Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.
 
 ## Pruebas
 

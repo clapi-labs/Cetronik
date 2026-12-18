@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useApi } from "@/lib/useApi";
@@ -100,6 +101,39 @@ export default function ContabilidadPage() {
                 <div className="hint">{d.current.pendingDepositsCount} equipo(s) hoy</div>
               </div>
             </div>
+
+            <section className="card" aria-labelledby="repairs-title">
+              <h2 id="repairs-title">Ganancia por equipo</h2>
+              <p className="muted" style={{ fontSize: "0.84rem", marginBottom: 12 }}>Equipos que terminaron en este periodo: lo que se cobra menos lo que se gastó en cada uno.</p>
+              {d.repairs.items.length === 0 ? (
+                <p className="muted">Aún no terminó ningún equipo en este periodo.</p>
+              ) : (
+                <>
+                  <div className="money3">
+                    <div><span className="k">Precio</span><b>{money(d.repairs.price)}</b></div>
+                    <div><span className="k">Costos</span><b>{money(d.repairs.costs)}</b></div>
+                    <div><span className="k">Ganancia</span><b className={d.repairs.profit < 0 ? "neg" : "ok"}>{money(d.repairs.profit)}</b></div>
+                  </div>
+                  {d.repairs.withoutCosts > 0 && (
+                    <p className="notice warn-note" role="note">
+                      {d.repairs.withoutCosts} {d.repairs.withoutCosts === 1 ? "equipo no tiene" : "equipos no tienen"} costos anotados: su ganancia puede verse más alta de lo real.
+                    </p>
+                  )}
+                  <div className="profit-list">
+                    {d.repairs.items.map((i) => (
+                      <Link key={i.id} href={`/equipos/${i.id}`} className="profit-row">
+                        <span className="code">{i.code}</span>
+                        <span className="what">
+                          <b>{i.deviceType}{i.brand ? ` ${i.brand}` : ""}</b>
+                          <small className="num">{i.returned ? `Devuelto sin reparar · costos ${money(i.costs)}` : i.costs ? `${money(i.price)} − ${money(i.costs)}` : "Sin costos anotados"}</small>
+                        </span>
+                        <b className={`num ${i.profit < 0 ? "neg" : i.costs === 0 ? "" : "ok"}`}>{money(i.profit)}</b>
+                      </Link>
+                    ))}
+                  </div>
+                </>
+              )}
+            </section>
 
             <section className="card">
               <h2>Ingresos y gastos por día</h2>

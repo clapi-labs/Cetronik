@@ -5,6 +5,8 @@ import { api } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import type { OrderPhoto } from "@/lib/types";
 
+/** Igual que el tope de la API (`MAX_PHOTOS_PER_ORDER`). */
+export const MAX_PHOTOS = 3;
 const MAX_SIDE = 1600;
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
@@ -13,7 +15,7 @@ const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 export const photoSrc = (id: string, thumb = false) => `/api/photos/${id}${thumb ? "?size=thumb" : ""}`;
 
 /** Reduce la foto del celular (varios MB) a un JPEG de máx. 1600 px antes de subirla; si el navegador no la puede leer, se sube tal cual si es válida. */
-async function prepare(file: File): Promise<string> {
+export async function preparePhoto(file: File): Promise<string> {
   let blob: Blob | null = null;
   try {
     const bmp = await createImageBitmap(file);
@@ -108,7 +110,7 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
     const problems: string[] = [];
     for (const f of files) {
       try {
-        await api(`/orders/${orderId}/photos`, { method: "POST", body: JSON.stringify({ imageBase64: await prepare(f) }) });
+        await api(`/orders/${orderId}/photos`, { method: "POST", body: JSON.stringify({ imageBase64: await preparePhoto(f) }) });
       } catch (err) {
         problems.push(err instanceof Error ? err.message : "No se pudo subir la foto");
       }
@@ -145,7 +147,7 @@ export function Photos({ orderId, photos, onChange }: { orderId: string; photos:
       </div>
       {error && <p className="error" role="alert" style={{ marginBottom: 8 }}>{error}</p>}
       {photos.length === 0 ? (
-        <p className="muted" style={{ fontSize: "0.9rem" }}>Sin fotos. Daniel las envía por Telegram con el código en el pie de foto (ej. A-11), o súbelas aquí.</p>
+        <p className="muted" style={{ fontSize: "0.9rem" }}>Sin fotos. Toca «Agregar» para tomar o elegir hasta 3.</p>
       ) : (
         <div className="photo-grid">
           {photos.map((p, i) => (

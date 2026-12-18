@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { apiList, ApiError } from "@/lib/api";
 import { daysLabel, daysSince, money, STAGES, type Stage } from "@/lib/format";
 import type { OrderSummary } from "@/lib/types";
-import { Camera, Search } from "lucide-react";
+import { Camera, Plus, Search } from "lucide-react";
 import { ErrorBox, Spinner, Tape, UrgencyBadge } from "@/components/ui";
 import { photoSrc } from "@/components/Photos";
 import { StepperLine } from "@/components/Stepper";
+import { useCanEdit } from "@/lib/me";
 
 type Filter = "all" | "urgent" | Stage | "closed";
 
@@ -77,6 +78,7 @@ function nowText(o: OrderSummary): string {
 }
 
 export default function EquiposPage() {
+  const canEdit = useCanEdit();
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -117,6 +119,12 @@ export default function EquiposPage() {
       </header>
 
       <div className="stack">
+        {canEdit && (
+          <Link href="/equipos/nuevo" className="btn accent">
+            <Plus size={18} aria-hidden /> Registrar equipo
+          </Link>
+        )}
+
         <label className="search">
           <Search size={16} aria-hidden />
           <input

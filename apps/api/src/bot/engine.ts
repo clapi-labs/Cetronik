@@ -4,20 +4,19 @@ import { canTransition, isAwaitingQuoteAnswer, isActive } from "../domain/orderS
 import { validateNeededBy } from "../domain/urgency.js";
 import { DomainError } from "../errors.js";
 import { money } from "../messages/templates.js";
-import { isPressing, urgencyOf } from "../domain/urgency.js";
 import { bogotaDay } from "../services/dashboard.js";
-import { changeStatus, createOrder, setDeposit, setNeededBy, type Claim } from "../services/orders.js";
+import { changeStatus, setDeposit, setNeededBy, type Claim } from "../services/orders.js";
 import { addPhoto, MAX_PHOTO_BYTES, orderOfAlbum } from "../services/photos.js";
 import { answerQuote, sendQuote } from "../services/quotes.js";
 import type { TelegramMessage } from "../webhooks/routes.js";
-import { dayText, prettyPhone, STATUS_LABEL } from "./format.js";
+import { dayText, STATUS_LABEL } from "./format.js";
 import { findOrderCodes, instructionLines, parseInstruction, stripOrderCode, type Instruction } from "./intent.js";
 import { cleanText, parseOrderCode } from "./parse.js";
-import { looksLikeTemplate, parseTemplate, TEMPLATE, TEMPLATE_HELP, validateRecord, type ParsedRegistration } from "./template.js";
 import type { TelegramApi } from "./telegram.js";
 
 /**
- * Bot de Telegram de Daniel: SOLO registrar equipos y pasar las etapas (docs/ARCHITECTURE.md).
+ * Bot de Telegram de Daniel: pasar las etapas de los equipos (cotizar, aprobar, listo, entregado…) y guardar sus fotos
+ * (docs/ARCHITECTURE.md). Registrar un equipo nuevo ya NO se hace aquí: se hace desde el portal (POST /orders).
  * Sin listados y sin botones: Daniel escribe lo que pasó con un equipo, el bot le dice lo que va a hacer
  * y pide confirmación. Solo al confirmar se ejecuta y se programa el aviso al cliente (WhatsApp).
  * Todo lo que llega aquí ya pasó el secret token, el chat autorizado y la deduplicación (webhooks/routes.ts).
@@ -41,7 +40,7 @@ export const PENDING_TTL_MS = 30 * 60_000;
 const CLOSED = ["DELIVERED", "RECYCLED"] as const;
 
 const HELP = [
-  "Hola Daniel. Aquí solo registras equipos y pasas sus etapas. Escribe lo que pasó con el equipo y yo te pido confirmación antes de hacer nada ni avisarle al cliente.",
+  "Hola Daniel. Aquí pasas las etapas de los equipos. Escribe lo que pasó con el equipo y yo te pido confirmación antes de hacer nada ni avisarle al cliente.",
   "",
   "Ejemplos (una línea por equipo; puedes mandar varias en un mensaje):",
   "• A-11 la cotización es de 190000",
@@ -54,7 +53,7 @@ const HELP = [
   "",
   "📷 Foto del equipo: envíala con el código en el pie de foto (ej. A-11 pantalla rota) y queda guardada",
   "",
-  "/nuevo · te mando la plantilla para registrar un equipo (o varios)",
+  "Para registrar un equipo nuevo usa el portal (Equipos → Registrar equipo).",
   "/cancelar · descartar lo que esté esperando confirmación",
   "",
   "Para confirmar responde «sí»; para descartar, «no». Con varias cosas pendientes: «sí A-11» o «no A-11» para una sola.",
@@ -94,8 +93,12 @@ async function savePending(env: Env, rows: { code: string | null; kind: string; 
   });
 }
 
-/** Registrar y cotizar duplican si se repiten: su pendiente se consume dentro de la misma transacción del cambio. */
-const consumesPending = (r: PendingRow) => r.kind === "register" || r.kind === "quote";
+/** Cotizar duplica si se repite: su pendiente se consume dentro de la misma transacción del cambio. */
+const consumesPending = (r: PendingRow) => r.kind === "quote";
+
+/** El registro de equipos se mudó al portal: esto se le contesta a Daniel si lo intenta por aquí. */
+const REGISTER_MOVED =
+  "El registro de equipos nuevos ahora se hace desde el portal (Equipos → Registrar equipo). Por aquí sigues pasando las etapas (cotización, listo, entregado…) y mandando fotos con el código.";
 class AlreadyTaken extends Error {}
 const claimOf =
   (r: PendingRow): Claim =>
@@ -191,7 +194,8 @@ async function plan(env: Env, ins: Instruction): Promise<{ preview: string; payl
 
 /** Ejecuta una acción ya confirmada con los mismos servicios del portal. Devuelve la línea de resultado. */
 async function execute(env: Env, row: PendingRow): Promise<string> {
-  if (row.kind === "register") return register(env, row.payload as unknown as ParsedRegistration, claimOf(row));
+  // Un registro que quedó pendiente de antes del cambio ya no se puede confirmar por aquí.
+  if (row.kind === "register") throw new DomainError(REGISTER_MOVED);
   const o = await findOrder(env, row.code!);
   if (!o) throw new DomainError(`No encuentro el equipo ${row.code}`);
   const p = row.payload;
@@ -230,22 +234,6 @@ async function execute(env: Env, row: PendingRow): Promise<string> {
   }
 }
 
-async function register(env: Env, r: ParsedRegistration, claim: Claim): Promise<string> {
-  const order = await createOrder(env.prisma, {
-    tenantId: env.tenantId,
-    customer: { fullName: r.name, phone: r.phone },
-    device: { type: r.type, brand: r.brand, model: r.model, fault: r.fault, accessories: r.accessories },
-    deliveredBy: r.byName ? { name: r.byName, phone: r.byPhone } : undefined,
-    deposit: r.depositAmount ? { amount: r.depositAmount, paid: r.depositPaid === true } : undefined,
-    neededBy: r.neededBy ?? null,
-    ...(r.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
-  }, claim);
-  const today = todayOf(env);
-  const urgent = r.neededBy && isPressing(urgencyOf(r.neededBy, "RECEIVED", today)) ? `
-⏰ Urgente: lo necesita ${dayText(r.neededBy, today)}. Te lo recuerdo en el resumen de cada mañana.` : "";
-  return `✅ Equipo registrado: ${order.code} · ${name(order)} (${r.name}). Escribe ${order.code} en la cinta del equipo. El aviso con el código al cliente queda programado.${urgent}`;
-}
-
 // ---------------------------------------------------------------------------------------------
 // Mensajes de Daniel
 
@@ -279,61 +267,6 @@ async function handleInstructions(env: Env, text: string) {
   if (errors.length) parts.push(...(previews.length ? [""] : []), ...errors);
   if (previews.length) parts.push("", CONFIRM_FOOTER);
   else parts.push("", "Mira /ayuda para ver ejemplos.");
-  await say(env, parts.join("\n"));
-}
-
-function registrationSummary(r: ParsedRegistration, today: string): string {
-  const lines = [`Registrar equipo de ${r.name} · ${prettyPhone(r.phone)}`, `   ${[r.type, r.brand, r.model].filter(Boolean).join(" ")} · falla: ${r.fault}`];
-  if (r.accessories) lines.push(`   Accesorios: ${r.accessories}`);
-  if (r.byName) lines.push(`   Lo trae: ${r.byName}${r.byPhone ? ` · ${prettyPhone(r.byPhone)}` : ""}`);
-  if (r.depositAmount) lines.push(`   Abono: ${money(r.depositAmount)} · ${r.depositPaid ? "recibido" : "pendiente"}`);
-  if (r.neededBy) lines.push(`   Lo necesita: ${dayText(r.neededBy, today)}`);
-  lines.push("   Al cliente se le enviará la confirmación con el código.");
-  return lines.join("\n");
-}
-
-async function handleTemplate(env: Env, text: string) {
-  const { records, unknown } = parseTemplate(text);
-  const today = todayOf(env);
-  const previews: string[] = [];
-  const errors: string[] = [];
-  const rows: { code: string | null; kind: string; payload: Payload }[] = [];
-  if (unknown.length) errors.push(`⚠️ No reconozco: ${unknown.map((u) => `«${u}»`).join(", ")}. Usa la plantilla de /nuevo tal cual.`);
-
-  for (const [i, raw] of records.entries()) {
-    const tag = `Registro ${i + 1}${raw.name ? ` (${raw.name.slice(0, 40)})` : ""}`;
-    const { value, errors: problems } = validateRecord(raw, today);
-    if (!value) {
-      errors.push(`⚠️ ${tag}:\n${problems.map((p) => `   - ${p}`).join("\n")}`);
-      continue;
-    }
-    if (value.consent === false) {
-      errors.push(`⚠️ ${tag}: sin la autorización de datos (Ley 1581) no se puede registrar. Léele el aviso de privacidad al cliente.`);
-      continue;
-    }
-    if (value.consent === null) {
-      const known = await env.prisma.customer.findFirst({
-        where: { tenantId: env.tenantId, phone: value.phone, fullName: value.name, consentAt: { not: null }, anonymizedAt: null },
-        select: { id: true },
-      });
-      if (!known) {
-        errors.push(`⚠️ ${tag}:\n   - Autorizó datos: falta. Léele el aviso de privacidad al cliente y escribe «sí».`);
-        continue;
-      }
-    }
-    previews.push(`${previews.length + 1}) ${registrationSummary(value, today)}`);
-    rows.push({ code: null, kind: "register", payload: value as unknown as Payload });
-  }
-  if (!records.length) errors.push("⚠️ No encontré datos. Empieza cada equipo con «Nombre:».");
-
-  const parts: string[] = [];
-  if (previews.length) {
-    await savePending(env, rows);
-    parts.push("Entendí esto (nada se registra hasta que confirmes):", "", ...previews);
-  }
-  if (errors.length) parts.push(...(previews.length ? [""] : []), ...errors);
-  if (previews.length) parts.push("", CONFIRM_FOOTER);
-  else parts.push("", "Corrige y vuelve a enviar (puedes reenviar solo lo que falló).");
   await say(env, parts.join("\n"));
 }
 
@@ -440,8 +373,7 @@ export async function handleTelegramUpdate(deps: BotDeps, msg: TelegramMessage, 
           return await say(env, HELP);
         case "nuevo":
         case "registrar":
-          await say(env, TEMPLATE_HELP);
-          return await say(env, `<pre>${TEMPLATE}</pre>`, { html: true });
+          return await say(env, REGISTER_MOVED);
         case "cancelar": {
           const n = (await pendings(env)).length;
           await env.prisma.botPending.deleteMany({ where: { tenantId: env.tenantId, chatId: env.chatId } });
@@ -453,7 +385,8 @@ export async function handleTelegramUpdate(deps: BotDeps, msg: TelegramMessage, 
     }
     const confirmation = parseConfirmation(text);
     if (confirmation) return await handleConfirmation(env, confirmation);
-    if (looksLikeTemplate(text)) return await handleTemplate(env, text);
+    // Quien pega la plantilla de antes recibe el aviso de que el registro ahora es en el portal.
+    if (/^\s*(nombre|cliente)\s*:/im.test(text.slice(0, 4096))) return await say(env, REGISTER_MOVED);
     return await handleInstructions(env, text);
   } catch (e) {
     if (!(e instanceof DomainError)) throw e;

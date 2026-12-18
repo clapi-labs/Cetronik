@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
@@ -161,6 +162,7 @@ export default function GastosPage() {
                     <b>{x.concept}</b>
                     <span className="muted" style={{ fontSize: "0.85rem" }}>
                       {x.category ?? "Sin categoría"} · {dateOnly(x.spentAt)}
+                      {x.orderCode && <> · <Link href={`/equipos/${x.orderId}`} className="code-link">Equipo {x.orderCode}</Link></>}
                     </span>
                   </div>
                   <div style={{ textAlign: "right" }}>

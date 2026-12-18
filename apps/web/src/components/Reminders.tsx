@@ -15,6 +15,7 @@ import { Tape } from "@/components/ui";
 
 export const KIND: Record<ReminderKind, { label: string; cls: string }> = {
   QUOTE_DAILY: { label: "Cotización sin respuesta", cls: "b-quote" },
+  PICKUP_DAILY: { label: "Listo para recoger", cls: "b-pickup" },
   PICKUP_30D: { label: "Retiro · 30 días", cls: "b-pickup" },
   PICKUP_FINAL_60D: { label: "Último aviso · 60 días", cls: "b-return" },
   AUTO_RECYCLE: { label: "Reciclaje", cls: "b-closed" },

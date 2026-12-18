@@ -6,7 +6,6 @@ import { LoginThrottle } from "./auth/loginThrottle.js";
 import { hashPassword } from "./auth/password.js";
 import { handleTelegramUpdate } from "./bot/engine.js";
 import { parseInstruction, stripOrderCode } from "./bot/intent.js";
-import { validateRecord } from "./bot/template.js";
 import { buildStoreExport } from "./export/storeReport.js";
 import { listConversations, updateConversation } from "./services/conversations.js";
 import { bogotaDay } from "./services/dashboard.js";
@@ -112,11 +111,6 @@ describe("lo que Daniel escribe no se malinterpreta", () => {
     expect(intents("A-11 abono 50 mil, pendiente de pago")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: false }]);
     expect(intents("A-11 abono 50 mil ya pagado")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: true }]);
     expect(intents("A-11 abono 50 mil recibido, falta el resto")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: true }]);
-  });
-
-  it("en la plantilla, «Abono: 50 mil no recibido» queda pendiente", () => {
-    const { value } = validateRecord({ name: "Ana Torres", phone: "3001000001", type: "TV", fault: "no prende", deposit: "50 mil no recibido", consent: "sí" }, TODAY);
-    expect(value).toMatchObject({ depositAmount: 50_000, depositPaid: false });
   });
 });
 
@@ -325,17 +319,18 @@ describe("bot: registrar y cotizar no se duplican aunque se pierda la respuesta 
     expect(await prisma.quote.count({ where: { orderId: o.id } })).toBe(1);
   });
 
-  it("dos «sí» a la vez registran un solo equipo", async () => {
+  it("tres «sí» a la vez cotizan una sola vez", async () => {
     const t = await tenant();
+    const o = await order(t);
     const sent: string[] = [];
     const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
     const say = (text: string, updateId: number) =>
       handleTelegramUpdate({ prisma, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
 
-    await say("Nombre: Marta Ruiz\nCelular: 3015556677\nEquipo: Licuadora\nFalla: no prende\nAutorizó datos: sí", 1);
+    await say("A-00 cotización 100000", 1);
     await Promise.all([say("sí", 2), say("sí", 3), say("sí", 4)]);
 
-    expect(await prisma.order.count({ where: { tenantId: t } })).toBe(1);
+    expect(await prisma.quote.count({ where: { orderId: o.id } })).toBe(1);
     expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
   });
 

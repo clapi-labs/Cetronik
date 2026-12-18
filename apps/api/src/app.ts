@@ -14,7 +14,9 @@ import { forbiddenReason } from "./auth/roles.js";
 import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
-import { setNeededBy, updateOrder } from "./services/orders.js";
+import { addCost, listCosts, removeCost, totalCost, updateCost } from "./services/costs.js";
+import { changeStatus, createOrder, markPaidInAdvance, setDeposit, setNeededBy, updateOrder } from "./services/orders.js";
+import { answerQuote, sendQuote } from "./services/quotes.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
 import { DomainError, NotFoundError } from "./errors.js";
 import { buildReport, reportFileName } from "./export/report.js";
@@ -250,6 +252,137 @@ export async function buildApp(
     return { neededBy, urgency: urgencyOf(neededBy, o.status as OrderStatus, bogotaDay(new Date())) };
   };
 
+  // Registrar un equipo: solo desde el portal. El bot de Telegram ya no registra; sigue para etapas, cotizaciones y fotos.
+  app.post("/orders", async (req, reply) => {
+    const s = requireAuth(req);
+    const text = (max: number) => z.string().trim().max(max);
+    const b = z
+      .object({
+        customerName: text(120).refine((v) => v.length > 0 && !/\d/.test(v), "Escribe el nombre del cliente, sin números"),
+        customerPhone: text(20),
+        deviceType: text(60).min(2, "Falta qué equipo es"),
+        brand: text(60).optional(),
+        model: text(60).optional(),
+        fault: text(500).min(2, "Falta la falla que reporta el cliente"),
+        accessories: text(200).optional(),
+        deliveredByName: text(100).optional(),
+        deliveredByPhone: text(20).optional(),
+        depositAmount: z.number().int().positive().max(100_000_000).optional(),
+        depositPaid: z.boolean().optional(),
+        /** Precio que se le da al cliente. `priceAccepted`: true = ya aceptó (pasa a reparación); false/omitido = queda cotizado esperando su respuesta. */
+        price: z.number().int().positive().max(100_000_000).optional(),
+        priceAccepted: z.boolean().optional(),
+        neededBy: day.nullable().optional(),
+        /** Opcional: si viene true se guarda que el cliente autorizó el tratamiento de datos (el portal ya no lo pregunta). */
+        consent: z.boolean().optional(),
+      })
+      .strict()
+      .parse(req.body);
+    if (b.depositPaid !== undefined && b.depositAmount === undefined) throw new DomainError("Indica el monto del abono");
+    if (b.priceAccepted !== undefined && b.price === undefined) throw new DomainError("Indica el precio");
+    const order = await createOrder(prisma, {
+      tenantId: s.tid,
+      customer: { fullName: b.customerName, phone: b.customerPhone },
+      device: { type: b.deviceType, brand: b.brand, model: b.model, fault: b.fault, accessories: b.accessories },
+      deliveredBy: b.deliveredByName ? { name: b.deliveredByName, phone: b.deliveredByPhone } : undefined,
+      deposit: b.depositAmount ? { amount: b.depositAmount, paid: b.depositPaid ?? false } : undefined,
+      price: b.price ? { total: b.price, accepted: b.priceAccepted ?? false } : undefined,
+      neededBy: b.neededBy ?? null,
+      ...(b.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
+      actorId: s.uid,
+    });
+    return reply.code(201).send({ id: order.id, code: order.code });
+  });
+
+  // ---------- Flujo del equipo desde el portal (antes solo se podía por Telegram) ----------
+  /** El equipo debe ser del negocio de quien llama: de otro negocio responde 404, igual que si no existiera. */
+  const ownOrder = async (req: FastifyRequest) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const order = await prisma.order.findFirst({ where: { id, tenantId: s.tid }, select: { id: true } });
+    if (!order) throw new NotFoundError("Orden no encontrada");
+    return { s, id };
+  };
+  const stageResult = async (id: string) => {
+    const o = await prisma.order.findFirstOrThrow({ where: { id }, select: { id: true, code: true, status: true } });
+    return o;
+  };
+
+  // Cotizar (o cotizar de nuevo): un solo valor, sin desglosar. Pasa a «cotización enviada» y le avisa al cliente.
+  // (Por dentro se guarda todo como mano de obra y repuestos en cero; al cliente solo le llega el total.)
+  app.post("/orders/:id/quote", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const b = z.object({ total: z.number().int().positive().max(100_000_000), notes: z.string().trim().max(300).optional() }).strict().parse(req.body);
+    await sendQuote(prisma, id, { laborCost: b.total, partsCost: 0, notes: b.notes || undefined, actorId: s.uid });
+    return stageResult(id);
+  });
+
+  // La reparación ya estaba pagada: se salta la cotización y pasa directo a reparación (sin avisarle al cliente).
+  app.post("/orders/:id/prepaid", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const b = z.object({ amount: z.number().int().positive().max(100_000_000) }).strict().parse(req.body);
+    await markPaidInAdvance(prisma, id, { amount: b.amount, actorId: s.uid });
+    return stageResult(id);
+  });
+
+  // Lo que respondió el cliente a la cotización (por teléfono o en el local): aprobar pasa a reparación; rechazar, a devolver.
+  app.post("/orders/:id/quote/answer", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const b = z
+      .discriminatedUnion("kind", [
+        z.object({ kind: z.literal("APPROVE"), payNow: z.boolean().optional() }).strict(),
+        z.object({ kind: z.literal("REJECT"), reason: z.string().trim().max(300).optional() }).strict(),
+      ])
+      .parse(req.body);
+    await answerQuote(prisma, id, b.kind === "APPROVE" ? { kind: "APPROVE", payNow: b.payNow } : { kind: "REJECT", reason: b.reason || undefined }, undefined, s.uid);
+    return stageResult(id);
+  });
+
+  // Pasar de etapa: listo para retirar, entregado o devuelto sin reparar (con el motivo).
+  app.post("/orders/:id/status", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const b = z
+      .object({ to: z.enum(["READY", "DELIVERED", "RETURN_READY"]), reason: z.string().trim().max(300).optional() })
+      .strict()
+      .parse(req.body);
+    if (b.to === "RETURN_READY" && (b.reason?.length ?? 0) < 2) throw new DomainError("Escribe el motivo de la devolución (por ejemplo: el repuesto no se consigue)");
+    const note = { READY: "Marcado como listo desde el portal", DELIVERED: "Entregado, registrado desde el portal", RETURN_READY: "Devolución sin reparar, registrada desde el portal" }[b.to];
+    await changeStatus(prisma, id, b.to, { note, actorId: s.uid, ...(b.to === "RETURN_READY" ? { returnReason: b.reason } : {}) });
+    return stageResult(id);
+  });
+
+  // Abono: registrarlo, cambiar el monto o marcarlo recibido o pendiente.
+  app.patch("/orders/:id/deposit", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const b = z
+      .object({ amount: z.number().int().positive().max(100_000_000).optional(), paid: z.boolean().optional() })
+      .strict()
+      .refine((v) => v.amount !== undefined || v.paid !== undefined, "No hay nada que cambiar")
+      .parse(req.body);
+    await setDeposit(prisma, id, b, s.uid);
+    return stageResult(id);
+  });
+
+  // Costos del equipo (repuestos y lo que se gastó en él): internos, para saber la ganancia real. Se pueden agregar en cualquier etapa.
+  const costBody = z.object({ concept: z.string().trim().min(1).max(120), amount: z.number().int().positive().max(100_000_000) }).strict();
+  app.post("/orders/:id/costs", async (req, reply) => {
+    const { s, id } = await ownOrder(req);
+    const b = costBody.parse(req.body);
+    return reply.code(201).send(await addCost(prisma, s.tid, id, { ...b, actorId: s.uid }));
+  });
+  app.patch("/orders/:id/costs/:costId", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const { costId } = z.object({ costId: z.string().min(1) }).parse(req.params);
+    const b = costBody.partial().refine((v) => Object.keys(v).length > 0, "No hay nada que cambiar").parse(req.body);
+    return updateCost(prisma, s.tid, id, costId, { ...b, actorId: s.uid });
+  });
+  app.delete("/orders/:id/costs/:costId", async (req) => {
+    const { s, id } = await ownOrder(req);
+    const { costId } = z.object({ costId: z.string().min(1) }).parse(req.params);
+    await removeCost(prisma, s.tid, id, costId, s.uid);
+    return { ok: true };
+  });
+
   // Cuántos equipos urgentes hay (vencidos, para hoy o para dentro de uno o dos días): burbuja de la pestaña Equipos.
   app.get("/orders/urgent", async (req) => {
     const s = requireAuth(req);
@@ -384,7 +517,9 @@ export async function buildApp(
       },
     });
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
-    return { ...order, photos: await listPhotos(prisma, s.tid, order.id), reminders: await listOrderReminders(prisma, s.tid, order.id), ...urgencyFields(order) };
+    // Lo gastado en el equipo (repuestos y demás): es interno, nunca le llega al cliente.
+    const costs = await listCosts(prisma, s.tid, order.id);
+    return { ...order, costs, costTotal: totalCost(costs), photos: await listPhotos(prisma, s.tid, order.id), reminders: await listOrderReminders(prisma, s.tid, order.id), ...urgencyFields(order) };
   });
 
   // ---------- Fotos de los equipos ----------
@@ -522,7 +657,11 @@ export async function buildApp(
     const today = bogotaDay(new Date());
     const from = startOfBogotaDay(q.from ?? `${today.slice(0, 8)}01`);
     const to = new Date(startOfBogotaDay(q.to ?? today).getTime() + 86_400_000);
-    return prisma.expense.findMany({ where: { tenantId: s.tid, spentAt: { gte: from, lt: to } }, orderBy: { spentAt: "desc" } });
+    const rows = await prisma.expense.findMany({ where: { tenantId: s.tid, spentAt: { gte: from, lt: to } }, orderBy: { spentAt: "desc" } });
+    // Los gastos de un equipo muestran su código.
+    const orders = await prisma.order.findMany({ where: { id: { in: rows.flatMap((r) => (r.orderId ? [r.orderId] : [])) }, tenantId: s.tid }, select: { id: true, code: true } });
+    const codes = new Map(orders.map((o) => [o.id, o.code]));
+    return rows.map((r) => ({ ...r, orderCode: r.orderId ? (codes.get(r.orderId) ?? null) : null }));
   });
 
   app.post("/expenses", async (req, reply) => {

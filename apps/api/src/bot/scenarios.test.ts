@@ -6,7 +6,7 @@ import { handleTelegramUpdate } from "./engine.js";
 import type { TelegramApi } from "./telegram.js";
 
 /**
- * 100 escenarios de punta a punta del bot: lo que Daniel escribe → lo que el bot responde → lo que queda en la base.
+ * 86 escenarios de punta a punta del bot: lo que Daniel escribe → lo que el bot responde → lo que queda en la base.
  * Es la prueba de regresión del flujo completo: se corre con `npm test` y debe seguir en 100/100.
  * Requiere la base local con migraciones. Cada escenario usa su propio negocio y su propio chat.
  */
@@ -288,48 +288,17 @@ const S: Scenario[] = [
   { name: "dos acciones del mismo equipo en un mensaje", orders: ["RECEIVED"], steps: [["A-00 cotización 100000\nA-00 lo necesita para mañana", "2)"], ["sí"]], status: { "A-00": "QUOTE_SENT" }, check: async (c) => expect((await c.orders())[0]!.neededBy).not.toBeNull() },
   { name: "cotizar y aprobar en el mismo mensaje: lo segundo se rechaza por etapa", orders: ["RECEIVED"], steps: [["A-00 cotización 100000\nA-00 aprobó", "no tiene una cotización esperando respuesta", "1)"]], pending: 1 },
 
-  // ───────────── Registro con plantilla (81-97)
-  {
-    name: "/nuevo: plantilla llena → confirma → equipo registrado",
-    steps: [["/nuevo", "Copia la plantilla"], [TPL(), "Registrar equipo de Laura Gómez", "300 123 4567", "Nevera Samsung RT38"], ["sí", "Equipo registrado: A-00"]],
-    check: async (c) => {
-      const o = (await c.orders())[0]!;
-      expect([o.code, o.status, o.customer.fullName, o.customer.phone]).toEqual(["A-00", "RECEIVED", "Laura Gómez", "+573001234567"]);
-    },
-  },
-  { name: "registro mínimo (solo obligatorios)", steps: [[TPL({ Marca: "", Modelo: ""}), "Registrar equipo"], ["sí", "A-00"]] },
-  { name: "sin autorización de datos no se registra", steps: [[TPL({ "Autorizó datos": "" }), "Autorizó datos: falta"]], pending: 0, check: async (c) => expect(await c.orders()).toHaveLength(0) },
-  { name: "autorización «no» → no se registra (Ley 1581)", steps: [[TPL({ "Autorizó datos": "no" }), "Ley 1581"]], pending: 0 },
-  { name: "celular inválido", steps: [[TPL({ Celular: "12345" }), "Celular"]], pending: 0 },
-  { name: "nombre sin apellido", steps: [[TPL({ Nombre: "Laura" }), "Nombre"]], pending: 0 },
-  { name: "todos los errores juntos", steps: [[TPL({ Nombre: "Laura", Celular: "999", Falla: "" }), "Nombre", "Celular", "Falla"]], pending: 0 },
-  { name: "dos registros en un mensaje", steps: [[`${TPL()}\n\n${TPL({ Nombre: "Pedro Ruiz", Celular: "3109876543", Equipo: "Lavadora" })}`, "1)", "2)"], ["sí", "A-00", "A-01"]], check: async (c) => expect(await c.orders()).toHaveLength(2) },
-  { name: "un registro bueno y uno malo: solo el bueno", steps: [[`${TPL()}\n\n${TPL({ Nombre: "Pedro", Celular: "1" })}`, "1)", "Registro 2"], ["sí", "A-00"]], check: async (c) => expect(await c.orders()).toHaveLength(1) },
-  {
-    name: "con abono y fecha",
-    steps: [[TPL({ Abono: "50 mil recibido", "Para cuándo": "mañana" }), "Abono: $50.000", "Lo necesita"], ["sí", "A-00"]],
-    check: async (c) => {
-      const o = (await c.orders())[0]!;
-      expect([o.depositAmount, o.depositPaid, o.neededBy?.toISOString().slice(0, 10)]).toEqual([50000, true, addDays(c.today, 1)]);
-    },
-  },
-  { name: "lo trae otra persona", steps: [[TPL({ "Lo trae": "Pedro Gómez 3101234567" }), "Lo trae: Pedro Gómez · 310 123 4567"], ["sí", "A-00"]] },
-  {
-    name: "cliente que ya autorizó: puede omitir la autorización",
-    steps: [[TPL(), "Registrar"], ["sí", "A-00"], [TPL({ "Autorizó datos": "", Equipo: "Televisor" }), "Registrar equipo de Laura Gómez"], ["sí", "A-01"]],
-  },
-  { name: "clave desconocida avisa", steps: [[TPL({ Color: "rojo" }), "No reconozco", "Color"]] },
-  { name: "celular con +57 y espacios", steps: [[TPL({ Celular: "+57 300 123 4567" }), "300 123 4567"], ["sí", "A-00"]] },
-  { name: "claves en mayúsculas y «Sí» con tilde", steps: [[TPL().replace("Nombre:", "NOMBRE:").replace("Autorizó datos: Sí", "AUTORIZO DATOS: Sí"), "Registrar"], ["sí", "A-00"]] },
-  { name: "abono inválido", steps: [[TPL({ Abono: "mucho" }), "Abono"]], pending: 0 },
-  { name: "fecha inválida en la plantilla", steps: [[TPL({ "Para cuándo": "ayer" }), "Para cuándo"]], pending: 0 },
+  // ───────────── Registrar equipos ya no es por Telegram (81-84)
+  { name: "/nuevo manda al portal", steps: [["/nuevo", "desde el portal", "!Nombre:"]], pending: 0 },
+  { name: "/registrar manda al portal", steps: [["/registrar", "desde el portal"]], pending: 0 },
+  { name: "la plantilla de antes no registra nada", steps: [[TPL(), "desde el portal"]], pending: 0, check: async (c) => expect(await c.orders()).toHaveLength(0) },
+  { name: "«sí» después de la plantilla no registra nada", steps: [[TPL(), "desde el portal"], ["sí", "No tengo nada pendiente"]], pending: 0, check: async (c) => expect(await c.orders()).toHaveLength(0) },
 
   // ───────────── Robustez y seguridad (98-100+)
   { name: "texto sin código", steps: [["hola buenas", "No encontré el código"]], pending: 0 },
   { name: "código solo, sin acción", orders: ["RECEIVED"], steps: [["A-00", "No entendí qué pasó"]], pending: 0 },
   { name: "mensaje gigante no tumba el bot", orders: ["RECEIVED"], steps: [["A-00 cotización 100000 " + "x".repeat(6000), "A-00"]] },
   { name: "intento de inyección SQL se trata como texto", orders: ["RECEIVED"], steps: [["A-00'; DROP TABLE \"Order\";--", "No entendí"]], check: async (c) => expect(await c.orders()).toHaveLength(1) },
-  { name: "HTML en la falla se guarda como texto y la respuesta no es HTML", steps: [[TPL({ Falla: "<b>no enciende</b> <script>x</script>" }), "Registrar"], ["sí", "A-00"]] },
   { name: "comando con @bot y en mayúsculas", steps: [["/AYUDA@cetronik_taller_bot", "Hola Daniel"], ["/start", "Hola Daniel"]] },
   {
     name: "otro chat/negocio no ve ni confirma lo pendiente",
@@ -360,8 +329,8 @@ const S: Scenario[] = [
 ];
 
 // Los de «Telegram caído» no pueden mirar respuestas: se preparan sin enviar. El resto usa el chat normal.
-describe("100 escenarios de punta a punta del bot", () => {
-  it("son exactamente 100", () => expect(S).toHaveLength(100));
+describe("86 escenarios de punta a punta del bot", () => {
+  it("son exactamente 86", () => expect(S).toHaveLength(86));
 
   it.each(S.map((s, i) => [String(i + 1).padStart(3, "0"), s.name, s] as const))("#%s %s", async (_n, _name, s) => {
     const c = await newCtx(s.failSend);

@@ -300,6 +300,7 @@ model Message {
 
 enum ReminderKind {
   QUOTE_DAILY
+  PICKUP_DAILY
   PICKUP_30D
   PICKUP_FINAL_60D
   AUTO_RECYCLE // 24 h después del aviso final: una persona confirma el reciclaje en el portal

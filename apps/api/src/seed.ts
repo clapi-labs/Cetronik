@@ -129,7 +129,10 @@ async function demoData(tenantId: string) {
   // espera que alguien confirme el reciclaje.
   const firstQuoteReminder = await prisma.reminder.findFirstOrThrow({ where: { orderId: q1.id, kind: "QUOTE_DAILY" }, orderBy: { dueAt: "asc" } });
   await prisma.reminder.update({ where: { id: firstQuoteReminder.id }, data: { dueAt: new Date(Date.now() - 3_600_000) } });
-  await prisma.reminder.updateMany({ where: { orderId: ret.id, kind: "PICKUP_30D" }, data: { dueAt: new Date(Date.now() - 3 * 86_400_000), sentAt: new Date(Date.now() - 3 * 86_400_000) } });
+  // De los diarios de retiro, el primero ya salió y los demás se cancelaron, porque ya pasó el aviso final.
+  const [firstDaily, ...otherDaily] = await prisma.reminder.findMany({ where: { orderId: ret.id, kind: "PICKUP_DAILY" }, orderBy: { dueAt: "asc" } });
+  await prisma.reminder.update({ where: { id: firstDaily!.id }, data: { dueAt: new Date(Date.now() - 3 * 86_400_000), sentAt: new Date(Date.now() - 3 * 86_400_000) } });
+  await prisma.reminder.updateMany({ where: { id: { in: otherDaily.map((r) => r.id) } }, data: { cancelledAt: new Date(Date.now() - 2 * 86_400_000) } });
   await prisma.reminder.updateMany({ where: { orderId: ret.id, kind: "PICKUP_FINAL_60D" }, data: { dueAt: new Date(Date.now() - 2 * 86_400_000), sentAt: new Date(Date.now() - 2 * 86_400_000) } });
   await prisma.reminder.updateMany({ where: { orderId: ret.id, kind: "AUTO_RECYCLE" }, data: { dueAt: new Date(Date.now() - 86_400_000) } });
 

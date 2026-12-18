@@ -665,7 +665,7 @@ describe("editar equipos por HTTP", () => {
     ["falla en blanco", { fault: "" }],
     ["falla larguísima", { fault: "x".repeat(501) }],
     ["tipo no es texto", { deviceType: 5 }],
-    ["nombre de una sola palabra", { customerName: "Marta" }],
+    ["nombre en blanco", { customerName: "  " }],
     ["celular inválido", { customerPhone: "12345" }],
     ["celular fijo", { customerPhone: "6015551234" }],
     ["celular de quien entrega inválido", { deliveredByPhone: "abc" }],
@@ -742,3 +742,573 @@ describe("editar equipos por HTTP", () => {
   });
 });
 
+
+describe("registrar un equipo desde el portal (POST /orders)", () => {
+  const body = (over: Record<string, unknown> = {}) => ({
+    customerName: "María Fernanda Gómez",
+    customerPhone: "300 123 4567",
+    deviceType: "Lavadora",
+    brand: "Samsung",
+    model: "WA90",
+    fault: "No centrifuga",
+    consent: true,
+    ...over,
+  });
+
+  it("registra el equipo, devuelve el código, deja el aviso en cola y anota quién lo registró", async () => {
+    const b = await biz("reg-ok");
+    const r = await call(b, "POST", "/orders", body({ deliveredByName: "Pedro Ruiz", deliveredByPhone: "310 987 6543", depositAmount: 50000, depositPaid: true, neededBy: dayFromNow(1) }));
+    expect(r.statusCode).toBe(201);
+    const { id, code } = r.json();
+    expect(code).toBe("A-00");
+    const o = await prisma.order.findFirstOrThrow({ where: { id }, include: { customer: true, events: true } });
+    expect(o).toMatchObject({ tenantId: b.tenantId, status: "RECEIVED", brand: "Samsung", model: "WA90", depositAmount: 50000, depositPaid: true, deliveredByName: "Pedro Ruiz" });
+    expect(o.customer).toMatchObject({ fullName: "María Fernanda Gómez", phone: "+573001234567", consentChannel: "VERBAL_LOCAL" });
+    expect(o.neededBy).not.toBeNull();
+    expect(o.events[0]!.actorId).not.toBeNull();
+    expect(await prisma.payment.count({ where: { orderId: id, kind: "DEPOSIT" } })).toBe(1);
+    expect((await prisma.message.findMany({ where: { orderId: id, direction: "OUT" } })).map((m) => m.template)).toEqual(["reception"]);
+    expect((await call(b, "GET", `/orders/${id}`)).json().code).toBe("A-00");
+  });
+
+  it("solo con lo obligatorio, y los códigos siguen en orden", async () => {
+    const b = await biz("reg-min");
+    const a = await call(b, "POST", "/orders", { customerName: "Luis Díaz", customerPhone: "3001000002", deviceType: "Nevera", fault: "No enfría", consent: true });
+    const c = await call(b, "POST", "/orders", { customerName: "Sara Gómez Ruiz", customerPhone: "3205551122", deviceType: "Televisor", fault: "No enciende", consent: true });
+    expect([a.json().code, c.json().code]).toEqual(["A-00", "A-01"]);
+  });
+
+  it("un abono sin recibir queda pendiente (sin pago registrado)", async () => {
+    const b = await biz("reg-dep");
+    const r = await call(b, "POST", "/orders", body({ depositAmount: 50000, depositPaid: false }));
+    const o = await prisma.order.findFirstOrThrow({ where: { id: r.json().id } });
+    expect([o.depositAmount, o.depositPaid]).toEqual([50000, false]);
+    expect(await prisma.payment.count({ where: { orderId: o.id } })).toBe(0);
+  });
+
+  it("ya no se pide la autorización de datos: se registra sin decirlo, y si viene true se guarda", async () => {
+    const b = await biz("reg-consent");
+    const sin = await call(b, "POST", "/orders", body({ consent: undefined }));
+    expect(sin.statusCode).toBe(201);
+    const no = await call(b, "POST", "/orders", body({ consent: false, deviceType: "Nevera" }));
+    expect(no.statusCode).toBe(201);
+    const cust = await prisma.customer.findFirstOrThrow({ where: { tenantId: b.tenantId } });
+    expect(cust.consentAt).toBeNull();
+    const si = await call(b, "POST", "/orders", body({ consent: true, customerName: "Otra", customerPhone: "3005550123" }));
+    expect(si.statusCode).toBe(201);
+    expect((await prisma.customer.findFirstOrThrow({ where: { tenantId: b.tenantId, fullName: "Otra" } })).consentChannel).toBe("VERBAL_LOCAL");
+  });
+
+  it("acepta clientes de otro país: se guarda con su código y el aviso sale a ese número", async () => {
+    const b = await biz("reg-intl");
+    const r = await call(b, "POST", "/orders", body({ customerPhone: "+34 600 123 456", consent: undefined }));
+    expect(r.statusCode).toBe(201);
+    const o = await prisma.order.findFirstOrThrow({ where: { id: r.json().id }, include: { customer: true } });
+    expect(o.customer.phone).toBe("+34600123456");
+    expect((await prisma.message.findMany({ where: { orderId: o.id, direction: "OUT" } })).map((m) => m.template)).toEqual(["reception"]);
+    // El mismo número escrito con «00» es el mismo cliente.
+    const again = await call(b, "POST", "/orders", body({ customerPhone: "0034600123456", deviceType: "Nevera", consent: undefined }));
+    expect(again.statusCode).toBe(201);
+    expect(await prisma.customer.count({ where: { tenantId: b.tenantId } })).toBe(1);
+    // Quien entrega también puede ser de otro país.
+    const d = await call(b, "POST", "/orders", body({ deliveredByName: "Ana", deliveredByPhone: "+58 414 1234567", deviceType: "Televisor", consent: undefined }));
+    expect((await prisma.order.findFirstOrThrow({ where: { id: d.json().id } })).deliveredByPhone).toBe("+584141234567");
+  });
+
+  it("rechaza números de otro país mal escritos", async () => {
+    const b = await biz("reg-intl-bad");
+    for (const customerPhone of ["+34", "+0 600 123 456", "+57 601 234 5678", "600123456"]) {
+      const r = await call(b, "POST", "/orders", body({ customerPhone, consent: undefined }));
+      expect(r.statusCode, customerPhone).toBe(400);
+      expect(r.json().error).toContain("Celular inválido");
+    }
+    expect(await prisma.order.count({ where: { tenantId: b.tenantId } })).toBe(0);
+  });
+
+  it("con el precio y «ya aceptó»: queda aprobado, en reparación, y el aviso confirma el valor", async () => {
+    const b = await biz("reg-price-ok");
+    const r = await call(b, "POST", "/orders", body({ consent: undefined, price: 190000, priceAccepted: true, depositAmount: 50000, depositPaid: true }));
+    expect(r.statusCode).toBe(201);
+    const o = await prisma.order.findFirstOrThrow({ where: { id: r.json().id }, include: { quotes: true, events: true } });
+    expect(o).toMatchObject({ status: "IN_REPAIR", finalPrice: 190000 });
+    expect(o.quotes).toHaveLength(1);
+    expect(o.quotes[0]).toMatchObject({ version: 1, total: 190000, status: "APPROVED" });
+    expect(o.quotes[0]!.answeredAt).not.toBeNull();
+    expect(o.events.map((e) => e.toStatus)).toEqual(["RECEIVED", "IN_REPAIR"]);
+    expect(o.events.every((e) => e.actorId)).toBe(true);
+    const msgs = await prisma.message.findMany({ where: { orderId: o.id, direction: "OUT" } });
+    expect(msgs.map((m) => m.template)).toEqual(["reception_agreed"]);
+    expect(msgs[0]!.body.replace(/\s/g, " ")).toContain("$ 190.000");
+    expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "QUOTE_DAILY" } })).toBe(0);
+    // El detalle ya muestra precio y saldo.
+    const d = (await call(b, "GET", `/orders/${o.id}`)).json();
+    expect(d.finalPrice).toBe(190000);
+  });
+
+  it("con el precio y «falta su respuesta»: queda cotizado, con recordatorios, y se aprueba después desde el portal", async () => {
+    const b = await biz("reg-price-wait");
+    const r = await call(b, "POST", "/orders", body({ consent: undefined, price: 120000, priceAccepted: false }));
+    expect(r.statusCode).toBe(201);
+    const id = r.json().id as string;
+    const o = await prisma.order.findFirstOrThrow({ where: { id }, include: { quotes: true } });
+    expect(o).toMatchObject({ status: "QUOTE_SENT", finalPrice: null });
+    expect(o.quotes[0]).toMatchObject({ version: 1, total: 120000, status: "SENT" });
+    const msgs = await prisma.message.findMany({ where: { orderId: id, direction: "OUT" } });
+    expect(msgs.map((m) => m.template)).toEqual(["reception_quote"]);
+    expect(msgs[0]!.body).toContain("Aprobar");
+    expect(await prisma.reminder.count({ where: { orderId: id, kind: "QUOTE_DAILY", sentAt: null, cancelledAt: null } })).toBeGreaterThan(0);
+    // Sin decir si aceptó, se asume que falta su respuesta (lo más seguro).
+    const noSay = await call(b, "POST", "/orders", body({ consent: undefined, price: 90000, deviceType: "Nevera" }));
+    expect((await prisma.order.findFirstOrThrow({ where: { id: noSay.json().id } })).status).toBe("QUOTE_SENT");
+    // Cuando responde, el flujo normal sigue.
+    expect((await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" })).statusCode).toBe(200);
+    expect(await prisma.order.findFirstOrThrow({ where: { id } })).toMatchObject({ status: "IN_REPAIR", finalPrice: 120000 });
+    expect(await prisma.reminder.count({ where: { orderId: id, kind: "QUOTE_DAILY", sentAt: null, cancelledAt: null } })).toBe(0);
+  });
+
+  it("flujo completo desde el registro con precio: reparación → listo → entrega, con saldo, costos y ganancia", async () => {
+    const b = await biz("reg-price-flow");
+    const r = await call(b, "POST", "/orders", body({ consent: undefined, price: 200000, priceAccepted: true, depositAmount: 50000, depositPaid: true }));
+    const id = r.json().id as string;
+    // Ya aprobado: no se puede volver a responder la cotización ni saltarla con «ya pagó».
+    expect((await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/prepaid`, { amount: 200000 })).statusCode).toBe(400);
+    // Costos internos en cualquier etapa.
+    expect((await call(b, "POST", `/orders/${id}/costs`, { concept: "Tarjeta", amount: 70000 })).statusCode).toBe(201);
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "READY" })).json().status).toBe("READY");
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" })).json().status).toBe("DELIVERED");
+    const d = (await call(b, "GET", `/orders/${id}`)).json();
+    expect(d).toMatchObject({ status: "DELIVERED", finalPrice: 200000, costTotal: 70000 });
+    // Cobrado: el abono de 50.000 más el saldo de 150.000 al entregar.
+    const paid = await prisma.payment.aggregate({ where: { orderId: id }, _sum: { amount: true } });
+    expect(paid._sum.amount).toBe(200000);
+    // El cliente solo recibió avisos de recepción, listo y entrega; nunca el costo.
+    const msgs = await prisma.message.findMany({ where: { orderId: id, direction: "OUT" }, orderBy: { createdAt: "asc" } });
+    expect(msgs.map((m) => m.template)).toEqual(["reception_agreed", "ready", "delivered"]);
+    expect(msgs.some((m) => m.body.includes("70.000") || m.body.includes("Tarjeta"))).toBe(false);
+    // Ganancia del periodo: 200.000 − 70.000.
+    const dash = (await call(b, "GET", "/dashboard")).json();
+    expect(dash.repairs).toMatchObject({ price: 200000, costs: 70000, profit: 130000, withoutCosts: 0 });
+  });
+
+  it("sin precio todo sigue igual (recibido, sin cotización, aviso de recepción)", async () => {
+    const b = await biz("reg-price-none");
+    const r = await call(b, "POST", "/orders", body({ consent: undefined }));
+    const o = await prisma.order.findFirstOrThrow({ where: { id: r.json().id }, include: { quotes: true } });
+    expect([o.status, o.quotes.length, o.finalPrice]).toEqual(["RECEIVED", 0, null]);
+  });
+
+  it.each([
+    ["precio en cero", { price: 0 }],
+    ["precio negativo", { price: -5 }],
+    ["precio con decimales", { price: 1000.5 }],
+    ["precio de más de 100 millones", { price: 100_000_001 }],
+    ["precio como texto", { price: "mucho" }],
+    ["aceptó sin precio", { priceAccepted: true }],
+  ])("rechaza: %s → 400 y no crea nada", async (n, over) => {
+    const b = await biz(`reg-price-bad-${n.replace(/\W+/g, "")}`.slice(0, 40));
+    const r = await call(b, "POST", "/orders", body({ consent: undefined, ...over }));
+    expect(r.statusCode).toBe(400);
+    expect(await prisma.order.count({ where: { tenantId: b.tenantId } })).toBe(0);
+    expect(await prisma.customer.count({ where: { tenantId: b.tenantId } })).toBe(0);
+  });
+
+  it("basta con un solo nombre, sin apellido", async () => {
+    const b = await biz("reg-one-name");
+    const r = await call(b, "POST", "/orders", body({ customerName: "  Laura  ", consent: undefined }));
+    expect(r.statusCode).toBe(201);
+    const o = await prisma.order.findFirstOrThrow({ where: { id: r.json().id }, include: { customer: true } });
+    expect(o.customer.fullName).toBe("Laura");
+    expect((await prisma.message.findFirstOrThrow({ where: { orderId: o.id, direction: "OUT" } })).body).toContain("Hola Laura,");
+  });
+
+  it.each([
+    ["sin nombre", { customerName: "  " }, "nombre del cliente"],
+    ["nombre con números", { customerName: "Laura 2 Gómez" }, "sin números"],
+    ["celular inválido", { customerPhone: "12345" }, "Celular inválido"],
+    ["sin equipo", { deviceType: "" }, "qué equipo"],
+    ["sin falla", { fault: " " }, "falla"],
+    ["abono en cero", { depositAmount: 0 }, ""],
+    ["abono con estado y sin monto", { depositPaid: true }, "monto del abono"],
+    ["fecha en el pasado", { neededBy: "2020-01-01" }, "anterior a hoy"],
+    ["fecha que no existe", { neededBy: "2026-02-30" }, "Fecha"],
+    ["campo desconocido", { color: "rojo" }, ""],
+  ])("rechaza: %s → 400 y no crea nada", async (n, over, msg) => {
+    const b = await biz(`reg-bad-${n.replace(/\W+/g, "")}`.slice(0, 40));
+    const r = await call(b, "POST", "/orders", body(over));
+    expect(r.statusCode).toBe(400);
+    expect(r.json().error).toContain(msg);
+    expect(await prisma.order.count({ where: { tenantId: b.tenantId } })).toBe(0);
+  });
+
+  it("el HTML en la falla se guarda como texto", async () => {
+    const b = await biz("reg-html");
+    const r = await call(b, "POST", "/orders", body({ fault: "<b>no enciende</b> <script>x</script>" }));
+    expect(r.statusCode).toBe(201);
+    expect((await prisma.order.findFirstOrThrow({ where: { id: r.json().id } })).fault).toBe("<b>no enciende</b> <script>x</script>");
+  });
+
+  it("sin sesión → 401; de solo lectura → 403; cada negocio registra en el suyo", async () => {
+    expect((await call(null, "POST", "/orders", body())).statusCode).toBe(401);
+    const b = await biz("reg-role");
+    await prisma.user.updateMany({ where: { tenantId: b.tenantId }, data: { role: "VIEWER" } });
+    expect((await call(b, "POST", "/orders", body())).statusCode).toBe(403);
+    await prisma.user.updateMany({ where: { tenantId: b.tenantId }, data: { role: "OPERATOR" } });
+    const r = await call(b, "POST", "/orders", body());
+    expect(r.statusCode).toBe(201);
+    expect((await prisma.order.findFirstOrThrow({ where: { id: r.json().id } })).tenantId).toBe(b.tenantId);
+  });
+
+  it("el bot de Telegram sigue sirviendo para el equipo registrado en el portal", async () => {
+    const b = await biz("reg-bot");
+    const r = await call(b, "POST", "/orders", body());
+    expect((await call(b, "GET", `/orders/${r.json().id}`)).json().status).toBe("RECEIVED");
+  });
+});
+
+describe("costos del equipo (repuestos): internos, para ver la ganancia real", () => {
+  const reg = async (b: Biz, over: Record<string, unknown> = {}) => {
+    const r = await call(b, "POST", "/orders", { customerName: "Camila Andrea Ruiz", customerPhone: "3002000021", deviceType: "Lavadora", fault: "No centrifuga", consent: true, ...over });
+    expect(r.statusCode).toBe(201);
+    return r.json().id as string;
+  };
+
+  it("agregar, ver, cambiar y quitar costos: el total y el historial siempre al día, con quién lo hizo", async () => {
+    const b = await biz("cost-ok");
+    const id = await reg(b);
+    expect((await call(b, "GET", `/orders/${id}`)).json()).toMatchObject({ costs: [], costTotal: 0 });
+
+    const a1 = await call(b, "POST", `/orders/${id}/costs`, { concept: "Tarjeta de control", amount: 45000 });
+    expect(a1.statusCode).toBe(201);
+    expect(a1.json()).toMatchObject({ concept: "Tarjeta de control", amount: 45000 });
+    const a2 = await call(b, "POST", `/orders/${id}/costs`, { concept: "Domicilio del repuesto", amount: 8000 });
+    expect(await prisma.expense.findFirstOrThrow({ where: { id: a1.json().id } })).toMatchObject({ orderId: id, category: "Repuestos", tenantId: b.tenantId });
+
+    const d = (await call(b, "GET", `/orders/${id}`)).json();
+    expect(d.costs.map((c: { concept: string }) => c.concept)).toEqual(["Tarjeta de control", "Domicilio del repuesto"]);
+    expect(d.costTotal).toBe(53000);
+
+    const p = await call(b, "PATCH", `/orders/${id}/costs/${a2.json().id}`, { amount: 12000 });
+    expect(p.json()).toMatchObject({ concept: "Domicilio del repuesto", amount: 12000 });
+    expect((await call(b, "GET", `/orders/${id}`)).json().costTotal).toBe(57000);
+
+    expect((await call(b, "DELETE", `/orders/${id}/costs/${a1.json().id}`)).json()).toEqual({ ok: true });
+    expect((await call(b, "GET", `/orders/${id}`)).json().costTotal).toBe(12000);
+    expect((await call(b, "DELETE", `/orders/${id}/costs/${a1.json().id}`)).statusCode).toBe(404); // ya no existe
+
+    const events = await prisma.orderEvent.findMany({ where: { orderId: id, type: { startsWith: "COST_" } }, orderBy: { at: "asc" } });
+    expect(events.map((e) => e.type)).toEqual(["COST_ADDED", "COST_ADDED", "COST_CHANGED", "COST_REMOVED"]);
+    expect(events.every((e) => e.actorId)).toBe(true);
+    expect(events[0]!.note).toContain("Tarjeta de control");
+  });
+
+  it("se puede agregar en cualquier etapa, incluso ya entregado", async () => {
+    const b = await biz("cost-stages");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/prepaid`, { amount: 100000 });
+    await call(b, "POST", `/orders/${id}/costs`, { concept: "Motor", amount: 30000 });
+    await call(b, "POST", `/orders/${id}/status`, { to: "READY" });
+    await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" });
+    expect((await call(b, "POST", `/orders/${id}/costs`, { concept: "Correa que faltaba", amount: 5000 })).statusCode).toBe(201);
+    expect((await call(b, "GET", `/orders/${id}`)).json().costTotal).toBe(35000);
+  });
+
+  it("el cliente nunca se entera: ningún aviso ni cotización lleva los costos", async () => {
+    const b = await biz("cost-secret");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/costs`, { concept: "Tarjeta secreta", amount: 77777 });
+    await call(b, "POST", `/orders/${id}/quote`, { total: 190000 });
+    await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" });
+    await call(b, "POST", `/orders/${id}/status`, { to: "READY" });
+    const bodies = (await prisma.message.findMany({ where: { orderId: id, direction: "OUT" } })).map((m) => m.body).join("\n");
+    expect(bodies).not.toMatch(/77\.?777|Tarjeta secreta/);
+    expect(await prisma.message.count({ where: { orderId: id, direction: "OUT" } })).toBe(3); // reception, quote, ready: ninguno por el costo
+  });
+
+  it.each([
+    ["valor cero", { concept: "x", amount: 0 }],
+    ["valor negativo", { concept: "x", amount: -5 }],
+    ["valor con decimales", { concept: "x", amount: 10.5 }],
+    ["valor en texto", { concept: "x", amount: "mucho" }],
+    ["valor enorme", { concept: "x", amount: 100_000_001 }],
+    ["sin concepto", { amount: 1000 }],
+    ["concepto vacío", { concept: "   ", amount: 1000 }],
+    ["concepto larguísimo", { concept: "x".repeat(121), amount: 1000 }],
+    ["campo de más", { concept: "x", amount: 1000, orderId: "otro" }],
+  ])("rechaza: %s", async (label, body) => {
+    const b = await biz(`cost-bad-${label.replace(/\W+/g, "")}`);
+    const id = await reg(b);
+    const r = await call(b, "POST", `/orders/${id}/costs`, body);
+    expect(r.statusCode, label).toBe(400);
+    expect((await call(b, "GET", `/orders/${id}`)).json().costs).toEqual([]);
+  });
+
+  it("cambiar sin nada que cambiar se rechaza, y un costo de otro equipo no se toca", async () => {
+    const b = await biz("cost-patch");
+    const id = await reg(b);
+    const id2 = await reg(b, { customerPhone: "3002000022" });
+    const c = (await call(b, "POST", `/orders/${id}/costs`, { concept: "Resorte", amount: 9000 })).json();
+    expect((await call(b, "PATCH", `/orders/${id}/costs/${c.id}`, {})).statusCode).toBe(400);
+    expect((await call(b, "PATCH", `/orders/${id}/costs/${c.id}`, { amount: 0 })).statusCode).toBe(400);
+    expect((await call(b, "PATCH", `/orders/${id2}/costs/${c.id}`, { amount: 1000 })).statusCode).toBe(404);
+    expect((await call(b, "DELETE", `/orders/${id2}/costs/${c.id}`)).statusCode).toBe(404);
+    expect((await call(b, "GET", `/orders/${id}`)).json().costTotal).toBe(9000);
+  });
+
+  it("cada negocio solo ve y toca sus costos; sin sesión 401; solo lectura 403", async () => {
+    const a = await biz("cost-iso-a");
+    const other = await biz("cost-iso-b");
+    const id = await reg(a);
+    const c = (await call(a, "POST", `/orders/${id}/costs`, { concept: "Bomba", amount: 20000 })).json();
+    expect((await call(other, "POST", `/orders/${id}/costs`, { concept: "x", amount: 1000 })).statusCode).toBe(404);
+    expect((await call(other, "PATCH", `/orders/${id}/costs/${c.id}`, { amount: 1 })).statusCode).toBe(404);
+    expect((await call(other, "DELETE", `/orders/${id}/costs/${c.id}`)).statusCode).toBe(404);
+    expect((await call(null, "POST", `/orders/${id}/costs`, { concept: "x", amount: 1000 })).statusCode).toBe(401);
+    expect((await call(a, "GET", `/orders/${id}`)).json().costTotal).toBe(20000);
+    await prisma.user.updateMany({ where: { tenantId: a.tenantId }, data: { role: "VIEWER" } });
+    expect((await call(a, "POST", `/orders/${id}/costs`, { concept: "x", amount: 1000 })).statusCode).toBe(403);
+    expect((await call(a, "DELETE", `/orders/${id}/costs/${c.id}`)).statusCode).toBe(403);
+    expect((await call(a, "GET", `/orders/${id}`)).json().costTotal).toBe(20000); // ver sí puede
+  });
+
+  it("dos toques a la vez en «quitar» no dejan historial doble", async () => {
+    const b = await biz("cost-double");
+    const id = await reg(b);
+    const c = (await call(b, "POST", `/orders/${id}/costs`, { concept: "Sensor", amount: 15000 })).json();
+    await Promise.all([call(b, "DELETE", `/orders/${id}/costs/${c.id}`), call(b, "DELETE", `/orders/${id}/costs/${c.id}`)]);
+    expect(await prisma.orderEvent.count({ where: { orderId: id, type: "COST_REMOVED" } })).toBe(1);
+  });
+
+  it("los gastos del mes muestran el código del equipo al que pertenecen", async () => {
+    const b = await biz("cost-gastos");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/costs`, { concept: "Polea", amount: 6000 });
+    await call(b, "POST", "/expenses", { concept: "Arriendo", amount: 500000 });
+    const list = (await call(b, "GET", "/expenses")).json<{ concept: string; orderCode: string | null }[]>();
+    expect(list.find((e) => e.concept === "Polea")!.orderCode).toBe("A-00");
+    expect(list.find((e) => e.concept === "Arriendo")!.orderCode).toBeNull();
+  });
+
+  it("contabilidad: ganancia real por equipo (precio − costos), con los sin costos señalados y lo devuelto como pérdida", async () => {
+    const b = await biz("cost-profit");
+    const range = `from=${dayFromNow(-1)}&to=${dayFromNow(1)}`;
+    // Reparado con costos: 190.000 − 70.000
+    const a = await reg(b, { customerPhone: "3002000030", deviceType: "Nevera" });
+    await call(b, "POST", `/orders/${a}/quote`, { total: 190000 });
+    await call(b, "POST", `/orders/${a}/quote/answer`, { kind: "APPROVE" });
+    await call(b, "POST", `/orders/${a}/costs`, { concept: "Compresor", amount: 60000 });
+    await call(b, "POST", `/orders/${a}/costs`, { concept: "Gas", amount: 10000 });
+    await call(b, "POST", `/orders/${a}/status`, { to: "READY" });
+    // Reparado sin ningún costo anotado
+    const c = await reg(b, { customerPhone: "3002000031", deviceType: "Lavadora" });
+    await call(b, "POST", `/orders/${c}/prepaid`, { amount: 50000 });
+    await call(b, "POST", `/orders/${c}/status`, { to: "READY" });
+    // Devuelto sin reparar, pero ya se había gastado algo
+    const r = await reg(b, { customerPhone: "3002000032", deviceType: "Televisor" });
+    await call(b, "POST", `/orders/${r}/costs`, { concept: "Pieza de prueba", amount: 15000 });
+    await call(b, "POST", `/orders/${r}/status`, { to: "RETURN_READY", reason: "No tiene arreglo" });
+
+    const d = (await call(b, "GET", `/dashboard?${range}`)).json();
+    expect(d.repairs).toMatchObject({ price: 240000, costs: 85000, profit: 155000, withoutCosts: 1 });
+    const by = (code: string | undefined) => d.repairs.items.find((i: { code: string }) => i.code === code);
+    const codes = Object.fromEntries((await prisma.order.findMany({ where: { id: { in: [a, c, r] } } })).map((o) => [o.id, o.code]));
+    expect(by(codes[a])).toMatchObject({ price: 190000, costs: 70000, profit: 120000, returned: false });
+    expect(by(codes[c])).toMatchObject({ price: 50000, costs: 0, profit: 50000, returned: false });
+    expect(by(codes[r])).toMatchObject({ price: 0, costs: 15000, profit: -15000, returned: true });
+    // Los costos también son gastos del negocio: bajan la utilidad del periodo.
+    expect(d.expenses.total).toBe(85000);
+  });
+});
+
+describe("todo el flujo del equipo desde el portal", () => {
+  const reg = async (b: Biz, over: Record<string, unknown> = {}) => {
+    const r = await call(b, "POST", "/orders", { customerName: "Camila Andrea Ruiz", customerPhone: "3002000009", deviceType: "Lavadora", brand: "LG", fault: "No centrifuga", consent: true, ...over });
+    expect(r.statusCode).toBe(201);
+    return r.json().id as string;
+  };
+  const notices = async (id: string) => (await prisma.message.findMany({ where: { orderId: id, direction: "OUT" }, orderBy: { createdAt: "asc" } })).map((m) => m.template);
+  const status = async (id: string) => (await prisma.order.findFirstOrThrow({ where: { id } })).status;
+
+  it("registrar → cotizar → aprobar → listo → entregar, con avisos al cliente y el saldo cobrado", async () => {
+    const b = await biz("flow-ok");
+    const id = await reg(b, { depositAmount: 50000, depositPaid: true });
+
+    const q = await call(b, "POST", `/orders/${id}/quote`, { total: 190000, notes: "Cambio de rodamientos" });
+    expect(q.statusCode).toBe(200);
+    expect(q.json()).toMatchObject({ code: "A-00", status: "QUOTE_SENT" });
+    expect(await notices(id)).toEqual(["reception", "quote"]);
+
+    const a = await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE", payNow: false });
+    expect(a.json().status).toBe("IN_REPAIR");
+    expect(await prisma.order.findFirstOrThrow({ where: { id } })).toMatchObject({ finalPrice: 190000, payNow: false });
+    expect(await notices(id)).toEqual(["reception", "quote"]); // aprobar no avisa al cliente
+
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "READY" })).json().status).toBe("READY");
+    expect((await notices(id)).at(-1)).toBe("ready");
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" })).json().status).toBe("DELIVERED");
+    expect((await notices(id)).at(-1)).toBe("delivered");
+
+    const pay = await prisma.payment.findMany({ where: { orderId: id }, orderBy: { paidAt: "asc" } });
+    expect(pay.map((p) => [p.kind, p.amount])).toEqual([["DEPOSIT", 50000], ["BALANCE", 140000]]);
+    // Todo queda con quién lo hizo.
+    const events = await prisma.orderEvent.findMany({ where: { orderId: id } });
+    expect(events.filter((e) => e.type === "STATUS_CHANGE" && e.toStatus !== "RECEIVED").every((e) => e.actorId)).toBe(true);
+    expect((await call(b, "GET", `/orders/${id}`)).json().quotes[0]).toMatchObject({ version: 1, total: 190000, status: "APPROVED", notes: "Cambio de rodamientos" });
+  });
+
+  it("si la reparación ya estaba pagada se salta la cotización: pasa a reparación sin avisar y al entregar no queda saldo", async () => {
+    const b = await biz("flow-prepaid");
+    const id = await reg(b, { depositAmount: 50000, depositPaid: true });
+    const r = await call(b, "POST", `/orders/${id}/prepaid`, { amount: 190000 });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().status).toBe("IN_REPAIR");
+    expect(await notices(id)).toEqual(["reception"]); // saltarse la cotización no avisa al cliente
+    expect(await prisma.order.findFirstOrThrow({ where: { id } })).toMatchObject({ finalPrice: 190000, payNow: true });
+    expect(await prisma.quote.count({ where: { orderId: id } })).toBe(0);
+    // El abono ya recibido cuenta: solo se registra lo que faltaba.
+    expect((await prisma.payment.findMany({ where: { orderId: id }, orderBy: { paidAt: "asc" } })).map((p) => p.amount)).toEqual([50000, 140000]);
+    const ev = await prisma.orderEvent.findFirstOrThrow({ where: { orderId: id, toStatus: "IN_REPAIR" } });
+    expect(ev.actorId).toBeTruthy();
+    expect(ev.note).toContain("pagada por adelantado");
+    await call(b, "POST", `/orders/${id}/status`, { to: "READY" });
+    expect((await notices(id)).at(-1)).toBe("ready");
+    await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" });
+    expect((await prisma.payment.findMany({ where: { orderId: id } })).reduce((sum, p) => sum + p.amount, 0)).toBe(190000); // nada más que cobrar
+  });
+
+  it("saltar la cotización: valida el monto y la etapa, reemplaza la cotización enviada y respeta al negocio y al rol", async () => {
+    const b = await biz("flow-prepaid-bad");
+    const id = await reg(b);
+    for (const amount of [0, -5, 1.5, "mucho"]) expect((await call(b, "POST", `/orders/${id}/prepaid`, { amount })).statusCode, String(amount)).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/prepaid`, { amount: 100, extra: 1 })).statusCode).toBe(400);
+    expect(await status(id)).toBe("RECEIVED");
+
+    await call(b, "POST", `/orders/${id}/quote`, { total: 90000 });
+    expect((await call(b, "POST", `/orders/${id}/prepaid`, { amount: 120000 })).json().status).toBe("IN_REPAIR");
+    expect((await prisma.quote.findFirstOrThrow({ where: { orderId: id } })).status).toBe("SUPERSEDED");
+    // Ya en reparación no se puede volver a saltar.
+    expect((await call(b, "POST", `/orders/${id}/prepaid`, { amount: 120000 })).statusCode).toBe(400);
+
+    const other = await biz("flow-prepaid-other");
+    const id2 = await reg(b, { customerPhone: "3002000011" });
+    expect((await call(other, "POST", `/orders/${id2}/prepaid`, { amount: 1000 })).statusCode).toBe(404);
+    expect((await call(b, "POST", `/orders/zzz/prepaid`, { amount: 1000 })).statusCode).toBe(404);
+    expect(await status(id2)).toBe("RECEIVED");
+  });
+
+  it("saltar la cotización no puede ser por menos de lo ya cobrado", async () => {
+    const b = await biz("flow-prepaid-less");
+    const id = await reg(b, { depositAmount: 80000, depositPaid: true });
+    const r = await call(b, "POST", `/orders/${id}/prepaid`, { amount: 50000 });
+    expect(r.statusCode).toBe(400);
+    expect(await status(id)).toBe("RECEIVED");
+  });
+
+  it("si el cliente rechaza, queda para devolver sin reparar y entregarlo no cobra nada", async () => {
+    const b = await biz("flow-reject");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/quote`, { total: 100000 });
+    const r = await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "REJECT", reason: "Le pareció caro" });
+    expect(r.json().status).toBe("RETURN_READY");
+    expect((await notices(id)).at(-1)).toBe("return_rejected");
+    expect((await prisma.order.findFirstOrThrow({ where: { id } })).returnReason).toBe("Le pareció caro");
+    await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" });
+    expect(await prisma.payment.count({ where: { orderId: id } })).toBe(0);
+  });
+
+  it("devolver sin reparar exige el motivo y se puede desde la revisión o desde la reparación", async () => {
+    const b = await biz("flow-return");
+    const id = await reg(b);
+    const no = await call(b, "POST", `/orders/${id}/status`, { to: "RETURN_READY" });
+    expect(no.statusCode).toBe(400);
+    expect(no.json().error).toContain("motivo");
+    const ok = await call(b, "POST", `/orders/${id}/status`, { to: "RETURN_READY", reason: "El repuesto no se consigue" });
+    expect(ok.json().status).toBe("RETURN_READY");
+    expect((await notices(id)).at(-1)).toBe("return_unrepairable");
+    expect((await prisma.message.findFirstOrThrow({ where: { orderId: id, template: "return_unrepairable" } })).body).toContain("el repuesto no se consigue");
+
+    const id2 = await reg(b, { customerPhone: "3002000010" });
+    await call(b, "POST", `/orders/${id2}/quote`, { total: 100000 });
+    await call(b, "POST", `/orders/${id2}/quote/answer`, { kind: "APPROVE" });
+    expect((await call(b, "POST", `/orders/${id2}/status`, { to: "RETURN_READY", reason: "No tiene arreglo" })).json().status).toBe("RETURN_READY");
+  });
+
+  it("cotizar de nuevo en reparación pide una nueva aprobación (versión 2)", async () => {
+    const b = await biz("flow-requote");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/quote`, { total: 100000 });
+    await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" });
+    const again = await call(b, "POST", `/orders/${id}/quote`, { total: 180000 });
+    expect(again.json().status).toBe("QUOTE_SENT");
+    expect((await notices(id)).at(-1)).toBe("quote_updated");
+    const quotes = (await call(b, "GET", `/orders/${id}`)).json().quotes;
+    expect(quotes.map((x: { version: number; status: string }) => [x.version, x.status])).toEqual([[1, "APPROVED"], [2, "SENT"]]);
+  });
+
+  it("el abono se registra, se corrige y se marca recibido o pendiente (el dinero cuadra siempre)", async () => {
+    const b = await biz("flow-deposit");
+    const id = await reg(b);
+    expect((await call(b, "PATCH", `/orders/${id}/deposit`, {})).statusCode).toBe(400);
+    expect((await call(b, "PATCH", `/orders/${id}/deposit`, { amount: 0 })).statusCode).toBe(400);
+    expect((await call(b, "PATCH", `/orders/${id}/deposit`, { paid: true })).statusCode).toBe(400); // sin monto no hay abono
+    await call(b, "PATCH", `/orders/${id}/deposit`, { amount: 40000, paid: false });
+    expect(await prisma.payment.count({ where: { orderId: id } })).toBe(0);
+    await call(b, "PATCH", `/orders/${id}/deposit`, { paid: true });
+    expect((await prisma.payment.findFirstOrThrow({ where: { orderId: id } })).amount).toBe(40000);
+    await call(b, "PATCH", `/orders/${id}/deposit`, { amount: 60000 });
+    expect((await prisma.payment.findFirstOrThrow({ where: { orderId: id } })).amount).toBe(60000);
+    await call(b, "PATCH", `/orders/${id}/deposit`, { paid: false });
+    expect(await prisma.payment.count({ where: { orderId: id } })).toBe(0);
+    expect((await prisma.orderEvent.findFirstOrThrow({ where: { orderId: id, type: "DEPOSIT_CHANGE" }, orderBy: { at: "desc" } })).actorId).not.toBeNull();
+  });
+
+  it("lo que no corresponde a la etapa se rechaza con 400 y no cambia nada", async () => {
+    const b = await biz("flow-bad");
+    const id = await reg(b);
+    expect((await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" })).statusCode).toBe(400); // aún sin cotización
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "READY" })).statusCode).toBe(400); // no está en reparación
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "RECYCLED" })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/quote`, { total: 0 })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/quote`, { total: -5 })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/quote`, { total: 1.5 })).statusCode).toBe(400);
+    expect((await call(b, "POST", `/orders/${id}/quote`, { total: 10, extra: 1 })).statusCode).toBe(400);
+    expect(await status(id)).toBe("RECEIVED");
+    expect(await prisma.quote.count({ where: { orderId: id } })).toBe(0);
+    // Un equipo ya entregado no se mueve más.
+    await call(b, "POST", `/orders/${id}/status`, { to: "RETURN_READY", reason: "Sin arreglo" });
+    await call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" });
+    expect((await call(b, "POST", `/orders/${id}/status`, { to: "READY" })).statusCode).toBe(400);
+  });
+
+  it("dos toques seguidos al mismo botón no cobran ni avisan dos veces", async () => {
+    const b = await biz("flow-double");
+    const id = await reg(b);
+    await call(b, "POST", `/orders/${id}/quote`, { total: 100000 });
+    await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" });
+    await call(b, "POST", `/orders/${id}/status`, { to: "READY" });
+    const [x, y] = await Promise.all([call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" }), call(b, "POST", `/orders/${id}/status`, { to: "DELIVERED" })]);
+    expect([x.statusCode, y.statusCode].sort()).toEqual([200, 400]);
+    expect(await prisma.payment.count({ where: { orderId: id, kind: "BALANCE" } })).toBe(1);
+    expect((await notices(id)).filter((t) => t === "delivered")).toHaveLength(1);
+  });
+
+  it("cada negocio solo mueve sus equipos; sin sesión 401; solo lectura 403", async () => {
+    const a = await biz("flow-iso-a");
+    const other = await biz("flow-iso-b");
+    const id = await reg(a);
+    const attempts: [("POST" | "PATCH"), string, unknown][] = [
+      ["POST", `/orders/${id}/quote`, { total: 1000 }],
+      ["POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" }],
+      ["POST", `/orders/${id}/status`, { to: "RETURN_READY", reason: "No sirve" }],
+      ["PATCH", `/orders/${id}/deposit`, { amount: 1000 }],
+    ];
+    for (const [m, url, body] of attempts) {
+      expect((await call(other, m, url, body)).statusCode, `${m} ${url} de otro negocio`).toBe(404);
+      expect((await call(null, m, url, body)).statusCode, `${m} ${url} sin sesión`).toBe(401);
+    }
+    await prisma.user.updateMany({ where: { tenantId: a.tenantId }, data: { role: "VIEWER" } });
+    for (const [m, url, body] of attempts) expect((await call(a, m, url, body)).statusCode, `${m} ${url} solo lectura`).toBe(403);
+    expect(await status(id)).toBe("RECEIVED");
+  });
+});

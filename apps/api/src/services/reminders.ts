@@ -1,7 +1,7 @@
 import type { OrderStatus, Prisma, PrismaClient, ReminderKind } from "@prisma/client";
 import { isWithinBusinessHours, nextBusinessWindow } from "../domain/businessHours.js";
 import { DomainError, NotFoundError } from "../errors.js";
-import { pickupFinalMessage, pickupReminderMessage, quoteReminderMessage, type BuiltMessage, type MessageContext } from "../messages/templates.js";
+import { pickupDailyMessage, pickupFinalMessage, pickupReminderMessage, quoteReminderMessage, type BuiltMessage, type MessageContext } from "../messages/templates.js";
 import { queueCustomerNotice } from "./conversations.js";
 import { lockOrder, transition } from "./orders.js";
 
@@ -50,7 +50,7 @@ export interface ReminderItem {
   sentAt: Date | null;
   cancelledAt: Date | null;
   resolvedAt: Date | null;
-  /** «2 de 5» en los de cotización; null en los demás. */
+  /** «2 de 5» en los de cotización y «3 de 7» en los diarios de retiro; null en los demás. */
   step: { n: number; of: number } | null;
   /** El texto que le llega al cliente: el que salió o, si todavía no sale, el que se enviará. */
   text: string | null;
@@ -64,6 +64,7 @@ const ctxOf = (o: Row["order"]): MessageContext => ({ customerName: o.customer.f
 /** El aviso de cada tipo. El de reciclaje no le manda nada al cliente: es una tarea del taller. */
 function messageFor(kind: ReminderKind, c: MessageContext): BuiltMessage | null {
   if (kind === "QUOTE_DAILY") return quoteReminderMessage(c);
+  if (kind === "PICKUP_DAILY") return pickupDailyMessage(c);
   if (kind === "PICKUP_30D") return pickupReminderMessage(c);
   if (kind === "PICKUP_FINAL_60D") return pickupFinalMessage(c);
   return null;
@@ -72,6 +73,7 @@ function messageFor(kind: ReminderKind, c: MessageContext): BuiltMessage | null 
 /** En qué estado tiene que seguir el equipo para que el aviso tenga sentido. */
 const VALID_FOR: Record<ReminderKind, OrderStatus[]> = {
   QUOTE_DAILY: ["QUOTE_SENT"],
+  PICKUP_DAILY: ["READY", "RETURN_READY"],
   PICKUP_30D: ["READY", "RETURN_READY"],
   PICKUP_FINAL_60D: ["READY", "RETURN_READY"],
   AUTO_RECYCLE: ["READY", "RETURN_READY"],
@@ -114,19 +116,22 @@ function toItem(r: Row, now: Date, steps: Map<string, { n: number; of: number }>
   };
 }
 
-/** «2 de 5»: el lugar de cada recordatorio de cotización entre los de su equipo (los descartados no cuentan). */
-async function quoteSteps(db: Prisma.TransactionClient | PrismaClient, rows: Row[]): Promise<Map<string, { n: number; of: number }>> {
-  const orderIds = [...new Set(rows.filter((r) => r.kind === "QUOTE_DAILY").map((r) => r.orderId))];
+/** Los recordatorios que se repiten cada día y se muestran como «2 de 5». */
+const SERIES: ReminderKind[] = ["QUOTE_DAILY", "PICKUP_DAILY"];
+
+/** «2 de 5»: el lugar de cada recordatorio diario entre los de su equipo y tipo (los descartados no cuentan). */
+async function seriesSteps(db: Prisma.TransactionClient | PrismaClient, rows: Row[]): Promise<Map<string, { n: number; of: number }>> {
+  const orderIds = [...new Set(rows.filter((r) => SERIES.includes(r.kind)).map((r) => r.orderId))];
   const map = new Map<string, { n: number; of: number }>();
   if (!orderIds.length) return map;
   const all = await db.reminder.findMany({
-    where: { orderId: { in: orderIds }, kind: "QUOTE_DAILY", OR: [{ cancelledAt: null }, { sentAt: { not: null } }] },
-    select: { id: true, orderId: true },
+    where: { orderId: { in: orderIds }, kind: { in: SERIES }, OR: [{ cancelledAt: null }, { sentAt: { not: null } }] },
+    select: { id: true, orderId: true, kind: true },
     orderBy: { dueAt: "asc" },
   });
-  const byOrder = new Map<string, string[]>();
-  for (const r of all) byOrder.set(r.orderId, [...(byOrder.get(r.orderId) ?? []), r.id]);
-  for (const ids of byOrder.values()) ids.forEach((id, i) => map.set(id, { n: i + 1, of: ids.length }));
+  const groups = new Map<string, string[]>();
+  for (const r of all) groups.set(`${r.orderId}:${r.kind}`, [...(groups.get(`${r.orderId}:${r.kind}`) ?? []), r.id]);
+  for (const ids of groups.values()) ids.forEach((id, i) => map.set(id, { n: i + 1, of: ids.length }));
   return map;
 }
 
@@ -177,7 +182,7 @@ export async function listReminders(
 
   if (view === "next") {
     const rows = [...needs, ...scheduled.slice(0, 200)];
-    const steps = await quoteSteps(prisma, rows);
+    const steps = await seriesSteps(prisma, rows);
     return { counts, items: rows.map((r) => toItem(r, now, steps)) };
   }
   const sent = await prisma.reminder.findMany({
@@ -186,14 +191,14 @@ export async function listReminders(
     orderBy: [{ sentAt: { sort: "desc", nulls: "last" } }, { cancelledAt: "desc" }],
     take: 100,
   });
-  const steps = await quoteSteps(prisma, sent);
+  const steps = await seriesSteps(prisma, sent);
   return { counts, items: sent.map((r) => toItem(r, now, steps)) };
 }
 
 /** Todo lo de un equipo: lo que necesita a alguien, lo próximo (uno por tipo) y luego lo enviado o descartado. */
 export async function listOrderReminders(prisma: PrismaClient, tenantId: string, orderId: string, now = new Date()): Promise<ReminderItem[]> {
   const rows = await prisma.reminder.findMany({ where: { orderId, order: { tenantId } }, include: INCLUDE });
-  const steps = await quoteSteps(prisma, rows);
+  const steps = await seriesSteps(prisma, rows);
   const items = rows.map((r) => toItem(r, now, steps));
   const byDue = (a: ReminderItem, b: ReminderItem) => a.dueAt.getTime() - b.dueAt.getTime();
   const needs = items.filter((i) => i.state === "NEEDS");
@@ -244,7 +249,7 @@ export async function dispatchDueReminders(
       const latest = group.reduce((a, b) => (b.dueAt > a.dueAt ? b : a));
       const ids = group.map((r) => r.id);
       const order = latest.order;
-      const skip = !VALID_FOR[kind].includes(order.status) || !!order.customer.anonymizedAt || (kind === "PICKUP_30D" && finalDue);
+      const skip = !VALID_FOR[kind].includes(order.status) || !!order.customer.anonymizedAt || ((kind === "PICKUP_30D" || kind === "PICKUP_DAILY") && finalDue);
       try {
         const queued = await prisma.$transaction(async (tx) => {
           if (skip) {
@@ -289,7 +294,7 @@ async function pendingOrThrow(tx: Prisma.TransactionClient, tenantId: string, id
 }
 
 /** Orden en que se deben cumplir los recordatorios de retiro de un mismo equipo. */
-const PICKUP_ORDER: ReminderKind[] = ["PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"];
+const PICKUP_ORDER: ReminderKind[] = ["PICKUP_DAILY", "PICKUP_30D", "PICKUP_FINAL_60D", "AUTO_RECYCLE"];
 
 /** El recordatorio pendiente más próximo de un tipo posterior al dado (null si no hay o el tipo no tiene orden). */
 async function nextReminderOfOrder(tx: Prisma.TransactionClient, orderId: string, kind: ReminderKind) {
@@ -304,6 +309,7 @@ async function nextReminderOfOrder(tx: Prisma.TransactionClient, orderId: string
 
 const LABEL: Record<ReminderKind, string> = {
   QUOTE_DAILY: "cotización sin respuesta",
+  PICKUP_DAILY: "ya está listo para recoger (diario)",
   PICKUP_30D: "retiro a los 30 días",
   PICKUP_FINAL_60D: "aviso final de retiro (60 días)",
   AUTO_RECYCLE: "reciclaje del equipo",

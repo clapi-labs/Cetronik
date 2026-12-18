@@ -2,7 +2,7 @@ import type { Order, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
 import { quoteMessage } from "../messages/templates.js";
 import { NotFoundError } from "../errors.js";
-import { normalizeColombianMobile } from "../domain/phone.js";
+import { normalizePhone } from "../domain/phone.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
 import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders, type Claim } from "./orders.js";
 
@@ -10,6 +10,8 @@ export interface SendQuoteInput {
   laborCost: number;
   partsCost: number;
   notes?: string;
+  /** Usuario del portal que la envía (queda en el historial del equipo). */
+  actorId?: string;
 }
 
 function assertMoney(value: number, label: string) {
@@ -46,7 +48,7 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
         notes: input.notes ?? null,
       },
     });
-    if (order.status !== "QUOTE_SENT") await transition(tx, orderId, "QUOTE_SENT", { note: `Cotización v${quote.version}: ${total} COP` });
+    if (order.status !== "QUOTE_SENT") await transition(tx, orderId, "QUOTE_SENT", { note: `Cotización v${quote.version}: ${total} COP`, actorId: input.actorId });
     // Los recordatorios diarios parten de cero con cada versión enviada.
     await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
     await scheduleQuoteReminders(tx, orderId, quote.sentAt);
@@ -91,7 +93,14 @@ export class QuoteAnswerRejected extends DomainError {}
  * Respuesta del cliente (por WhatsApp, o registrada por Daniel). Atiende aprobar, rechazar o pedir hablar con Daniel.
  * Todo lo que llega por WhatsApp DEBE pasar `guard`; sin él solo se usa para lo que registra Daniel.
  */
-export async function answerQuote(prisma: PrismaClient, orderId: string, answer: QuoteAnswer, guard?: QuoteAnswerGuard): Promise<Order> {
+export async function answerQuote(
+  prisma: PrismaClient,
+  orderId: string,
+  answer: QuoteAnswer,
+  guard?: QuoteAnswerGuard,
+  /** Usuario del portal que registra la respuesta del cliente (sin valor: llegó por WhatsApp). */
+  actorId?: string,
+): Promise<Order> {
   return prisma.$transaction(async (tx) => {
     await lockOrder(tx, orderId);
     const order = await tx.order.findUnique({ where: { id: orderId } });
@@ -104,8 +113,8 @@ export async function answerQuote(prisma: PrismaClient, orderId: string, answer:
         throw new QuoteAnswerRejected(`La respuesta es de una cotización que ya no está vigente en la orden ${order.code}`);
       }
       const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
-      const from = normalizeColombianMobile(guard.fromPhone);
-      const allowed = [customer.phone, order.deliveredByPhone].filter(Boolean).map((p) => normalizeColombianMobile(p!));
+      const from = normalizePhone(guard.fromPhone, { bare: true });
+      const allowed = [customer.phone, order.deliveredByPhone].filter(Boolean).map((p) => normalizePhone(p!, { bare: true }));
       if (!from || !allowed.includes(from)) {
         throw new QuoteAnswerRejected(`La respuesta a la orden ${order.code} llegó desde un número que no es del cliente`);
       }
@@ -115,7 +124,7 @@ export async function answerQuote(prisma: PrismaClient, orderId: string, answer:
     if (answer.kind === "APPROVE") {
       await tx.quote.update({ where: { id: quote.id }, data: { status: "APPROVED", answeredAt } });
       await tx.order.update({ where: { id: orderId }, data: { finalPrice: quote.total, payNow: answer.payNow ?? null } });
-      return transition(tx, orderId, "IN_REPAIR", { note: `Cotización v${quote.version} aprobada` });
+      return transition(tx, orderId, "IN_REPAIR", { note: `Cotización v${quote.version} aprobada`, actorId });
     }
     if (answer.kind === "REJECT") {
       await tx.quote.update({ where: { id: quote.id }, data: { status: "REJECTED", answeredAt, clientNote: answer.reason ?? null } });
@@ -123,6 +132,7 @@ export async function answerQuote(prisma: PrismaClient, orderId: string, answer:
         note: `Cotización v${quote.version} rechazada`,
         returnReason: answer.reason ?? "El cliente rechazó la cotización",
         rejected: true,
+        actorId,
       });
     }
     // El bot no regatea: la cotización sigue vigente, el chat pasa a Daniel y el portal lo avisa.

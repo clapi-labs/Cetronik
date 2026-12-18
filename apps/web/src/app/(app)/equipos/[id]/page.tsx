@@ -8,6 +8,8 @@ import { useApi } from "@/lib/useApi";
 import { addDays, dateOnly, formText, dateTime, daysLabel, daysSince, money, phoneLabel, STATUS_LABEL, todayBogota, whoName } from "@/lib/format";
 import type { OrderDetail } from "@/lib/types";
 import { ErrorBox, Spinner, Tape, UrgencyBadge } from "@/components/ui";
+import { OrderActions, DepositEditor, balanceOf } from "@/components/OrderActions";
+import { OrderCosts } from "@/components/OrderCosts";
 import { Photos } from "@/components/Photos";
 import { ReminderCard } from "@/components/Reminders";
 import { OrderSteps } from "@/components/Stepper";
@@ -74,7 +76,7 @@ export default function EquipoPage() {
     <>
       <header className="topbar">
         <h1 className="sr-only">{o ? `Equipo ${o.code}` : "Equipo"}</h1>
-        <Link href="/" className="muted" style={{ fontSize: "0.9rem" }}>← Equipos</Link>
+        <Link href="/" className="muted back">← Equipos</Link>
       </header>
       {error && <ErrorBox message={error} onRetry={reload} />}
       {loading && !o && <Spinner />}
@@ -94,6 +96,8 @@ export default function EquipoPage() {
             <OrderSteps o={o} />
           </section>
 
+          <OrderActions o={o} onChanged={reload} />
+
           <section className="card" aria-label="Cliente">
             <div className="row between">
               <h2>Cliente</h2>
@@ -104,7 +108,7 @@ export default function EquipoPage() {
             {editing === "customer" ? (
               <form className="stack" onSubmit={(e) => saveEdit(e, ["customerName", "customerPhone", "deliveredByName", "deliveredByPhone"])}>
                 {editError && <div className="error" role="alert">{editError}</div>}
-                <label className="field">Nombre completo
+                <label className="field">Nombre
                   <input className="input" name="customerName" defaultValue={o.customer.fullName} required maxLength={100} />
                 </label>
                 <label className="field">Celular
@@ -234,10 +238,11 @@ export default function EquipoPage() {
               </div>
               <div>
                 <span className="k">Saldo</span>
-                <b>{o.finalPrice ? money(Math.max(0, o.finalPrice - o.payments.reduce((sum, p) => sum + p.amount, 0))) : "—"}</b>
+                <b>{o.finalPrice ? money(balanceOf(o)) : "—"}</b>
                 <small>{o.status === "DELIVERED" ? "al entregar" : "por cobrar"}</small>
               </div>
             </div>
+            <DepositEditor o={o} onChanged={reload} />
             {(o.payNow !== null || o.payments.length > 0) && (
               <dl className="kv" style={{ marginTop: 12 }}>
                 {o.payNow !== null && (<><dt>Pago</dt><dd>{o.payNow ? "El cliente paga ahora" : "El cliente paga después"}</dd></>)}
@@ -257,6 +262,8 @@ export default function EquipoPage() {
             )}
           </section>
 
+          <OrderCosts o={o} onChanged={reload} />
+
           {o.quotes.length > 0 && (
             <section className="card">
               <h2>Cotizaciones</h2>
@@ -266,9 +273,6 @@ export default function EquipoPage() {
                     <b>Versión {q.version}</b>
                     <b className="num">{money(q.total)}</b>
                   </div>
-                  <p className="muted num" style={{ fontSize: "0.88rem" }}>
-                    Mano de obra {money(q.laborCost)} · Repuestos {money(q.partsCost)}
-                  </p>
                   <p style={{ fontSize: "0.9rem" }}>{QUOTE_STATUS[q.status] ?? q.status}</p>
                   {q.clientNote && <p className="muted" style={{ fontSize: "0.9rem" }}>“{q.clientNote}”</p>}
                   {q.notes && <p className="muted" style={{ fontSize: "0.9rem" }}>{q.notes}</p>}

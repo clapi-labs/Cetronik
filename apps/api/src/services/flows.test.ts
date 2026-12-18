@@ -71,13 +71,13 @@ describe("flujo A: ruta feliz con abono y pago al recoger", () => {
     expect(await templates(orderId)).toEqual(["reception", "quote"]); // la reparación es silenciosa
   });
 
-  it("listo: avisa con el saldo (130.000) y programa los 3 recordatorios de retiro", async () => {
+  it("listo: avisa con el saldo (130.000) y programa los recordatorios de retiro (7 diarios, el final y el reciclaje)", async () => {
     await changeStatus(prisma, orderId, "READY");
     const ready = (await notices(orderId)).at(-1)!;
     expect(ready.template).toBe("ready");
     expect(ready.body).toMatch(/130\.000/);
     const r = active(await reminders(orderId));
-    expect(r.map((x) => x.kind).sort()).toEqual(["AUTO_RECYCLE", "PICKUP_30D", "PICKUP_FINAL_60D"]);
+    expect(r.map((x) => x.kind).sort()).toEqual(["AUTO_RECYCLE", ...Array<string>(7).fill("PICKUP_DAILY"), "PICKUP_FINAL_60D"]);
   });
 
   it("entregado: cobra exactamente el saldo, agradece y cancela los recordatorios", async () => {
@@ -120,7 +120,7 @@ describe("flujo B: el cliente rechaza", () => {
     expect(r.finalPrice).toBeNull();
     expect(await templates(o.id)).toEqual(["reception", "quote", "return_rejected"]);
     expect(active(await reminders(o.id, "QUOTE_DAILY"))).toHaveLength(0);
-    expect(active(await reminders(o.id))).toHaveLength(3);
+    expect(active(await reminders(o.id))).toHaveLength(9);
 
     await changeStatus(prisma, o.id, "DELIVERED");
     expect(await paid(o.id)).toBe(15000); // solo el abono que ya estaba; no se cobra saldo
@@ -426,15 +426,18 @@ describe("avisos y horario: fines de semana y noches", () => {
     expect((await notices(o.id)).at(-1)!.scheduledAt.toISOString()).toBe(at.toISOString());
   });
 
-  it("recordatorios de retiro: a 30 y 60 días del cierre, en horario, y el reciclaje 24 h después", async () => {
+  it("recordatorios de retiro: uno diario la primera semana, el final a los 60 días, todo en horario, y el reciclaje 24 h después", async () => {
     const t = await tenant("h3");
     const o = await createOrder(prisma, { tenantId: t, customer: ana, device: dev() });
     const at = new Date("2026-12-12T17:00:00Z");
     await changeStatus(prisma, o.id, "RETURN_READY", { at });
-    const [d30, d60, rec] = [await reminders(o.id, "PICKUP_30D"), await reminders(o.id, "PICKUP_FINAL_60D"), await reminders(o.id, "AUTO_RECYCLE")].map((x) => x[0]!);
-    expect(isWithinBusinessHours(d30!.dueAt)).toBe(true);
+    const daily = await reminders(o.id, "PICKUP_DAILY");
+    const [d60, rec] = [await reminders(o.id, "PICKUP_FINAL_60D"), await reminders(o.id, "AUTO_RECYCLE")].map((x) => x[0]!);
+    expect(daily).toHaveLength(7);
+    for (const d of daily) expect(isWithinBusinessHours(d.dueAt)).toBe(true);
+    expect(new Set(daily.map((d) => d.dueAt.toISOString().slice(0, 10))).size).toBe(7);
+    expect(daily[0]!.dueAt.getTime() - at.getTime()).toBeGreaterThanOrEqual(86_400_000);
     expect(isWithinBusinessHours(d60!.dueAt)).toBe(true);
-    expect(d30!.dueAt.getTime() - at.getTime()).toBeGreaterThanOrEqual(30 * 86_400_000);
     expect(d60!.dueAt.getTime() - at.getTime()).toBeGreaterThanOrEqual(60 * 86_400_000);
     expect(rec!.dueAt.getTime() - d60!.dueAt.getTime()).toBe(86_400_000);
   });
@@ -457,7 +460,7 @@ describe("reciclaje y reutilización de códigos", () => {
     await sendQuote(prisma, o.id, { laborCost: 10000, partsCost: 0 });
     await answerQuote(prisma, o.id, { kind: "APPROVE" });
     await changeStatus(prisma, o.id, "READY");
-    expect(active(await reminders(o.id))).toHaveLength(3);
+    expect(active(await reminders(o.id))).toHaveLength(9);
     const r = await changeStatus(prisma, o.id, "RECYCLED");
     expect(r.recycledAt).not.toBeNull();
     expect(active(await reminders(o.id))).toHaveLength(0);
@@ -503,8 +506,7 @@ describe("recepción: variantes de datos", () => {
   beforeAll(async () => (t = await tenant("rec")));
 
   it.each([
-    ["nombre de una sola palabra", { fullName: "Ana", phone: "3001234567" }, /nombre completo/i],
-    ["nombre vacío", { fullName: "   ", phone: "3001234567" }, /nombre completo/i],
+    ["nombre vacío", { fullName: "   ", phone: "3001234567" }, /nombre del cliente/i],
     ["celular fijo", { fullName: "Ana Pérez", phone: "6011234567" }, /celular inválido/i],
     ["celular corto", { fullName: "Ana Pérez", phone: "300123" }, /celular inválido/i],
     ["celular con letras", { fullName: "Ana Pérez", phone: "abcdefghij" }, /celular inválido/i],
@@ -579,7 +581,7 @@ describe("transiciones: ninguna salida inválida cambia datos", () => {
     const t = await tenant("tr");
     const o = await createOrder(prisma, { tenantId: t, customer: ana, device: dev() });
     const before = [await prisma.orderEvent.count({ where: { orderId: o.id } }), (await notices(o.id)).length, (await reminders(o.id)).length];
-    for (const bad of ["DELIVERED", "READY", "IN_REPAIR", "RECYCLED", "RECEIVED"] as const) {
+    for (const bad of ["DELIVERED", "READY", "RECYCLED", "RECEIVED"] as const) {
       await expect(changeStatus(prisma, o.id, bad)).rejects.toThrow(/No se puede pasar/);
     }
     expect([await prisma.orderEvent.count({ where: { orderId: o.id } }), (await notices(o.id)).length, (await reminders(o.id)).length]).toEqual(before);

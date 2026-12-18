@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../app.js";
+import { createOrder } from "../services/orders.js";
 import { registerWebhooks } from "../webhooks/routes.js";
 import { handleTelegramUpdate } from "./engine.js";
 import type { TelegramApi } from "./telegram.js";
@@ -51,17 +52,18 @@ describe("bot detrás del webhook", () => {
     const res = await post(text("/start"));
     expect(res.statusCode).toBe(200);
     expect(sent.at(-1)).toMatchObject({ chat: CHAT });
-    expect(sent.at(-1)!.text).toContain("/nuevo");
+    expect(sent.at(-1)!.text).toContain("Registrar equipo");
   });
 
-  it("registra un equipo con la plantilla y lo confirma, todo con updates del webhook", async () => {
+  it("registrar equipos ya no se hace por Telegram: la plantilla y /nuevo mandan al portal y no crean nada", async () => {
     const tpl = ["Nombre: Ana María Torres", "Celular: 3001000001", "Equipo: Lavadora", "Falla: No enciende", "Autorizó datos: sí"].join("\n");
     expect((await post(text(tpl))).statusCode).toBe(200);
-    expect(sent.at(-1)!.text).toContain("nada se registra hasta que confirmes");
+    expect(sent.at(-1)!.text).toContain("desde el portal");
+    expect((await post(text("/nuevo"))).statusCode).toBe(200);
+    expect(sent.at(-1)!.text).toContain("desde el portal");
     expect(await prisma.order.count({ where: { tenantId } })).toBe(0);
-    expect((await post(text("sí"))).statusCode).toBe(200);
-    expect(sent.at(-1)!.text).toContain("Equipo registrado: A-00");
-    expect(await prisma.order.count({ where: { tenantId } })).toBe(1);
+    // El equipo se registra por el portal (aquí, el mismo servicio que usa su API) y el bot lo sigue atendiendo.
+    await createOrder(prisma, { tenantId, customer: { fullName: "Ana María Torres", phone: "3001000001" }, device: { type: "Lavadora", fault: "No enciende" } });
   });
 
   it("una instrucción en lenguaje natural pasa por confirmación", async () => {
