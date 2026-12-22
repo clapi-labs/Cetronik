@@ -37,7 +37,7 @@ describe("recepción de equipos", () => {
 
   it("rechaza datos inválidos", async () => {
     await expect(createOrder(prisma, { tenantId, customer: { ...customer, phone: "123" }, device })).rejects.toThrow(DomainError);
-    await expect(createOrder(prisma, { tenantId, customer: { ...customer, fullName: "Maria" }, device })).rejects.toThrow(DomainError);
+    await expect(createOrder(prisma, { tenantId, customer: { ...customer, fullName: "   " }, device })).rejects.toThrow(DomainError);
     await expect(createOrder(prisma, { tenantId, customer, device: { ...device, fault: " " } })).rejects.toThrow(DomainError);
   });
 
@@ -131,7 +131,7 @@ describe("cierre del equipo", () => {
     const ready = await changeStatus(prisma, o.id, "READY");
     expect(ready.finishedAt).not.toBeNull();
     const kinds = (await prisma.reminder.findMany({ where: { orderId: o.id, cancelledAt: null } })).map((r) => r.kind).sort();
-    expect(kinds).toEqual(["AUTO_RECYCLE", "PICKUP_30D", "PICKUP_FINAL_60D"]);
+    expect(kinds).toEqual(["AUTO_RECYCLE", ...Array<string>(7).fill("PICKUP_DAILY"), "PICKUP_FINAL_60D"]);
 
     await changeStatus(prisma, o.id, "DELIVERED");
     expect(await prisma.reminder.count({ where: { orderId: o.id, cancelledAt: null } })).toBe(0);
@@ -159,7 +159,7 @@ describe("cierre del equipo", () => {
   it("el devuelto sin reparar también tiene recordatorios de retiro", async () => {
     const o = await createOrder(prisma, { tenantId, customer, device });
     await changeStatus(prisma, o.id, "RETURN_READY", { returnReason: "No hay repuesto" });
-    expect(await prisma.reminder.count({ where: { orderId: o.id, cancelledAt: null } })).toBe(3);
+    expect(await prisma.reminder.count({ where: { orderId: o.id, cancelledAt: null } })).toBe(9);
   });
 
   it("no permite saltos de etapa y deja historial", async () => {

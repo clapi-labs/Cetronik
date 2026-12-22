@@ -42,6 +42,21 @@ export function receptionMessage(c: MessageContext): BuiltMessage {
   };
 }
 
+/**
+ * Recepción cuando el precio ya se habló en el local. Si el cliente ya aceptó, solo se confirma;
+ * si falta su respuesta, se le pide aprobar o rechazar (igual que una cotización).
+ */
+export function receptionPriceMessage(c: MessageContext, p: { total: number; accepted: boolean }): BuiltMessage {
+  const head = `${hello(c)}, recibimos tu ${device(c)} en Cetronik. Tu código de orden es *${c.code}*.\n`;
+  if (p.accepted) {
+    return { template: "reception_agreed", body: head + `Quedó acordada la reparación por *${money(p.total)}*. Te avisaremos por este medio cuando esté lista.` };
+  }
+  return {
+    template: "reception_quote",
+    body: head + `El valor de la reparación es *${money(p.total)}*. ¿Deseas aprobarla? Responde *Aprobar* o *Rechazar*. Si tienes dudas, escríbenos y te atendemos.`,
+  };
+}
+
 export function quoteMessage(c: MessageContext, q: { laborCost: number; partsCost: number; total: number; version: number }): BuiltMessage {
   const lines = [
     `${hello(c)}, ya revisamos tu ${device(c)} (*${c.code}*).`,
@@ -83,6 +98,13 @@ export function deliveredMessage(c: MessageContext): BuiltMessage {
   return {
     template: "delivered",
     body: `${hello(c)}, registramos la entrega de tu ${device(c)} (*${c.code}*). Gracias por confiar en Cetronik; quedamos a tu disposición.`,
+  };
+}
+
+export function pickupDailyMessage(c: MessageContext): BuiltMessage {
+  return {
+    template: "pickup_daily",
+    body: `${hello(c)}, te recordamos que tu ${device(c)} (*${c.code}*) ya está listo para que lo recojas. Puedes pasar ${SCHEDULE_TEXT}`,
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextAvailableCode, nextCode, normalizeCode } from "./orderCode.js";
-import { normalizeColombianMobile } from "./phone.js";
+import { normalizeColombianMobile, normalizePhone } from "./phone.js";
 import { canTransition, isAwaitingPickup } from "./orderStatus.js";
 import { isWithinBusinessHours, nextBusinessWindow } from "./businessHours.js";
 import { pickupReminders, quoteReminderTimes } from "./reminders.js";
@@ -98,18 +98,55 @@ describe("recordatorios", () => {
     for (const t of times) expect(isWithinBusinessHours(t)).toBe(true);
   });
   it("reciclaje automático exactamente 24 h después del aviso final", () => {
-    const [, final, recycle] = pickupReminders(co("2026-12-07T11:00:00"));
+    const all = pickupReminders(co("2026-12-07T11:00:00"));
+    const [final, recycle] = all.slice(-2);
     expect(recycle!.kind).toBe("AUTO_RECYCLE");
     expect(recycle!.at.getTime() - final!.at.getTime()).toBe(86_400_000);
   });
-  it("retiro: aviso a los 30 días y final a los 60", () => {
-    const finished = co("2026-12-07T11:00:00");
-    const [first, final] = pickupReminders(finished);
-    expect(first!.kind).toBe("PICKUP_30D");
-    expect(final!.kind).toBe("PICKUP_FINAL_60D");
-    expect(first!.at.getTime()).toBeGreaterThanOrEqual(finished.getTime() + 30 * 86_400_000);
-    expect(final!.at.getTime()).toBeGreaterThanOrEqual(finished.getTime() + 60 * 86_400_000);
-    expect(isWithinBusinessHours(first!.at)).toBe(true);
-    expect(isWithinBusinessHours(final!.at)).toBe(true);
+  it("retiro: un aviso diario la primera semana y el final a los 60 días", () => {
+    const finished = co("2026-12-07T11:00:00"); // lunes
+    const all = pickupReminders(finished);
+    const daily = all.filter((r) => r.kind === "PICKUP_DAILY");
+    const final = all.find((r) => r.kind === "PICKUP_FINAL_60D")!;
+    expect(all.map((r) => r.kind)).toEqual([...daily.map(() => "PICKUP_DAILY"), "PICKUP_FINAL_60D", "AUTO_RECYCLE"]);
+    expect(daily).toHaveLength(7);
+    expect(daily[0]!.at.getTime()).toBeGreaterThanOrEqual(finished.getTime() + 86_400_000);
+    expect(final.at.getTime()).toBeGreaterThanOrEqual(finished.getTime() + 60 * 86_400_000);
+    for (const r of all.filter((x) => x.kind !== "AUTO_RECYCLE")) expect(isWithinBusinessHours(r.at)).toBe(true); // el reciclaje no manda nada
+    // Ningún día se repite y ninguno cae en fin de semana.
+    const days = daily.map((r) => r.at.toLocaleDateString("en-CA", { timeZone: "America/Bogota" }));
+    expect(new Set(days).size).toBe(7);
+    for (const r of daily) expect([0, 6]).not.toContain(new Date(r.at.getTime() - 5 * 3_600_000).getUTCDay());
+    // Listo un lunes: martes a viernes, y luego lunes, martes y miércoles siguientes.
+    expect(days).toEqual(["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15", "2026-12-16"]);
+  });
+});
+
+describe("normalizePhone (celulares de cualquier país)", () => {
+  it.each([
+    ["300 123 4567", "+573001234567"], // sin código: Colombia, como siempre
+    ["573001234567", "+573001234567"],
+    ["+57 300 123 4567", "+573001234567"],
+    ["0057 300 123 4567", "+573001234567"],
+    ["+34 600 123 456", "+34600123456"],
+    ["0034600123456", "+34600123456"],
+    ["+1 (305) 555-0123", "+13055550123"],
+    ["+58 414-1234567", "+584141234567"],
+    ["+593 99 123 4567", "+593991234567"],
+    ["  +34600123456  ", "+34600123456"],
+  ])("%s → %s", (raw, expected) => expect(normalizePhone(raw)).toBe(expected));
+
+  it.each([
+    "", "abc", "12345", "600123456", // sin «+»: solo vale un celular colombiano
+    "+57 601 234 5678", // +57 debe ser celular colombiano
+    "+34", "+0 600 123 456", "+1234567", // muy corto / empieza en 0
+    "+1234567890123456", // más de 15 dígitos
+  ])("rechaza «%s»", (raw) => expect(normalizePhone(raw)).toBeNull());
+
+  it("sin «+» solo se acepta el código del país si viene de WhatsApp (bare)", () => {
+    expect(normalizePhone("34600123456")).toBeNull();
+    expect(normalizePhone("34600123456", { bare: true })).toBe("+34600123456");
+    expect(normalizePhone("573001234567", { bare: true })).toBe("+573001234567");
+    expect(normalizePhone("123", { bare: true })).toBeNull();
   });
 });

@@ -52,7 +52,7 @@ describe("sesión", () => {
   });
   it("rechaza clave incorrecta y usuario inexistente con el mismo mensaje", async () => {
     const bad = await login(userA, "otra-clave");
-    const none = await login("no_existe", "clave-segura-123");
+    const none = await login(`no_existe_${suffix}`, "clave-segura-123");
     expect(bad.statusCode).toBe(401);
     expect(none.statusCode).toBe(401);
     expect(bad.json().error).toBe(none.json().error);
@@ -63,20 +63,32 @@ describe("sesión", () => {
     }
   });
   it("una sesión alterada o vencida no sirve", () => {
-    const token = createSession({ uid: "u", tid: "t" }, SECRET);
+    const token = createSession({ uid: "u", tid: "t", sv: 0 }, SECRET);
     expect(readSession(token, SECRET)).not.toBeNull();
     expect(readSession(token + "x", SECRET)).toBeNull();
     expect(readSession(token, "otro-secreto-distinto-de-32-caracteres!!")).toBeNull();
     expect(readSession(token, SECRET, Date.now() + 15 * 86_400_000)).toBeNull();
   });
-  it("limita los intentos de login", async () => {
+  it("limita los intentos de login por IP", async () => {
     const codes: number[] = [];
-    // Otra IP, para no agotar el cupo de las demás pruebas.
-    for (let i = 0; i < 12; i++) codes.push((await login("fuerza_bruta", "x", "10.9.9.9")).statusCode);
+    // Usuarios distintos desde la misma IP: solo actúa el límite por IP (8 por minuto).
+    for (let i = 0; i < 12; i++) codes.push((await login(`fuerza_ip_${suffix}_${i}`, "x", "10.9.9.9")).statusCode);
     expect(codes.slice(0, 8).every((c) => c === 401)).toBe(true);
     expect(codes.slice(8).every((c) => c === 429)).toBe(true);
     // Y desde otra IP distinta el acceso legítimo sigue funcionando.
     expect((await login(userA, "clave-segura-123", "10.8.8.8")).statusCode).toBe(200);
+  });
+  it("bloquea un usuario tras 5 fallos aunque cambie de IP, sin revisar la contraseña", async () => {
+    const u = `lock_${suffix}`;
+    await prisma.user.create({ data: { username: u, passwordHash: await hashPassword("clave-segura-123"), tenantId: tenantA } });
+    const codes: number[] = [];
+    for (let i = 0; i < 5; i++) codes.push((await login(u, "mala", `10.7.${i}.1`)).statusCode);
+    expect(codes).toEqual([401, 401, 401, 401, 401]);
+    // Bloqueado: ni la contraseña correcta entra, desde ninguna IP.
+    const locked = await login(u, "clave-segura-123", "10.7.99.1");
+    expect(locked.statusCode).toBe(429);
+    expect(locked.headers["retry-after"]).toBeDefined();
+    expect(locked.cookies).toHaveLength(0);
   });
 });
 

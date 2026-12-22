@@ -3,7 +3,7 @@
  *
  *  Etapa 1  RECEIVED       Recepción; el equipo queda en revisión hasta cotizar.
  *  Etapa 2  QUOTE_SENT     Cotización enviada, esperando respuesta del cliente.
- *  Etapa 3a IN_REPAIR      Automático al aprobar. Sin avisos ni acciones en Telegram.
+ *  Etapa 3a IN_REPAIR      Al aprobar la cotización, o directo desde la revisión si la reparación ya estaba pagada. Sin avisos.
  *  Etapa 3b RETURN_READY   Devolución sin reparar (rechazo o sin solución). Listo para retirar.
  *  Etapa 4  READY          Reparado, listo para retirar.
  *  Etapa 5  DELIVERED      Entregado al cliente.
@@ -21,7 +21,8 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 const TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
-  RECEIVED: ["QUOTE_SENT", "RETURN_READY"],
+  // IN_REPAIR desde RECEIVED: la reparación ya estaba pagada y se salta la cotización.
+  RECEIVED: ["QUOTE_SENT", "IN_REPAIR", "RETURN_READY"],
   QUOTE_SENT: ["IN_REPAIR", "RETURN_READY"],
   // QUOTE_SENT desde IN_REPAIR: el costo cambió y se pide nueva aprobación.
   IN_REPAIR: ["READY", "RETURN_READY", "QUOTE_SENT"],

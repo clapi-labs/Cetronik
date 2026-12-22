@@ -1,9 +1,30 @@
 import type { Conversation, Message, MessageRole, Prisma, PrismaClient } from "@prisma/client";
 import { nextBusinessWindow } from "../domain/businessHours.js";
+import { SHOP_LOCATION, type Place } from "../domain/shop.js";
 import type { BuiltMessage } from "../messages/templates.js";
 import { DomainError, NotFoundError } from "../errors.js";
 
 type Db = PrismaClient | Prisma.TransactionClient;
+
+/** Qué trae un mensaje además del texto. */
+export type MessageKind = "image" | "video" | "audio" | "voice" | "document" | "sticker" | "location";
+
+/** Cómo se ve un mensaje en la lista de chats: igual que en WhatsApp. */
+export function previewOf(m: { body: string; kind?: string | null; fileName?: string | null }): string {
+  const labels: Record<string, [icon: string, name: string]> = {
+    image: ["📷", "Foto"],
+    video: ["🎥", "Video"],
+    audio: ["🎵", "Audio"],
+    voice: ["🎤", "Nota de voz"],
+    document: ["📄", m.fileName ?? "Archivo"],
+    sticker: ["🏷️", "Sticker"],
+    location: ["📍", "Ubicación"],
+  };
+  const label = m.kind ? labels[m.kind] : undefined;
+  // De una ubicación basta el nombre del sitio (la dirección va en la línea de abajo).
+  const body = m.kind === "location" ? (m.body.split("\n")[0] ?? "") : m.body;
+  return label ? `${label[0]} ${body || label[1]}` : body;
+}
 
 export interface RecordMessageInput {
   tenantId: string;
@@ -19,6 +40,18 @@ export interface RecordMessageInput {
   /** Solo para mensajes del cliente: si necesita que una persona lo atienda. Por defecto, sí. */
   needsHelp?: boolean;
   escalationReason?: string | null;
+  /** Mensajes escritos desde el portal: quién los mandó. */
+  sentById?: string;
+  kind?: MessageKind;
+  fileName?: string | null;
+  /** Solo con `kind: "location"`: el sitio que se manda. */
+  location?: Place;
+  /** Id del mensaje en WhatsApp. */
+  externalId?: string;
+  /** Id del archivo en Meta, por bajar. */
+  mediaRef?: string;
+  /** Mensaje del mismo chat al que responde. */
+  replyToId?: string;
 }
 
 /** Guarda un mensaje en la conversación del cliente (la crea si no existe) y actualiza su resumen. */
@@ -29,6 +62,10 @@ export async function recordMessage(db: Db, input: RecordMessageInput): Promise<
     update: {},
     create: { tenantId: input.tenantId, phone: input.phone, customerId: input.customerId ?? null },
   });
+
+  if (input.replyToId && !(await db.message.findFirst({ where: { id: input.replyToId, conversationId: conversation.id }, select: { id: true } }))) {
+    throw new NotFoundError("El mensaje al que respondes ya no está en este chat");
+  }
 
   const inbound = input.role === "CUSTOMER";
   const message = await db.message.create({
@@ -43,6 +80,13 @@ export async function recordMessage(db: Db, input: RecordMessageInput): Promise<
       status: input.status ?? (inbound ? "RECEIVED" : "QUEUED"),
       scheduledAt: input.scheduledAt ?? now,
       sentAt: inbound ? now : null,
+      sentById: input.sentById ?? null,
+      kind: input.kind ?? null,
+      fileName: input.fileName ?? null,
+      ...(input.location ? { location: input.location } : {}),
+      externalId: input.externalId ?? null,
+      mediaRef: input.mediaRef ?? null,
+      replyToId: input.replyToId ?? null,
     },
   });
 
@@ -51,12 +95,13 @@ export async function recordMessage(db: Db, input: RecordMessageInput): Promise<
     where: { id: conversation.id },
     data: {
       lastMessageAt: now,
-      lastText: input.body.slice(0, 200),
+      lastText: previewOf(input).slice(0, 200),
       lastRole: input.role,
       ...(input.customerId && !conversation.customerId ? { customerId: input.customerId } : {}),
       // Que una persona responda da el chat por atendido.
       ...(wantsHelp ? { needsHelp: true, escalationReason: input.escalationReason ?? "El cliente escribió" } : {}),
-      ...(input.role === "AGENT" ? { needsHelp: false, escalationReason: null } : {}),
+      ...(input.role === "AGENT" ? { needsHelp: false, escalationReason: null, unread: 0 } : {}),
+      ...(inbound ? { unread: { increment: 1 } } : {}),
     },
   });
   return message;
@@ -96,47 +141,94 @@ export interface ConversationListItem {
   id: string;
   phone: string;
   name: string | null;
+  /** Todas las personas registradas con ese celular. */
+  names: string[];
   lastText: string;
   lastRole: MessageRole;
   lastMessageAt: Date;
   needsHelp: boolean;
   botPaused: boolean;
   escalationReason: string | null;
+  unread: number;
   orderCodes: string[];
 }
 
-/** Bandeja: los chats que piden ayuda o están atendidos por una persona van primero; luego por recencia. */
-export async function listConversations(prisma: PrismaClient, tenantId: string): Promise<ConversationListItem[]> {
-  const rows = await prisma.conversation.findMany({
-    where: { tenantId },
-    include: {
-      customer: {
-        select: {
-          fullName: true,
-          orders: { where: { status: { notIn: ["DELIVERED", "RECYCLED"] } }, select: { code: true }, orderBy: { receivedAt: "desc" } },
-        },
-      },
-    },
-    orderBy: { lastMessageAt: "desc" },
-    take: 300,
+const RECENT_CHATS = 300;
+const plain = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** Chats que se piden aunque no estén entre los recientes. */
+export interface ChatLookup {
+  /** Lo que se escribió en el buscador: nombre, celular, código de un equipo en el taller o el último mensaje. */
+  q?: string;
+  /** «Abrir chat» desde un equipo. */
+  tel?: string;
+  /** El que está abierto en la pantalla. */
+  id?: string;
+}
+
+/**
+ * Bandeja: primero los que esperan respuesta y luego por recencia, como en WhatsApp. Trae los más recientes y, además,
+ * todos los que esperan respuesta o tienen algo sin leer y los que se buscan: ningún chat viejo queda inalcanzable.
+ */
+export async function listConversations(prisma: PrismaClient, tenantId: string, find: ChatLookup = {}): Promise<ConversationListItem[]> {
+  // Los chats de clientes cuyos datos se borraron quedan vacíos: no se muestran.
+  const visible: Prisma.ConversationWhereInput = { tenantId, NOT: { phone: { startsWith: "anon:" } } };
+  const include = { customer: { select: { fullName: true } } };
+  const also: Prisma.ConversationWhereInput[] = [{ needsHelp: true }, { unread: { gt: 0 } }];
+  if (find.tel) also.push({ phone: find.tel });
+  if (find.id) also.push({ id: find.id });
+  const q = plain(find.q?.trim() ?? "");
+  if (q) {
+    // Sin importar tildes: los nombres se comparan aquí (son unos miles y solo al buscar).
+    const people = await prisma.customer.findMany({ where: { tenantId, anonymizedAt: null }, select: { phone: true, fullName: true } });
+    const byCode = await prisma.order.findMany({
+      where: { tenantId, status: { notIn: ["DELIVERED", "RECYCLED"] }, code: { contains: q, mode: "insensitive" } },
+      select: { customer: { select: { phone: true } } },
+    });
+    const phones = new Set([...people.filter((p) => plain(p.fullName).includes(q)).map((p) => p.phone), ...byCode.map((o) => o.customer.phone)]);
+    also.push({ phone: { in: [...phones].slice(0, 500) } }, { lastText: { contains: find.q!.trim(), mode: "insensitive" } });
+    const digits = q.replace(/\D/g, "");
+    if (digits.length >= 3 && /^[\d\s+()-]+$/.test(q)) also.push({ phone: { contains: digits } });
+  }
+  const [recent, more] = await Promise.all([
+    prisma.conversation.findMany({ where: visible, include, orderBy: { lastMessageAt: "desc" }, take: RECENT_CHATS }),
+    prisma.conversation.findMany({ where: { ...visible, OR: also }, include, orderBy: { lastMessageAt: "desc" }, take: RECENT_CHATS }),
+  ]);
+  const rows = [...new Map([...recent, ...more].map((c) => [c.id, c])).values()];
+
+  // Un celular puede ser de varias personas: el chat es uno solo y muestra los equipos de todas.
+  const people = await prisma.customer.findMany({
+    where: { tenantId, phone: { in: rows.map((c) => c.phone) } },
+    select: { phone: true, fullName: true, orders: { where: { status: { notIn: ["DELIVERED", "RECYCLED"] } }, select: { code: true, receivedAt: true } } },
   });
-  const items = rows.map((c) => ({
-    id: c.id,
-    phone: c.phone,
-    name: c.customer?.fullName ?? null,
-    lastText: c.lastText,
-    lastRole: c.lastRole,
-    lastMessageAt: c.lastMessageAt,
-    needsHelp: c.needsHelp,
-    botPaused: c.botPaused,
-    escalationReason: c.escalationReason,
-    orderCodes: c.customer?.orders.map((o) => o.code) ?? [],
-  }));
-  const rank = (c: ConversationListItem) => (c.needsHelp ? 0 : c.botPaused ? 1 : 2);
-  return items.sort((a, b) => rank(a) - rank(b) || b.lastMessageAt.getTime() - a.lastMessageAt.getTime());
+  const byPhone = new Map<string, typeof people>();
+  for (const p of people) byPhone.set(p.phone, [...(byPhone.get(p.phone) ?? []), p]);
+
+  const items = rows.map((c) => {
+    const owners = byPhone.get(c.phone) ?? [];
+    return {
+      id: c.id,
+      phone: c.phone,
+      name: c.customer?.fullName ?? null,
+      names: owners.map((p) => p.fullName),
+      lastText: c.lastText,
+      lastRole: c.lastRole,
+      lastMessageAt: c.lastMessageAt,
+      needsHelp: c.needsHelp,
+      botPaused: c.botPaused,
+      escalationReason: c.escalationReason,
+      unread: c.unread,
+      orderCodes: owners.flatMap((p) => p.orders).sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()).map((o) => o.code),
+    };
+  });
+  return items.sort((a, b) => Number(b.needsHelp) - Number(a.needsHelp) || b.lastMessageAt.getTime() - a.lastMessageAt.getTime());
 }
 
 export const THREAD_PAGE = 60;
+/** Intentos de bajar un archivo de WhatsApp (services/messageMedia.ts). */
+export const MAX_MEDIA_ATTEMPTS = 5;
+/** WhatsApp solo deja escribir libremente hasta 24 horas después del último mensaje del cliente. */
+const WINDOW_MS = 24 * 3_600_000;
 
 export async function getThread(prisma: PrismaClient, tenantId: string, conversationId: string, before?: Date) {
   const conversation = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
@@ -145,7 +237,7 @@ export async function getThread(prisma: PrismaClient, tenantId: string, conversa
     where: { conversationId, ...(before ? { createdAt: { lt: before } } : {}) },
     orderBy: { createdAt: "desc" },
     take: THREAD_PAGE + 1,
-    include: { order: { select: { code: true } } },
+    include: { order: { select: { code: true } }, sentBy: { select: { name: true, username: true } }, media: { select: { id: true, mimeType: true, sizeBytes: true } }, replyTo: { select: { id: true, role: true, body: true, kind: true, fileName: true } } },
   });
   const hasOlder = rows.length > THREAD_PAGE;
   const messages = rows.slice(0, THREAD_PAGE).reverse().map((m) => ({
@@ -155,10 +247,41 @@ export async function getThread(prisma: PrismaClient, tenantId: string, conversa
     status: m.status,
     template: m.template,
     orderCode: m.order?.code ?? null,
+    /** Quién lo escribió desde el portal (solo mensajes de una persona). */
+    by: m.sentBy ? (m.sentBy.name ?? m.sentBy.username) : null,
+    kind: m.kind,
+    preview: previewOf(m).slice(0, 200),
+    fileName: m.fileName,
+    /** Sitio de un mensaje de ubicación. */
+    location: m.kind === "location" ? (m.location as Place | null) : null,
+    /** Archivo del mensaje (se pide aparte en /messages/files/:id). */
+    media: m.media,
+    /** El archivo no se pudo bajar de WhatsApp y ya no se va a reintentar. */
+    mediaFailed: m.mediaRef !== null && !m.media && m.mediaAttempts >= MAX_MEDIA_ATTEMPTS,
+    replyTo: m.replyTo ? { id: m.replyTo.id, role: m.replyTo.role, text: previewOf(m.replyTo).slice(0, 200) } : null,
+    reactionIn: m.reactionIn,
+    reactionOut: m.reactionOut,
+    /** Solo se puede reaccionar a lo que llegó de verdad por WhatsApp. */
+    canReact: m.role === "CUSTOMER" && m.externalId !== null,
     createdAt: m.createdAt,
     scheduledAt: m.scheduledAt,
   }));
-  return { messages, hasOlder };
+  const lastIn = await prisma.message.findFirst({ where: { conversationId, direction: "IN" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+  /** Hasta cuándo le llega al cliente lo que se escriba a mano; null si nunca ha escrito. */
+  const openUntil = lastIn ? new Date(lastIn.createdAt.getTime() + WINDOW_MS) : null;
+  return { messages, hasOlder, openUntil };
+}
+
+const isEmoji = (v: string) => v.length <= 16 && /^\p{Extended_Pictographic}(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f)*$/u.test(v);
+
+/** Reacciona a un mensaje del cliente con un emoji (vacío = quitar la reacción). Queda por enviar, como los mensajes. */
+export async function reactToMessage(prisma: PrismaClient, tenantId: string, messageId: string, emoji: string): Promise<void> {
+  if (emoji && !isEmoji(emoji)) throw new DomainError("Elige un solo emoji");
+  const { count } = await prisma.message.updateMany({
+    where: { id: messageId, role: "CUSTOMER", externalId: { not: null }, conversation: { tenantId } },
+    data: { reactionOut: emoji || null, reactionOutPending: true },
+  });
+  if (!count) throw new NotFoundError("Mensaje no encontrado");
 }
 
 /** Una persona toma el chat (se pausan los avisos automáticos), lo devuelve al sistema o lo marca resuelto. */
@@ -166,10 +289,12 @@ export async function updateConversation(
   prisma: PrismaClient,
   tenantId: string,
   conversationId: string,
-  action: "pause" | "resume" | "resolve",
+  action: "pause" | "resume" | "resolve" | "read" | "unread",
 ): Promise<Conversation> {
   const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
   if (!c) throw new NotFoundError("Conversación no encontrada");
+  if (action === "read") return prisma.conversation.update({ where: { id: c.id }, data: { unread: 0 } });
+  if (action === "unread") return prisma.conversation.update({ where: { id: c.id }, data: { unread: Math.max(1, c.unread) } });
   if (action === "pause") return prisma.conversation.update({ where: { id: c.id }, data: { botPaused: true } });
   if (action === "resume") {
     // Al volver al sistema se liberan los avisos que quedaron retenidos mientras tanto.
@@ -183,11 +308,32 @@ export async function updateConversation(
 }
 
 /** Mensaje escrito por una persona del taller desde el portal. Sale en cuanto el proveedor de WhatsApp esté conectado. */
-export async function sendAgentMessage(prisma: PrismaClient, tenantId: string, conversationId: string, text: string) {
+export async function sendAgentMessage(prisma: PrismaClient, tenantId: string, conversationId: string, text: string, sentById?: string, replyToId?: string) {
   const body = text.trim();
   if (!body) throw new DomainError("Escribe un mensaje");
   if (body.length > 4000) throw new DomainError("El mensaje es demasiado largo");
   const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
   if (!c) throw new NotFoundError("Conversación no encontrada");
-  return recordMessage(prisma, { tenantId, phone: c.phone, customerId: c.customerId, role: "AGENT", body });
+  return recordMessage(prisma, { tenantId, phone: c.phone, customerId: c.customerId, role: "AGENT", body, sentById, replyToId });
+}
+
+/**
+ * Le manda al cliente la ubicación del local: en WhatsApp le llega como mapa, con el nombre y la dirección debajo.
+ * El texto guardado (nombre y dirección) es lo que se ve en la bandeja y lo que se copia.
+ */
+export async function sendShopLocation(prisma: PrismaClient, tenantId: string, conversationId: string, sentById?: string, replyToId?: string) {
+  const c = await prisma.conversation.findFirst({ where: { id: conversationId, tenantId } });
+  if (!c) throw new NotFoundError("Conversación no encontrada");
+  const place: Place = { ...SHOP_LOCATION };
+  return recordMessage(prisma, {
+    tenantId,
+    phone: c.phone,
+    customerId: c.customerId,
+    role: "AGENT",
+    kind: "location",
+    body: `${place.name}\n${place.address}`,
+    location: place,
+    sentById,
+    replyToId,
+  });
 }

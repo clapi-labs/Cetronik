@@ -1,10 +1,24 @@
 {
   "name": "cetronik",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w @cetronik/api",
     "test": "npm test -w @cetronik/api",
-    "typecheck": "npm run typecheck -w @cetronik/api"
+    "typecheck": "npm run typecheck -w @cetronik/api",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck:web": "npm run typecheck -w @cetronik/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@next/eslint-plugin-next": "^16.5.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-security": "^4.2.1",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

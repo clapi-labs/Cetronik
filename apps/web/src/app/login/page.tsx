@@ -30,7 +30,9 @@ export default function LoginPage() {
 
   return (
     <main className="login">
-      <form onSubmit={submit}>
+      {/* method="post": si se toca «Entrar» antes de que cargue la página, la clave no queda en la dirección. */}
+      <form method="post" onSubmit={submit}>
+        <h1 className="sr-only">Iniciar sesión</h1>
         <div className="client-mark">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BRAND.client.logo} alt={`${BRAND.client.name} ${BRAND.client.tagline}`} />

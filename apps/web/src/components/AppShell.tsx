@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, LayoutGrid, LogOut, MessagesSquare, Receipt, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Tags, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,19 +7,31 @@ import { useEffect, useRef, useState } from "react";
 import logotipo from "@/assets/logotipo-clapi.svg";
 import { api, ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
+import { ROLE_LABEL } from "@/lib/format";
+import { MeContext } from "@/lib/me";
+import type { Me } from "@/lib/types";
 import { Spinner } from "./ui";
 
 interface NavItem {
   href: string;
   label: string;
+  /** Nombre corto para la barra inferior del celular, donde no cabe el largo. */
+  short?: string;
   icon: LucideIcon;
+  /** El dinero del negocio: solo lo ve el dueño (#30). */
+  ownerOnly?: boolean;
 }
 
 const NAV: NavItem[] = [
   { href: "/", label: "Equipos", icon: LayoutGrid },
   { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
-  { href: "/contabilidad", label: "Contabilidad", icon: BarChart3 },
-  { href: "/gastos", label: "Gastos", icon: Receipt },
+  { href: "/recordatorios", label: "Recordatorios", short: "Avisos", icon: BellRing },
+  // Lo que se cobra por cada arreglo: se usa al registrar equipos; solo el dueño lo cambia.
+  { href: "/precios", label: "Lista de precios", short: "Precios", icon: Tags },
+  { href: "/contabilidad", label: "Contabilidad", short: "Cuentas", icon: BarChart3, ownerOnly: true },
+  { href: "/gastos", label: "Gastos", icon: Receipt, ownerOnly: true },
+  // Venta de productos: una línea de negocio aparte, con su inventario y su propio cierre.
+  { href: "/almacen", label: "Almacén", icon: Store },
 ];
 
 const isActive = (href: string, pathname: string) =>
@@ -52,7 +64,7 @@ function LiveStatus({ online }: { online: boolean }) {
 }
 
 /** La identidad de Cetronik. Al tocarla aparece "Cerrar sesión". */
-function ClientMenu({ compact }: { compact?: boolean }) {
+function ClientMenu({ compact, me }: { compact?: boolean; me: Me | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -76,7 +88,7 @@ function ClientMenu({ compact }: { compact?: boolean }) {
 
   return (
     <div ref={box} className="menu-wrap">
-      <button type="button" className={`client${compact ? " avatar" : ""}`} aria-label={BRAND.client.name} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className={`client${compact ? " avatar" : ""}`} aria-label={compact ? BRAND.client.name : undefined} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="ident">
           <ClientLogo />
           {!compact && (
@@ -90,6 +102,19 @@ function ClientMenu({ compact }: { compact?: boolean }) {
       {open && (
         <div className={`menu down${compact ? " end" : ""}`} role="menu">
           <p>{BRAND.client.name}</p>
+          {me && (
+            <p className="who">
+              {me.name} · {ROLE_LABEL[me.role]}
+            </p>
+          )}
+          <button type="button" role="menuitem" onClick={() => (setOpen(false), router.push("/cuenta"))}>
+            <KeyRound size={16} /> Cuenta
+          </button>
+          {me?.role === "OWNER" && (
+            <button type="button" role="menuitem" onClick={() => (setOpen(false), router.push("/cuenta/usuarios"))}>
+              <Users size={16} /> Usuarios
+            </button>
+          )}
           <button type="button" role="menuitem" className="out" onClick={logout}>
             <LogOut size={16} /> Cerrar sesión
           </button>
@@ -103,13 +128,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
   const [online, setOnline] = useState(true);
   const [needsHelp, setNeedsHelp] = useState(0);
   const [urgent, setUrgent] = useState(0);
+  const [reminders, setReminders] = useState(0);
+  const [restock, setRestock] = useState(0);
 
   useEffect(() => {
-    api<{ username: string }>("/auth/me")
-      .then(() => setReady(true))
+    api<Me>("/auth/me")
+      .then((m) => (setMe(m), setReady(true)))
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) router.replace("/login");
         else setReady(true); // error de red: se deja ver la pantalla y cada página muestra el suyo
@@ -121,35 +149,47 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     if (!ready) return;
     let alive = true;
     const tick = () =>
-      Promise.all([api<{ count: number }>("/conversations/needs-help"), api<{ count: number }>("/orders/urgent")])
-        .then(([chats, orders]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setOnline(true)))
+      Promise.all([
+        api<{ count: number }>("/conversations/needs-help"),
+        api<{ count: number }>("/orders/urgent"),
+        api<{ count: number }>("/reminders/count"),
+        api<{ count: number }>("/store/low-stock"),
+      ])
+        .then(([chats, orders, recs, low]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setReminders(recs.count), setRestock(low.count), setOnline(true)))
         .catch((e) => {
           if (!alive) return;
           if (e instanceof ApiError && e.status === 401) router.replace("/login");
           else setOnline(false);
         });
     void tick();
-    const id = setInterval(tick, 15_000);
+    // Con la pestaña oculta no se consulta (gasta batería y datos); al volver se actualiza de inmediato.
+    const id = setInterval(() => !document.hidden && void tick(), 15_000);
+    const onVisible = () => !document.hidden && void tick();
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [ready, router]);
 
   if (!ready) return <Spinner />;
 
   const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
-  const badge = (href: string) => (href === "/conversaciones" ? needsHelp : href === "/" ? urgent : 0);
+  const BADGES: Record<string, number> = { "/conversaciones": needsHelp, "/": urgent, "/recordatorios": reminders, "/almacen": restock };
+  const badge = (href: string) => BADGES[href] ?? 0;
+  // Sin saber aún el rol (error de red al entrar) se muestra lo de todos; la API decide de todas formas.
+  const nav = NAV.filter((item) => !item.ownerOnly || me?.role === "OWNER");
 
   return (
     <div className="app">
       {/* Escritorio: riel lateral con el azul de Cetronik. */}
-      <aside className="rail">
+      <aside className="rail" aria-label="Menú del negocio">
         <div className="logo">
-          <ClientMenu />
+          <ClientMenu me={me} />
         </div>
         <nav aria-label="Principal">
-          {NAV.map(({ href, label, icon: Icon }) => (
+          {nav.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className="navlink" aria-current={isActive(href, pathname) ? "page" : undefined}>
               <Icon size={18} />
               {label}
@@ -173,15 +213,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Bell size={19} />
               {needsHelp > 0 && <span className="pill">{needsHelp}</span>}
             </Link>
-            <ClientMenu compact />
+            <ClientMenu compact me={me} />
           </div>
         </header>
 
-        <main className={`main no-scrollbar${flush ? " flush" : ""}`}>{flush ? children : <div className="shell">{children}</div>}</main>
+        <main className={`main no-scrollbar${flush ? " flush" : ""}`}>
+          <MeContext value={me}>
+            {flush ? (
+              children
+            ) : (
+              <div className="shell">
+                {me?.role === "VIEWER" && <p className="notice readonly">Tu usuario es de solo lectura: puedes ver, pero no cambiar nada.</p>}
+                {children}
+              </div>
+            )}
+          </MeContext>
+        </main>
 
         {/* Celular y tablet: barra inferior, al alcance del pulgar. La sección activa va en su cápsula violeta. */}
         <nav className="tabbar" aria-label="Principal">
-          {NAV.map(({ href, label, icon: Icon }) => {
+          {nav.map(({ href, label, short, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined}>
@@ -189,7 +240,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <Icon size={20} strokeWidth={active ? 2.4 : 2} />
                   {badge(href) > 0 && <span className="pill">{badge(href)}</span>}
                 </span>
-                {label}
+                {short ?? label}
               </Link>
             );
           })}

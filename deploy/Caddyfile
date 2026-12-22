@@ -1,0 +1,29 @@
+# Único punto público: HTTPS con certificado automático. Solo /webhooks/* llega a la API; todo lo demás es el portal.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# WhatsApp (Meta) avisa aquí; cada mensaje se autentica con su firma.
+	handle /webhooks/* {
+		reverse_proxy api:4010
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	# El portal ya manda sus cabeceras de seguridad (CSP, etc.); aquí solo HSTS.
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	log {
+		output stdout
+		# Sin la consulta de la URL (lleva nombres o teléfonos de las búsquedas) ni cookies.
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

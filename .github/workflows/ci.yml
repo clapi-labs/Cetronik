@@ -1,0 +1,441 @@
+name: CI
+
+# Revisa todo pull request hacia dev o main y cada push a esas ramas.
+# También corre cada lunes: así las vulnerabilidades nuevas en dependencias se detectan aunque nadie toque el código.
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+# Un push nuevo a la misma rama cancela la revisión anterior que sigue corriendo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Mínimo privilegio: ningún trabajo puede escribir en el repositorio.
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  # Base de datos de pruebas: un Postgres desechable que vive solo durante el trabajo.
+  DATABASE_URL: postgresql://cetronik:cetronik@localhost:5432/cetronik
+  GITLEAKS_VERSION: "8.30.1"
+  ACTIONLINT_VERSION: "1.7.12"
+  SEMGREP_VERSION: "1.188.0"
+
+# Las acciones de terceros están fijadas por hash (no por etiqueta movible); Dependabot las actualiza.
+#   actions/checkout@11d5960…        = v4
+#   actions/setup-node@49933ea…      = v4
+#   actions/setup-python@a26af69…    = v5
+#   actions/upload-artifact@ea165f8… = v4
+
+jobs:
+  # ───────────────────────────── Calidad del código ─────────────────────────────
+  lint:
+    name: Lint (ESLint + reglas de seguridad)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+        working-directory: apps/api
+      # Next genera next-env.d.ts (tipos de .svg) al compilar; el lint con tipos lo necesita.
+      - run: npm run build -w @cetronik/web
+      - name: ESLint (sin advertencias permitidas)
+        run: npm run lint
+
+  api:
+    name: API · Node ${{ matrix.node }} · tipos, migraciones, pruebas y cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+        working-directory: apps/api
+      - name: Aplicar todas las migraciones desde cero
+        run: npx prisma migrate deploy
+        working-directory: apps/api
+      - name: Tipos (tsc)
+        run: npm run typecheck -w @cetronik/api
+      - name: Compilar
+        run: npm run build -w @cetronik/api
+      - name: Pruebas con cobertura (falla si baja del mínimo)
+        run: npm run coverage -w @cetronik/api
+      - name: Guardar reporte de cobertura
+        if: matrix.node == '22'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cobertura-api
+          path: apps/api/coverage/lcov.info
+          retention-days: 14
+
+  web:
+    name: Portal · compilación y tipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      # Primero compila: Next genera next-env.d.ts (tipos de los .svg), que no está en el repositorio.
+      - name: Compilar (next build)
+        run: npm run build -w @cetronik/web
+      - name: Tipos (tsc)
+        run: npm run typecheck -w @cetronik/web
+
+  # ───────────────────────────── Base de datos ─────────────────────────────
+  migrations:
+    name: Migraciones · coherencia con el esquema y cambios destructivos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: El esquema y las migraciones dicen lo mismo
+        working-directory: apps/api
+        run: |
+          # Si alguien cambió schema.prisma sin escribir su migración, esto muestra qué falta y falla.
+          PGPASSWORD=cetronik psql -h localhost -U cetronik -d cetronik -c "CREATE DATABASE shadow"
+          npx prisma migrate diff \
+            --from-migrations prisma/migrations \
+            --to-schema-datamodel prisma/schema.prisma \
+            --shadow-database-url postgresql://cetronik:cetronik@localhost:5432/shadow \
+            --exit-code --script
+      - name: Migraciones nuevas que borran datos (solo pull requests)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'migracion-destructiva-ok') }}
+        run: |
+          added=$(git diff --diff-filter=A --name-only "$BASE_SHA"...HEAD -- 'apps/api/prisma/migrations/*/migration.sql')
+          [ -z "$added" ] && { echo "Sin migraciones nuevas."; exit 0; }
+          echo "Migraciones nuevas:"; echo "$added"
+          hits=$(for f in $added; do grep -HniE 'DROP[[:space:]]+(TABLE|COLUMN|SCHEMA|DATABASE)|TRUNCATE|DELETE[[:space:]]+FROM' "$f" || true; done)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            if [ "$HAS_LABEL" = "true" ]; then echo "Permitido por la etiqueta migracion-destructiva-ok."; exit 0; fi
+            echo "::error::Una migración nueva borra tablas, columnas o filas. Si es intencional y ya hay respaldo, agrega al PR la etiqueta 'migracion-destructiva-ok'."
+            exit 1
+          fi
+
+  # ───────────────────────────── Comportamiento real ─────────────────────────────
+  e2e:
+    name: Navegador · recorrido completo y diseño responsivo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - name: Preparar la API (variables, migraciones y datos demo)
+        working-directory: apps/api
+        run: |
+          printf 'DATABASE_URL="%s"\nSESSION_SECRET="%s"\nPORT=4010\n' "$DATABASE_URL" "$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" > .env
+          npx prisma generate
+          npx prisma migrate deploy
+          CETRONIK_PASSWORD="clave-real-ci-2026" DEMO_PASSWORD="taller-local-2026" npm run seed -- --demo --reset-demo
+      - name: Levantar API y portal
+        run: |
+          (cd apps/api && nohup npx tsx --env-file=.env src/index.ts > ../../api.log 2>&1 &)
+          npm run build -w @cetronik/web
+          (cd apps/web && nohup npx next start -p 3000 > ../../web.log 2>&1 &)
+          for _ in $(seq 1 60); do
+            curl -fs http://127.0.0.1:4010/health >/dev/null && curl -fs http://localhost:3000/login >/dev/null && exit 0
+            sleep 2
+          done
+          echo "No levantaron a tiempo"; cat api.log web.log; exit 1
+      - name: Navegador (Playwright + Chromium)
+        run: |
+          python -m pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      # El responsivo va primero: necesita los datos demo intactos (el recorrido los modifica y los reinicia al empezar).
+      - name: Diseño responsivo en 12 tamaños de pantalla
+        run: python docs/responsive-check.py responsive-shots
+      - name: Recorrido completo (celular y escritorio)
+        run: python docs/e2e-check.py
+      - name: Guardar capturas y registros
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: navegador-capturas-y-registros
+          path: |
+            responsive-shots
+            api.log
+            web.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  backups:
+    name: Respaldos · crear, cifrar y restaurar en una base limpia
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: cetronik
+          POSTGRES_PASSWORD: cetronik
+          POSTGRES_DB: cetronik
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cetronik"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cliente de Postgres 16 (el mismo que el servidor)
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+      - name: Base con datos y una foto
+        working-directory: apps/api
+        run: |
+          printf 'DATABASE_URL="%s"\nSESSION_SECRET="%s"\nPORT=4010\n' "$DATABASE_URL" "$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")" > .env
+          npx prisma generate
+          npx prisma migrate deploy
+          CETRONIK_PASSWORD="clave-real-ci-2026" DEMO_PASSWORD="taller-local-2026" npm run seed -- --demo --reset-demo
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO \"Attachment\"(id, \"orderId\", \"mimeType\", \"sizeBytes\", sha256, data, source) SELECT 'ci-foto', id, 'image/png', 8, 'x', '\x89504e470d0a1a0a', 'PORTAL' FROM \"Order\" LIMIT 1"
+      - name: Respaldar y restaurar (la restauración debe coincidir con la base original)
+        env:
+          BACKUP_DIR: ${{ runner.temp }}/respaldos
+          BACKUP_PASSPHRASE_FILE: ${{ runner.temp }}/clave-respaldo
+        run: |
+          head -c 32 /dev/urandom | base64 > "$BACKUP_PASSPHRASE_FILE"; chmod 600 "$BACKUP_PASSPHRASE_FILE"
+          bash scripts/ops/backup.sh
+          backups=("$BACKUP_DIR"/daily/*.dump.enc)
+          latest="${backups[0]}"
+          ADMIN_DATABASE_URL="$DATABASE_URL" SOURCE_DATABASE_URL="$DATABASE_URL" bash scripts/ops/restore-test.sh "$latest"
+
+  # ───────────────────────────── Seguridad ─────────────────────────────
+  secrets:
+    name: Secretos · gitleaks sobre todo el historial
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Instalar gitleaks (con verificación de integridad)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSL -o gl.tgz "$base/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o gl.sums "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          expected=$(grep "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gl.sums | cut -d' ' -f1)
+          echo "$expected  gl.tgz" | sha256sum -c -
+          tar -xzf gl.tgz gitleaks
+      - name: Buscar claves, contraseñas y tokens (historial completo)
+        run: ./gitleaks git --config .gitleaks.toml --redact --verbose --exit-code 1 .
+      - name: Ningún archivo .env dentro del repositorio
+        run: |
+          if git ls-files | grep -Eq '(^|/)\.env($|\.)' && git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.example$' | grep -q .; then
+            echo "::error::Hay un archivo .env versionado."; git ls-files | grep -E '(^|/)\.env'; exit 1
+          fi
+
+  sast:
+    name: Análisis estático de seguridad (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "semgrep==${SEMGREP_VERSION}"
+      - name: Semgrep (reglas OWASP, TypeScript, Node y React; hallazgos = fallo)
+        env:
+          SEMGREP_SEND_METRICS: "off"
+        run: |
+          semgrep scan \
+            --config p/typescript --config p/javascript --config p/nodejs --config p/react --config p/owasp-top-ten \
+            --exclude '*.test.ts' --exclude 'docs' --exclude 'graphify-out' --exclude 'node_modules' \
+            --error --metrics=off apps
+
+  deps:
+    name: Dependencias · vulnerabilidades y licencias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Firmas de los paquetes instalados
+        run: npm audit signatures
+      # Lo que corre en el servidor. Se excluyen las dependencias opcionales porque Prisma declara su CLI
+      # ("prisma", solo migrate/generate en desarrollo y despliegue) como peer opcional de @prisma/client;
+      # sus avisos actuales (deepmerge-ts y effect, cargador de configuración del CLI) no se ejecutan en producción.
+      - name: Vulnerabilidades en producción (alta o crítica = fallo)
+        run: npm audit --omit=dev --omit=optional --audit-level=high
+      - name: Todas las vulnerabilidades, incluidas herramientas de desarrollo (reporte, no bloquea)
+        continue-on-error: true
+        run: npm audit --audit-level=high
+      - name: Licencias no permitidas en producción
+        run: node scripts/check-licenses.mjs
+
+  # ───────────────────────────── Higiene del repositorio ─────────────────────────────
+  workflows:
+    name: Revisión de los propios workflows (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Instalar y correr actionlint (con verificación de integridad)
+        run: |
+          base="https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}"
+          curl -fsSL -o al.tgz "$base/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -o al.sums "$base/actionlint_${ACTIONLINT_VERSION}_checksums.txt"
+          expected=$(grep "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" al.sums | cut -d' ' -f1)
+          echo "$expected  al.tgz" | sha256sum -c -
+          tar -xzf al.tgz actionlint
+          ./actionlint -color
+
+  hygiene:
+    name: Higiene · pruebas apagadas, archivos pesados y marcas de conflicto
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Pruebas aisladas u omitidas (.only / .skip)
+        run: |
+          if grep -rnE '\b(it|test|describe)\.(only|skip)\(|\bfit\(|\bfdescribe\(|\bxit\(' apps --include='*.test.ts' --exclude-dir=node_modules; then
+            echo "::error::Hay pruebas con .only o .skip: el CI las daría por buenas sin correrlas todas."; exit 1
+          fi
+      - name: Marcas de conflicto de merge
+        run: |
+          if git grep -nE '^(<<<<<<< |>>>>>>> |=======$)' -- . ':(exclude)package-lock.json' ':(exclude)*.md'; then
+            echo "::error::Quedaron marcas de conflicto sin resolver."; exit 1
+          fi
+      - name: Archivos pesados versionados (más de 1 MB)
+        run: |
+          big=$(git ls-files -z | xargs -0 du -k 2>/dev/null | awk '$1 > 1024 {print $0}' | grep -vE 'package-lock.json|graphify-out/' || true)
+          if [ -n "$big" ]; then echo "$big"; echo "::error::Hay archivos de más de 1 MB en el repositorio."; exit 1; fi
+
+  commits:
+    name: Política de commits (sin atribución a IA)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Revisar mensajes, autores y título del PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          pattern='co-authored-by:.*(claude|anthropic|copilot|gpt|openai|gemini|cursor)|generated with.*claude|🤖|noreply@anthropic\.com'
+          bad=0
+          if git log --format='%H%n%an <%ae>%n%cn <%ce>%n%B%n----' "$BASE_SHA..$HEAD_SHA" | grep -Eiq "$pattern"; then
+            echo "::error::Hay commits con atribución a una IA (Co-Authored-By, 'Generated with…' o 🤖). Quítala del mensaje."
+            git log --format='%h %s' "$BASE_SHA..$HEAD_SHA" | head -20
+            bad=1
+          fi
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eiq "$pattern"; then
+            echo "::error::El título o la descripción del PR tiene atribución a una IA. Quítala."
+            bad=1
+          fi
+          exit $bad
+
+  # ───────────────────────────── Resumen ─────────────────────────────
+  ci-ok:
+    name: CI completo
+    # Un solo chequeo que resume todos los obligatorios.
+    if: always()
+    needs: [lint, api, web, migrations, e2e, backups, secrets, sast, deps, workflows, hygiene, commits]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar resultados
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | grep -E '"(result)"|^  "' | paste - - | head -30 || true
+          # "skipped" es válido (p. ej. la política de commits no corre en push); fallar o cancelar no.
+          if echo "$NEEDS" | grep -Eq '"result": "(failure|cancelled)"'; then
+            echo "::error::Algún chequeo obligatorio falló."; exit 1
+          fi

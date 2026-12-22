@@ -63,3 +63,20 @@ export function urgencyText(neededBy: string, urgency: Urgency): string {
   if (neededBy === addDays(todayBogota(), 1)) return "Para mañana";
   return `Para el ${dayLabel(neededBy)}`;
 }
+
+/** Texto de un campo de formulario (nunca un archivo ni nulo). */
+export function formText(form: FormData, name: string): string {
+  const v = form.get(name);
+  return typeof v === "string" ? v : "";
+}
+
+export const PAYMENT_LABEL: Record<"CASH" | "TRANSFER" | "CARD" | "OTHER", string> = { CASH: "Efectivo", TRANSFER: "Transferencia", CARD: "Tarjeta", OTHER: "Otro" };
+/** Número visible de una venta de productos: V-0001. */
+export const saleLabel = (n: number) => `V-${String(n).padStart(4, "0")}`;
+/** Pesos escritos por la persona ("$ 12.500", "12500") a entero; NaN si no hay dígitos. */
+export const parsePesos = (s: string) => (/\d/.test(s) ? Number(s.replace(/\D/g, "")) : NaN);
+
+export const ROLE_LABEL: Record<"OWNER" | "OPERATOR" | "VIEWER", string> = { OWNER: "Dueño", OPERATOR: "Operador", VIEWER: "Solo lectura" };
+
+/** Nombre de quien hizo algo desde el portal, o null si fue el bot o el sistema. */
+export const whoName = (w: { name: string | null; username: string } | null | undefined) => (w ? (w.name ?? w.username) : null);
