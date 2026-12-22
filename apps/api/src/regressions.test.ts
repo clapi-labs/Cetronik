@@ -4,8 +4,6 @@ import { PrismaClient } from "@prisma/client";
 import { buildApp } from "./app.js";
 import { LoginThrottle } from "./auth/loginThrottle.js";
 import { hashPassword } from "./auth/password.js";
-import { handleTelegramUpdate } from "./bot/engine.js";
-import { parseInstruction, stripOrderCode } from "./bot/intent.js";
 import { buildStoreExport } from "./export/storeReport.js";
 import { listConversations, updateConversation } from "./services/conversations.js";
 import { bogotaDay } from "./services/dashboard.js";
@@ -36,7 +34,6 @@ const payments = (orderId: string) => prisma.payment.findMany({ where: { orderId
 const settle = <T>(n: number, fn: () => Promise<T>) => Promise.allSettled(Array.from({ length: n }, fn));
 /** Un martes a las 10:00 de Colombia, lejos en el futuro: todo lo programado ya venció. */
 const FAR = new Date("2030-01-08T15:00:00Z");
-const TODAY = "2026-12-08";
 
 describe("acciones simultáneas sobre un mismo equipo", () => {
   it("«entregar» varias veces a la vez cobra el saldo y avisa una sola vez", async () => {
@@ -68,49 +65,6 @@ describe("acciones simultáneas sobre un mismo equipo", () => {
     const quotes = await prisma.quote.findMany({ where: { orderId: o.id }, orderBy: { version: "asc" } });
     expect(quotes.map((q) => [q.version, q.status])).toEqual([[1, "SUPERSEDED"], [2, "SUPERSEDED"], [3, "SUPERSEDED"], [4, "SENT"]]);
     expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "QUOTE_DAILY", cancelledAt: null } })).toBe(5);
-  });
-});
-
-describe("lo que Daniel escribe no se malinterpreta", () => {
-  const intents = (line: string) => {
-    const r = parseInstruction(line, TODAY);
-    return "error" in r ? "error" : r.instructions.map((i) => ({ code: i.code, ...i.intent }));
-  };
-
-  it.each([
-    "A-11 abono 50 mil no pagado",
-    "A-11 abono 50 mil no ha pagado",
-    "A-11 abono 50 mil todavía no recibido",
-  ])("«%s» queda pendiente, no recibido", (line) => {
-    expect(intents(line)).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: false }]);
-  });
-
-  it.each([
-    "A-11 todavía no está listo",
-    "A-11 no quedó reparado",
-    "A-11 aún no se ha entregado",
-    "A-11 el cliente no lo ha recogido",
-    "A-11 no ha aprobado todavía",
-    "A-11 el cliente aún no aprueba",
-  ])("«%s» no cambia la etapa", (line) => {
-    expect(intents(line)).toBe("error");
-  });
-
-  it("una negación posterior no impide la acción", () => {
-    expect(intents("A-11 listo, no cobrar todavía")).toEqual([{ code: "A-11", kind: "ready" }]);
-    expect(intents("A-11 el cliente no aprobó")).toEqual([{ code: "A-11", kind: "reject" }]);
-  });
-
-  it("al pie de una foto solo se quita el código de ese equipo", () => {
-    expect(stripOrderCode("A-00 golpe a 5 cm del borde, ver a-0", "A-00").replace(/\s+/g, " ").trim()).toBe("golpe a 5 cm del borde, ver");
-    expect(stripOrderCode("a0 se parece al B-12", "A-00").trim()).toBe("se parece al B-12");
-  });
-
-  it("«pago pendiente» queda pendiente y «ya pagado» como recibido", () => {
-    expect(intents("A-11 abono 50 mil pago pendiente")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: false }]);
-    expect(intents("A-11 abono 50 mil, pendiente de pago")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: false }]);
-    expect(intents("A-11 abono 50 mil ya pagado")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: true }]);
-    expect(intents("A-11 abono 50 mil recibido, falta el resto")).toEqual([{ code: "A-11", kind: "deposit", amount: 50_000, paid: true }]);
   });
 });
 
@@ -213,39 +167,6 @@ describe("portal", () => {
   });
 });
 
-describe("bot: un fallo del sistema al confirmar no pierde la acción", () => {
-  it("la deja pendiente para reintentar y le avisa a Daniel", async () => {
-    const t = await tenant();
-    const o = await order(t);
-    const sent: string[] = [];
-    let broken = false;
-    const flaky = prisma.$extends({
-      query: {
-        quote: {
-          create({ args, query }) {
-            if (broken) throw new Error("la base se cayó");
-            return query(args);
-          },
-        },
-      },
-    }) as unknown as PrismaClient;
-    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
-    const say = (text: string, updateId: number) =>
-      handleTelegramUpdate({ prisma: flaky, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
-
-    await say(`${o.code} la cotización es de 90000`, 1);
-    broken = true;
-    await say("sí", 2);
-    expect(sent.at(-1)).toContain("vuelve a responder SÍ");
-    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(1);
-
-    broken = false;
-    await say("sí", 3);
-    expect(sent.at(-1)).toContain("cotización v1");
-    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
-  });
-});
-
 describe("limpieza y dobles toques", () => {
   it("borrar dos veces a la vez la misma foto no falla por dentro y deja una sola nota", async () => {
     const t = await tenant();
@@ -278,8 +199,8 @@ describe("limpieza y dobles toques", () => {
   it("los eventos de webhook de hace más de 30 días se borran; los recientes se conservan", async () => {
     const old = `viejo-${suffix}`;
     const recent = `nuevo-${suffix}`;
-    await prisma.inboundEvent.create({ data: { channel: "TELEGRAM", externalId: old, receivedAt: new Date(Date.now() - 31 * 86_400_000) } });
-    await prisma.inboundEvent.create({ data: { channel: "TELEGRAM", externalId: recent } });
+    await prisma.inboundEvent.create({ data: { channel: "WHATSAPP", externalId: old, receivedAt: new Date(Date.now() - 31 * 86_400_000) } });
+    await prisma.inboundEvent.create({ data: { channel: "WHATSAPP", externalId: recent } });
 
     await pruneInboundEvents(prisma);
 
@@ -288,75 +209,12 @@ describe("limpieza y dobles toques", () => {
   });
 });
 
-describe("bot: registrar y cotizar no se duplican aunque se pierda la respuesta de la base", () => {
-  it("si el cambio quedó guardado, repetir el «sí» no lo guarda dos veces", async () => {
-    const t = await tenant();
-    const o = await order(t);
-    const sent: string[] = [];
-    let lost = false;
-    // La transacción se confirma, pero la respuesta no llega.
-    const lossy = new Proxy(prisma, {
-      get(target, key) {
-        if (key !== "$transaction" || !lost) return Reflect.get(target, key) as unknown;
-        return async (fn: Parameters<PrismaClient["$transaction"]>[0]) => {
-          await target.$transaction(fn);
-          throw new Error("se perdió la respuesta");
-        };
-      },
-    });
-    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
-    const say = (text: string, updateId: number) =>
-      handleTelegramUpdate({ prisma: lossy, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
-
-    await say(`${o.code} la cotización es de 90000`, 1);
-    lost = true;
-    await say("sí", 2);
-    expect(sent.at(-1)).toContain("Revisa en el portal");
-    lost = false;
-    await say("sí", 3);
-
-    expect(sent.at(-1)).toContain("No tengo nada pendiente");
-    expect(await prisma.quote.count({ where: { orderId: o.id } })).toBe(1);
-  });
-
-  it("tres «sí» a la vez cotizan una sola vez", async () => {
-    const t = await tenant();
-    const o = await order(t);
-    const sent: string[] = [];
-    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
-    const say = (text: string, updateId: number) =>
-      handleTelegramUpdate({ prisma, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
-
-    await say("A-00 cotización 100000", 1);
-    await Promise.all([say("sí", 2), say("sí", 3), say("sí", 4)]);
-
-    expect(await prisma.quote.count({ where: { orderId: o.id } })).toBe(1);
-    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
-  });
-
-  it("una acción que el negocio rechaza deja de estar pendiente", async () => {
-    const t = await tenant();
-    const o = await order(t);
-    const sent: string[] = [];
-    const api = { send: (_chat: string, text: string) => Promise.resolve(void sent.push(text)), downloadFile: () => Promise.resolve(Buffer.alloc(0)) };
-    const say = (text: string, updateId: number) =>
-      handleTelegramUpdate({ prisma, api, log: () => {} }, { updateId, chatId: "1", text, callbackData: null }, { tenantId: t });
-
-    await say(`${o.code} la cotización es de 90000`, 1);
-    await changeStatus(prisma, o.id, "RETURN_READY", { returnReason: "no hay repuesto" });
-    await say("sí", 2);
-
-    expect(sent.at(-1)).toContain("⚠️");
-    expect(await prisma.botPending.count({ where: { tenantId: t } })).toBe(0);
-  });
-});
-
 describe("fotos: no se guardan la ubicación ni los datos del celular", () => {
   const photo = () => sharp({ create: { width: 400, height: 200, channels: 3, background: "#336699" } });
   const stored = async (bytes: Buffer) => {
     const t = await tenant();
     const o = await order(t);
-    const { photo: saved } = await addPhoto(prisma, t, o.id, { bytes, source: "TELEGRAM" });
+    const { photo: saved } = await addPhoto(prisma, t, o.id, { bytes, source: "PORTAL" });
     const row = await prisma.attachment.findUniqueOrThrow({ where: { id: saved.id } });
     return { row, meta: await sharp(Buffer.from(row.data)).metadata() };
   };

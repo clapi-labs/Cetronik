@@ -10,8 +10,6 @@ Estados: ✅ aplicado · 🟡 parcial · ⬜ pendiente. «Quién» indica si lo 
 |---|---|---|---|
 | `SESSION_SECRET` | Variable de entorno de la API | Generar uno nuevo (`node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`) y reiniciar la API | Todas las sesiones del portal se cierran |
 | Contraseña del usuario `cetronik` | Hash scrypt en la tabla `User` | Desde el portal (*Cuenta*), o `npm run seed -- --reset-password` en el servidor | Se cierran las demás sesiones |
-| Token del bot de Telegram | Gestor de secretos → variable de entorno (#1) | BotFather → `/revoke` y cargar el nuevo | El bot deja de responder hasta cargarlo |
-| Secret token del webhook de Telegram | Variable de entorno (#8) | Generar uno nuevo y volver a llamar `setWebhook` | Ninguno si se hace en ese orden |
 | Token de acceso de WhatsApp (usuario del sistema) | Gestor de secretos → variable de entorno (#3) | Meta Business → Usuarios del sistema → generar token nuevo y revocar el anterior | Los envíos fallan hasta cargarlo |
 | App Secret de Meta (firma de webhooks) | Variable de entorno (#8) | Meta for Developers → restablecer App Secret | Los webhooks fallan la firma hasta cargarlo |
 | Contraseñas de la base de datos | Gestor de secretos → `DATABASE_URL` | `ALTER ROLE … PASSWORD` (ver `docs/ops/db-roles.sql`) y reiniciar | La API se desconecta hasta reiniciarla |
@@ -58,7 +56,7 @@ Estado observado: plan **free**, repositorio **privado**, *forks* desactivados, 
 
 ## 4. Backups
 
-Implementado en `scripts/ops/` (guía en [ops/BACKUPS.md](ops/BACKUPS.md), despliegue en [ops/DEPLOY.md](ops/DEPLOY.md)): respaldo cifrado con AES-256 (`openssl`, no `age`), retención de 7 diarios y 4 semanales (más corta que la de la tabla: así los datos de un cliente anonimizado salen de los respaldos en ≤ 4 semanas), prueba de restauración automatizada en el CI y avisos por Telegram. **Falta lo que depende del servidor**: programarlo, guardar la clave fuera de él y elegir el destino externo. Requisitos originales:
+Implementado en `scripts/ops/` (guía en [ops/BACKUPS.md](ops/BACKUPS.md), despliegue en [ops/DEPLOY.md](ops/DEPLOY.md)): respaldo cifrado con AES-256 (`openssl`, no `age`), retención de 7 diarios y 4 semanales (más corta que la de la tabla: así los datos de un cliente anonimizado salen de los respaldos en ≤ 4 semanas), prueba de restauración automatizada en el CI y aviso por ping externo (`BACKUP_PING_URL`). **Falta lo que depende del servidor**: programarlo, guardar la clave fuera de él y elegir el destino externo. Requisitos originales:
 
 | Control | Estado |
 |---|---|
@@ -66,7 +64,7 @@ Implementado en `scripts/ops/` (guía en [ops/BACKUPS.md](ops/BACKUPS.md), despl
 | Cifrado antes de salir del servidor (por ejemplo `age -r <clave pública>`). La clave privada vive fuera del servidor, en el gestor de secretos. *Cifrado AES-256 con clave en archivo y verificado byte a byte; falta guardar la clave en el gestor* | 🟡 |
 | Guardado en otra cuenta o proveedor, con retención de 30 copias diarias y 12 mensuales. Las copias de clientes eliminados por solicitud (#10) vencen con esa retención. *La retención quedó en 7 + 4 (ver arriba); la copia externa la hace `BACKUP_SYNC_CMD`, falta elegir el destino* | 🟡 |
 | **Prueba de restauración mensual** en una base desechable: restaurar, correr las migraciones y comparar el conteo de órdenes. Queda anotada con la fecha. *`restore-test.sh` compara todas las tablas, el dinero y las fotos; corre en cada CI y la guía la programa cada semana; falta programarla en el servidor* | 🟡 |
-| Alerta si un backup falla o no se hace. *Aviso por Telegram si falla y `BACKUP_PING_URL` (healthchecks) si no corre; falta configurarlos* | 🟡 |
+| Alerta si un backup falla o no se hace. *El fallo queda en el log del respaldo y `BACKUP_PING_URL` (healthchecks) avisa si no corre o falla; falta configurarlo* | 🟡 |
 
 ## 5. Dependencias
 

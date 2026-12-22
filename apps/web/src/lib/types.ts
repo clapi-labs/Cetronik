@@ -15,6 +15,8 @@ export interface OrderSummary {
   depositAmount: number | null;
   depositPaid: boolean;
   finalPrice: number | null;
+  /** El precio que se le dio al cliente y falta que acepte (solo con la cotización enviada). */
+  pendingPrice: number | null;
   receivedAt: string;
   finishedAt: string | null;
   /** Día límite "AAAA-MM-DD" en que el cliente necesita el equipo. */
@@ -30,6 +32,7 @@ export interface OrderPhoto {
   mimeType: string;
   sizeBytes: number;
   caption: string | null;
+  /** Las fotos nuevas siempre son PORTAL; TELEGRAM queda en las que llegaron por el bot, que ya no existe. */
   source: "TELEGRAM" | "PORTAL";
   createdAt: string;
 }
@@ -104,12 +107,16 @@ export interface ConversationItem {
   id: string;
   phone: string;
   name: string | null;
+  /** Todas las personas registradas con ese celular. */
+  names: string[];
   lastText: string;
   lastRole: MessageRole;
   lastMessageAt: string;
   needsHelp: boolean;
   botPaused: boolean;
   escalationReason: string | null;
+  /** Mensajes del cliente sin leer. */
+  unread: number;
   orderCodes: string[];
 }
 
@@ -122,6 +129,20 @@ export interface ChatMessage {
   orderCode: string | null;
   /** Quién lo escribió desde el portal (mensajes de una persona del taller). */
   by: string | null;
+  /** Qué trae además del texto; null = solo texto. */
+  kind: "image" | "video" | "audio" | "voice" | "document" | "sticker" | "location" | null;
+  fileName: string | null;
+  /** Sitio de un mensaje de ubicación (la del local, mandada desde Chats). */
+  location: { name: string; address: string; latitude: number; longitude: number } | null;
+  /** El archivo (null si todavía se está bajando de WhatsApp). */
+  media: { id: string; mimeType: string; sizeBytes: number } | null;
+  mediaFailed: boolean;
+  /** Cómo se resume en la lista y al responderlo. */
+  preview: string;
+  replyTo: { id: string; role: MessageRole; text: string } | null;
+  reactionIn: string | null;
+  reactionOut: string | null;
+  canReact: boolean;
   createdAt: string;
   scheduledAt: string;
 }
@@ -130,6 +151,8 @@ export interface ThreadResponse {
   conversation: { id: string; phone: string; needsHelp: boolean; botPaused: boolean; escalationReason: string | null; customer: { fullName: string } | null } | null;
   messages: ChatMessage[];
   hasOlder: boolean;
+  /** Hasta cuándo deja WhatsApp escribirle (24 h desde su último mensaje); null si nunca ha escrito. */
+  openUntil: string | null;
 }
 
 export type ReminderKind = "QUOTE_DAILY" | "PICKUP_DAILY" | "PICKUP_30D" | "PICKUP_FINAL_60D" | "AUTO_RECYCLE";
@@ -250,4 +273,14 @@ export interface PortalUser {
   active: boolean;
   createdAt: string;
   lastSeenAt: string | null;
+}
+
+/** Un arreglo de la lista de precios del taller. `depositPct`: abono que se pide antes (50 = la mitad). */
+export interface PriceItem {
+  id: string;
+  device: string;
+  service: string;
+  price: number;
+  depositPct: number | null;
+  updatedAt: string;
 }

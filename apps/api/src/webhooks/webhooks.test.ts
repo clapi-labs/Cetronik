@@ -6,31 +6,20 @@ import { buildApp } from "../app.js";
 import { createOrder } from "../services/orders.js";
 import { answerQuote, QuoteAnswerRejected, sendQuote } from "../services/quotes.js";
 import { loadWebhookConfig } from "./config.js";
-import { registerWebhooks, type TelegramMessage, type WhatsAppInbound, type WhatsAppStatus } from "./routes.js";
-import { signWhatsAppBody, verifyTelegramSecret, verifyWhatsAppSignature } from "./verify.js";
+import { registerWebhooks, type WhatsAppInbound, type WhatsAppStatus } from "./routes.js";
+import { signWhatsAppBody, verifyWhatsAppSignature } from "./verify.js";
 
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
-const TG_SECRET = "tg_" + "a".repeat(40);
 const WA_SECRET = "meta-app-secret-" + suffix;
 const WA_VERIFY = "verify_" + "b".repeat(40);
-// Con la hora como base y no al azar: los negocios de corridas anteriores siguen en la base, y un chat repetido
-// haría que el webhook encuentre el negocio equivocado (#27).
-const CHAT = String(Date.now() * 10 + 3);
 const NUMBER_ID = `pn-${suffix}`;
 
 let app: FastifyInstance;
 let tenantId: string;
 let fail = false;
-const seen = { telegram: [] as TelegramMessage[], wa: [] as WhatsAppInbound[], status: [] as WhatsAppStatus[] };
+const seen = { wa: [] as WhatsAppInbound[], status: [] as WhatsAppStatus[] };
 
-const tg = (body: unknown, secret: string | null = TG_SECRET) =>
-  app.inject({
-    method: "POST",
-    url: "/webhooks/telegram",
-    headers: { "content-type": "application/json", ...(secret ? { "x-telegram-bot-api-secret-token": secret } : {}) },
-    payload: JSON.stringify(body),
-  });
 const wa = (body: unknown, signature?: string) => {
   const raw = JSON.stringify(body);
   return app.inject({
@@ -47,17 +36,13 @@ const waBody = (messages: unknown[] = [], statuses: unknown[] = [], numberId = N
 const waText = (id: string, text = "hola", from = "573001112233") => ({ id, from, timestamp: "1767225600", type: "text", text: { body: text } });
 
 beforeAll(async () => {
-  tenantId = (await prisma.tenant.create({ data: { name: `wh-${suffix}`, telegramChatIds: [CHAT], whatsappNumberId: NUMBER_ID } })).id;
+  tenantId = (await prisma.tenant.create({ data: { name: `wh-${suffix}`, whatsappNumberId: NUMBER_ID } })).id;
   app = await buildApp(prisma, { SESSION_SECRET: "w".repeat(40), NODE_ENV: "test" });
   await registerWebhooks(
     app,
     prisma,
-    { telegramSecret: TG_SECRET, whatsappAppSecret: WA_SECRET, whatsappVerifyToken: WA_VERIFY },
+    { whatsappAppSecret: WA_SECRET, whatsappVerifyToken: WA_VERIFY },
     {
-      telegram: async (m) => {
-        if (fail) throw new Error("falla simulada");
-        seen.telegram.push(m);
-      },
       whatsappMessage: async (m) => {
         if (fail) throw new Error("falla simulada");
         seen.wa.push(m);
@@ -68,7 +53,6 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   fail = false;
-  seen.telegram.length = 0;
   seen.wa.length = 0;
   seen.status.length = 0;
 });
@@ -78,13 +62,6 @@ afterAll(async () => {
 });
 
 describe("verificación de firmas (funciones puras)", () => {
-  it("secret token de Telegram", () => {
-    expect(verifyTelegramSecret(TG_SECRET, TG_SECRET)).toBe(true);
-    expect(verifyTelegramSecret(TG_SECRET + "x", TG_SECRET)).toBe(false);
-    expect(verifyTelegramSecret("", TG_SECRET)).toBe(false);
-    expect(verifyTelegramSecret(undefined, TG_SECRET)).toBe(false);
-    expect(verifyTelegramSecret([TG_SECRET], TG_SECRET)).toBe(false);
-  });
   it("firma de WhatsApp sobre el cuerpo crudo", () => {
     const raw = Buffer.from('{"a":1}');
     const sig = signWhatsAppBody(raw, WA_SECRET);
@@ -96,51 +73,6 @@ describe("verificación de firmas (funciones puras)", () => {
     expect(verifyWhatsAppSignature(raw, sig.replace("sha256=", "sha1="), WA_SECRET)).toBe(false);
     expect(verifyWhatsAppSignature(raw, "sha256=zz", WA_SECRET)).toBe(false);
     expect(verifyWhatsAppSignature(raw, undefined, WA_SECRET)).toBe(false);
-  });
-});
-
-describe("webhook de Telegram", () => {
-  const update = (id: number, chat = CHAT, text = "/registrar") => ({ update_id: id, message: { chat: { id: Number(chat) }, text } });
-
-  it("sin secret token o con uno falso responde 401 y no procesa nada (R1)", async () => {
-    expect((await tg(update(1), null)).statusCode).toBe(401);
-    expect((await tg(update(2), "tg_falso_" + "a".repeat(40))).statusCode).toBe(401);
-    expect(seen.telegram).toHaveLength(0);
-  });
-  it("un chat no autorizado se ignora con 200 (para que Telegram no reintente)", async () => {
-    const r = await tg(update(Date.now(), "12345"));
-    expect(r.statusCode).toBe(200);
-    expect(seen.telegram).toHaveLength(0);
-  });
-  it("el chat autorizado llega al handler con su negocio", async () => {
-    const id = Date.now() + 1;
-    expect((await tg(update(id))).statusCode).toBe(200);
-    expect(seen.telegram).toEqual([{ updateId: id, chatId: CHAT, text: "/registrar", callbackData: null, callbackId: null, caption: null, photo: null, mediaGroupId: null }]);
-  });
-  it("un update repetido (reintento o reenvío) se procesa una sola vez (R13)", async () => {
-    const id = Date.now() + 2;
-    await tg(update(id));
-    await tg(update(id));
-    await tg(update(id));
-    expect(seen.telegram).toHaveLength(1);
-  });
-  it("si el handler falla, el reintento de Telegram sí se procesa", async () => {
-    const id = Date.now() + 3;
-    fail = true;
-    expect((await tg(update(id))).statusCode).toBe(500);
-    fail = false;
-    expect((await tg(update(id))).statusCode).toBe(200);
-    expect(seen.telegram).toHaveLength(1);
-  });
-  it("JSON roto o con forma desconocida se ignora sin error", async () => {
-    const r = await app.inject({ method: "POST", url: "/webhooks/telegram", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": TG_SECRET }, payload: "{no-json" });
-    expect(r.statusCode).toBe(200);
-    expect((await tg({ update_id: "x" })).statusCode).toBe(200);
-    expect(seen.telegram).toHaveLength(0);
-  });
-  it("rechaza cuerpos gigantes", async () => {
-    const r = await tg({ update_id: Date.now() + 4, message: { chat: { id: Number(CHAT) }, text: "x".repeat(300 * 1024) } });
-    expect(r.statusCode).toBe(413);
   });
 });
 
@@ -164,7 +96,7 @@ describe("webhook de WhatsApp", () => {
     const body = waBody([waText(`wamid.b-${suffix}`, "¿ya está lista?")]);
     expect((await wa(body)).statusCode).toBe(200);
     expect((await wa(body)).statusCode).toBe(200);
-    expect(seen.wa).toEqual([{ id: `wamid.b-${suffix}`, from: "573001112233", timestamp: 1767225600, text: "¿ya está lista?", buttonPayload: null }]);
+    expect(seen.wa).toEqual([{ id: `wamid.b-${suffix}`, from: "573001112233", timestamp: 1767225600, type: "text", text: "¿ya está lista?", buttonText: null, caption: null, reaction: null, buttonPayload: null }]);
   });
   it("lee el payload de los botones de plantilla e interactivos", async () => {
     await wa(waBody([
@@ -196,17 +128,17 @@ describe("webhook de WhatsApp", () => {
 
 describe("configuración de webhooks", () => {
   it("sin variables no se registra ninguna ruta", () => {
-    expect(loadWebhookConfig({})).toEqual({ telegramSecret: undefined, whatsappAppSecret: undefined, whatsappVerifyToken: undefined });
+    expect(loadWebhookConfig({})).toEqual({ whatsappAppSecret: undefined, whatsappVerifyToken: undefined });
   });
-  it("rechaza secretos cortos, caracteres que Telegram no admite y WhatsApp a medias", () => {
-    expect(() => loadWebhookConfig({ TELEGRAM_WEBHOOK_SECRET: "corto" })).toThrow(/32/);
-    expect(() => loadWebhookConfig({ TELEGRAM_WEBHOOK_SECRET: "a".repeat(40) + "!" })).toThrow(/letras/);
+  it("rechaza secretos cortos y WhatsApp a medias", () => {
+    expect(() => loadWebhookConfig({ WHATSAPP_APP_SECRET: "x".repeat(32), WHATSAPP_VERIFY_TOKEN: "corto" })).toThrow(/32/);
     expect(() => loadWebhookConfig({ WHATSAPP_APP_SECRET: "x".repeat(32) })).toThrow(/van juntos/);
   });
-  it("las rutas no existen si no están configuradas", async () => {
+  it("la ruta no existe si no está configurada, y la de Telegram ya no existe nunca", async () => {
     const bare = await buildApp(prisma, { SESSION_SECRET: "w".repeat(40), NODE_ENV: "test" });
     await registerWebhooks(bare, prisma, {});
-    expect((await bare.inject({ method: "POST", url: "/webhooks/telegram", payload: {} })).statusCode).toBe(404);
+    // Ni siquiera con WhatsApp configurado: el bot de Telegram salió del proyecto.
+    expect((await app.inject({ method: "POST", url: "/webhooks/telegram", payload: {} })).statusCode).toBe(404);
     expect((await bare.inject({ method: "POST", url: "/webhooks/whatsapp", payload: {} })).statusCode).toBe(404);
     await bare.close();
   });
@@ -252,13 +184,7 @@ describe("respuesta a cotización por WhatsApp (R3)", () => {
 
 describe("caracteres nulos: se limpian, no se rechazan (el proveedor reintentaría sin fin)", () => {
   const NUL = String.fromCharCode(0);
-  it("Telegram: el texto llega sin el carácter nulo y se responde 200", async () => {
-    const r = await tg({ update_id: Date.now() * 1000 + 700, message: { chat: { id: Number(CHAT) }, text: `A-00${NUL} listo${NUL}`, caption: `foto${NUL}` } });
-    expect(r.statusCode).toBe(200);
-    expect(seen.telegram[0]!.text).toBe("A-00 listo");
-    expect(seen.telegram[0]!.caption).toBe("foto");
-  });
-  it("WhatsApp: igual con el texto y el payload del botón", async () => {
+  it("WhatsApp: el texto y el payload del botón llegan sin el carácter nulo", async () => {
     const msg = { ...waText(`wamid.nul-${suffix}`, `hola${NUL}mundo`), button: { payload: `ok${NUL}1` } };
     const r = await wa(waBody([msg]));
     expect(r.statusCode).toBe(200);

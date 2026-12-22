@@ -2,9 +2,19 @@ import sharp from "sharp";
 
 /**
  * Reducción de fotos en el servidor. La lista de Equipos usa miniaturas de ~320 px (unos pocos KB) en vez de la foto
- * completa, y las fotos enormes (Telegram «como archivo», cámaras de 12 MP) se reducen al guardarlas.
+ * completa, y las fotos enormes (cámaras de 12 MP, fotos sin comprimir) se reducen al guardarlas.
  * Todo es «mejor esfuerzo»: si una imagen no se puede decodificar, se conserva tal cual y la miniatura cae a la foto original.
  */
+
+export type ImageMime = "image/jpeg" | "image/png" | "image/webp";
+
+/** Formato por la firma del archivo. Lo que declare el cliente (extensión, content-type) no cuenta: se puede falsificar. */
+export function detectImage(b: Buffer): ImageMime | null {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
 
 export const THUMB_SIDE = 320;
 /** Lado largo máximo de lo que se guarda: igual al que ya usa el portal antes de subir. */
@@ -43,8 +53,17 @@ export async function shrinkIfLarge(bytes: Buffer): Promise<Buffer | null> {
   }
 }
 
+/** La imagen en JPEG (WhatsApp no recibe fotos WebP), o null si no se puede leer. */
+export async function toJpeg(bytes: Buffer): Promise<Buffer | null> {
+  try {
+    return await open(bytes).rotate().flatten({ background: "#ffffff" }).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Una foto pequeña no se reduce, pero si trae metadatos (Telegram «como archivo»: ubicación, modelo del celular) se
+ * Una foto pequeña no se reduce, pero si trae metadatos (ubicación, modelo del celular) se
  * vuelve a escribir sin ellos, en su mismo formato y con la orientación ya aplicada. Null si no trae o no se puede leer.
  */
 export async function stripMetadata(bytes: Buffer): Promise<Buffer | null> {

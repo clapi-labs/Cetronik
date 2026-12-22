@@ -3,33 +3,28 @@ import { buildApp } from "./app.js";
 import { loadConfig } from "./config.js";
 import { loadWebhookConfig } from "./webhooks/config.js";
 import { pruneInboundEvents, registerWebhooks } from "./webhooks/routes.js";
-import { handleTelegramUpdate } from "./bot/engine.js";
-import { sendMorningDigests } from "./services/digest.js";
 import { dispatchDueReminders } from "./services/reminders.js";
 import { runRetention } from "./services/privacy.js";
 import { Watchdog } from "./services/watchdog.js";
-import { createTelegramApi, isBotToken } from "./bot/telegram.js";
+import { receiveWhatsApp, receiveWhatsAppStatus } from "./services/inbound.js";
+import { fetchPendingMedia } from "./services/messageMedia.js";
+import { createWhatsAppMediaApi } from "./webhooks/whatsappMedia.js";
 
 const config = loadConfig();
 const prisma = new PrismaClient();
 const app = await buildApp(prisma, config);
 const webhookConfig = loadWebhookConfig();
-const botToken = process.env.TELEGRAM_BOT_TOKEN;
-if (webhookConfig.telegramSecret && !(botToken && isBotToken(botToken))) {
-  throw new Error("Con TELEGRAM_WEBHOOK_SECRET hace falta un TELEGRAM_BOT_TOKEN válido (el que entrega BotFather)");
-}
-// El bot de Telegram (Daniel): registrar equipos y pasar etapas. Sin token y secreto no hay ruta ni bot.
-const telegramApi = botToken ? createTelegramApi(botToken) : null;
+// Para bajar las fotos, audios y archivos que mandan los clientes. Sin token el mensaje igual entra a Chats, pero el archivo no se ve.
+const mediaToken = process.env.WHATSAPP_ACCESS_TOKEN;
+const whatsappMedia = mediaToken ? createWhatsAppMediaApi(mediaToken) : null;
+if (webhookConfig.whatsappAppSecret && !whatsappMedia) app.log.warn("Falta WHATSAPP_ACCESS_TOKEN: los archivos que manden los clientes no se podrán ver");
 await registerWebhooks(app, prisma, webhookConfig, {
-  ...(telegramApi
-    ? { telegram: (msg, ctx) => handleTelegramUpdate({ prisma, api: telegramApi, log: (m) => app.log.warn(m) }, msg, ctx) }
-    : {}),
+  // Un cliente escribe: se guarda en Chats para que lo atienda una persona. El sistema no le contesta nada.
+  whatsappMessage: async (msg, ctx) => {
+    await receiveWhatsApp(prisma, msg, ctx, { media: whatsappMedia, log: (m) => app.log.warn(m) });
+  },
+  whatsappStatus: (st, ctx) => receiveWhatsAppStatus(prisma, st, ctx),
 });
-
-// Resumen de la mañana para Daniel: se revisa cada minuto y sale una sola vez por día (services/digest.ts).
-const digestTimer = telegramApi
-  ? setInterval(() => void sendMorningDigests(prisma, telegramApi, new Date(), (m) => app.log.warn(m)).catch((e: unknown) => app.log.error(e)), 60_000)
-  : null;
 
 // Recordatorios al cliente: cada minuto, en horario de atención, se envían los vencidos (services/reminders.ts).
 const remindersTimer = setInterval(
@@ -37,12 +32,15 @@ const remindersTimer = setInterval(
   60_000,
 );
 
-// Vigilante: cada minuto comprueba la base y el resumen de la mañana, y avisa por Telegram a quien administra.
-// Sin ALERT_TELEGRAM_CHAT_ID (o sin bot) el aviso queda solo en los logs.
-const alertTo = config.ALERT_TELEGRAM_CHAT_ID;
-const watchdog = new Watchdog(prisma, async (message) => {
+// Archivos de clientes que no se pudieron bajar a la primera (red o Meta caídos): se reintentan.
+const mediaTimer = whatsappMedia
+  ? setInterval(() => void fetchPendingMedia(prisma, whatsappMedia, { log: (m) => app.log.warn(m) }).catch((e: unknown) => app.log.error(e)), 60_000)
+  : null;
+
+// Vigilante: cada minuto comprueba la base; si cae o vuelve, queda en los logs como error.
+const watchdog = new Watchdog(prisma, (message) => {
   app.log.error(message);
-  if (telegramApi && alertTo) await telegramApi.send(alertTo, message);
+  return Promise.resolve();
 });
 const watchdogTimer = setInterval(() => void watchdog.check().catch((e: unknown) => app.log.error(e)), 60_000);
 
@@ -58,7 +56,7 @@ const shutdown = async () => {
   clearInterval(retentionTimer);
   clearInterval(watchdogTimer);
   clearInterval(remindersTimer);
-  if (digestTimer) clearInterval(digestTimer);
+  if (mediaTimer) clearInterval(mediaTimer);
   await app.close();
   await prisma.$disconnect();
   process.exit(0);

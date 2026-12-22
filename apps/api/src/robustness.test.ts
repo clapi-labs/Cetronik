@@ -3,11 +3,10 @@ import { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "./app.js";
 import { hashPassword } from "./auth/password.js";
-import { handleTelegramUpdate } from "./bot/engine.js";
 import { createOrder } from "./services/orders.js";
 
 /**
- * Entradas hostiles o raras: ninguna debe producir un 500 en la API ni un mensaje con detalles internos en el bot.
+ * Entradas hostiles o raras: ninguna debe producir un 500 en la API ni un mensaje con detalles internos.
  * Encontró cuatro 500 reales (carácter nulo en mensajes, login y búsqueda; rangos de fecha fuera de lo que guarda la base).
  */
 const prisma = new PrismaClient();
@@ -88,38 +87,4 @@ describe("HTTP: ninguna entrada produce 500", () => {
     expect(nul.json<{ error: string }>().error).toContain("caracteres no permitidos");
     expect((await app.inject({ method: "GET", url: "/expenses?from=2026-12-01&to=2026-12-31", headers })).statusCode).toBe(200);
   });
-});
-
-describe("bot: mensajes raros no rompen nada ni muestran detalles internos", () => {
-  it("números enormes, fechas imposibles, texto largo y fotos raras", async () => {
-    const t = await prisma.tenant.create({ data: { name: `fuzzbot-${suffix}` } });
-    await createOrder(prisma, { tenantId: t.id, customer: { fullName: "Cliente Bot Apellido", phone: "3012222222" }, device: { type: "Nevera", brand: "LG", fault: "No enfría" } });
-    const sent: string[] = [];
-    const api = {
-      downloadFile: () => Promise.reject(new Error("sin fotos")),
-      send: (_chat: string, text: string) => {
-        sent.push(text);
-        return Promise.resolve();
-      },
-    };
-    const deps = { prisma, api, log: () => undefined };
-    let id = 0;
-    const say = (text: string | null, extra: Record<string, unknown> = {}) =>
-      handleTelegramUpdate(deps, { updateId: 5_000_000 + Math.floor(Math.random() * 1e8) + ++id, chatId: "8000000001", text, callbackData: null, ...extra }, { tenantId: t.id });
-    const messages = [
-      "A-00 la cotización es de 99999999999999999999", "A-00 cotización mano de obra 99999999999 repuestos 99999999999", "A-00 abono 99999999999999 recibido",
-      "A-00 abono -5 recibido", "A-00 abono 0 recibido", "A-00 lo necesita para el 31 de febrero", "A-00 lo necesita para ayer", "A-00 lo necesita para el 0000-00-00",
-      "A-0 listo", "A-99999999999999999999 listo", "a-00 A-00 A-00 a-00 listo", "sí", "sí A-77", "no A-00", "SÍ SÍ SÍ", "/nuevo", "/cancelar", "/equipos",
-      NUL, `A-00${NUL} listo`, "x".repeat(10_000), "<b>hola</b>", "A-00 entregado\nA-00 entregado\nA-00 entregado", `Equipo: Lavadora\nMarca: ${"x".repeat(500)}`,
-      "Cliente: \nCelular: 99999999999999999999\nEquipo: Nevera\nFalla: x\nAbono: 99999999999999999999 recibido", `Lo trae: ${"x".repeat(300)} 3001234567`, "Abono: 1e21", "sí\nsí\nsí",
-    ];
-    for (const m of messages) {
-      await expect(say(m), m.slice(0, 40)).resolves.toBeUndefined();
-      if (m.startsWith("A-00") || m.startsWith("Cliente")) await say("sí");
-    }
-    await say(null, { photo: { fileId: "abc", size: 10 }, caption: "A-00 foto" });
-    await say(null, { photo: { fileId: "abc", size: 10 ** 12 }, caption: "A-00 foto" });
-    await say(null);
-    expect(sent.filter((s) => /Error interno|undefined|\bat \w+.*\.ts|Prisma|NaN|Invalid `/.test(s))).toEqual([]);
-  }, 120_000);
 });

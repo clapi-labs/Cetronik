@@ -12,9 +12,6 @@ const schema = z.object({
   // IPs (separadas por coma) del proxy en el que se confía para leer X-Forwarded-For, p. ej. el servidor de Next.
   // Sin esto la API ve siempre la IP del proxy y el límite de intentos por IP se vuelve global.
   TRUST_PROXY: z.string().optional(),
-  // Chat de Telegram de quien administra el sistema: ahí llegan los avisos de servicio caído (distinto del chat de Daniel).
-  // Vacío cuenta como «no configurado» (así lo pasa Docker Compose cuando la variable no tiene valor).
-  ALERT_TELEGRAM_CHAT_ID: z.preprocess((v) => (v === "" ? undefined : v), z.string().regex(/^-?\d{4,20}$/, "ALERT_TELEGRAM_CHAT_ID debe ser un número de chat de Telegram").optional()),
 });
 
 export type Config = z.infer<typeof schema>;

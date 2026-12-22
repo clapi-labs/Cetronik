@@ -15,7 +15,7 @@ import { normalizeCode } from "./domain/orderCode.js";
 import { ORDER_STATUSES, type OrderStatus } from "./domain/orderStatus.js";
 import { isPressing, urgencyOf, URGENCY_RANK, type Urgency } from "./domain/urgency.js";
 import { addCost, listCosts, removeCost, totalCost, updateCost } from "./services/costs.js";
-import { changeStatus, createOrder, markPaidInAdvance, setDeposit, setNeededBy, updateOrder } from "./services/orders.js";
+import { changeStatus, createOrder, namesByPhone, markPaidInAdvance, setDeposit, setNeededBy, updateOrder } from "./services/orders.js";
 import { answerQuote, sendQuote } from "./services/quotes.js";
 import { bogotaDay, getDashboard, startOfBogotaDay } from "./services/dashboard.js";
 import { DomainError, NotFoundError } from "./errors.js";
@@ -24,9 +24,11 @@ import { reportToXlsx } from "./export/xlsx.js";
 import { reportToPdf } from "./export/pdf.js";
 import { dbIsUp } from "./services/watchdog.js";
 import { day, parseRange } from "./http/range.js";
+import { registerPriceListRoutes } from "./routes/priceList.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerUserRoutes } from "./routes/users.js";
-import { getThread, listConversations, sendAgentMessage, updateConversation } from "./services/conversations.js";
+import { getThread, listConversations, reactToMessage, sendAgentMessage, sendShopLocation, updateConversation } from "./services/conversations.js";
+import { getMessageFile, sendAgentFile } from "./services/messageMedia.js";
 
 // Los errores de validación que ve Daniel salen en español.
 z.config(z.locales.es());
@@ -252,7 +254,14 @@ export async function buildApp(
     return { neededBy, urgency: urgencyOf(neededBy, o.status as OrderStatus, bogotaDay(new Date())) };
   };
 
-  // Registrar un equipo: solo desde el portal. El bot de Telegram ya no registra; sigue para etapas, cotizaciones y fotos.
+  // ¿De quién es este celular? Va por POST para que el número no quede en la dirección ni en los registros del servidor.
+  app.post("/customers/lookup", async (req) => {
+    const s = requireAuth(req);
+    const { phone } = z.object({ phone: z.string().trim().max(30) }).strict().parse(req.body);
+    return { names: await namesByPhone(prisma, s.tid, phone) };
+  });
+
+  // Registrar un equipo (todo el flujo del equipo se maneja desde el portal).
   app.post("/orders", async (req, reply) => {
     const s = requireAuth(req);
     const text = (max: number) => z.string().trim().max(max);
@@ -273,6 +282,8 @@ export async function buildApp(
         price: z.number().int().positive().max(100_000_000).optional(),
         priceAccepted: z.boolean().optional(),
         neededBy: day.nullable().optional(),
+        /** Se van a subir fotos enseguida: el aviso al cliente las espera un momento para llevarlas. */
+        photosComing: z.boolean().optional(),
         /** Opcional: si viene true se guarda que el cliente autorizó el tratamiento de datos (el portal ya no lo pregunta). */
         consent: z.boolean().optional(),
       })
@@ -288,13 +299,14 @@ export async function buildApp(
       deposit: b.depositAmount ? { amount: b.depositAmount, paid: b.depositPaid ?? false } : undefined,
       price: b.price ? { total: b.price, accepted: b.priceAccepted ?? false } : undefined,
       neededBy: b.neededBy ?? null,
+      photosComing: b.photosComing,
       ...(b.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
       actorId: s.uid,
     });
     return reply.code(201).send({ id: order.id, code: order.code });
   });
 
-  // ---------- Flujo del equipo desde el portal (antes solo se podía por Telegram) ----------
+  // ---------- Flujo del equipo desde el portal ----------
   /** El equipo debe ser del negocio de quien llama: de otro negocio responde 404, igual que si no existiera. */
   const ownOrder = async (req: FastifyRequest) => {
     const s = requireAuth(req);
@@ -476,6 +488,7 @@ export async function buildApp(
           // Solo el id de la primera foto (miniatura) y cuántas hay: nunca los bytes.
           attachments: { select: { id: true }, orderBy: { createdAt: "asc" }, take: 1 },
           _count: { select: { attachments: true } },
+          quotes: { select: { total: true }, orderBy: { version: "desc" }, take: 1 },
         },
       }),
     ]);
@@ -493,6 +506,8 @@ export async function buildApp(
       depositAmount: o.depositAmount,
       depositPaid: o.depositPaid,
       finalPrice: o.finalPrice,
+      /** Lo último que se cotizó, mientras el cliente no responda. */
+      pendingPrice: o.status === "QUOTE_SENT" ? (o.quotes[0]?.total ?? null) : null,
       receivedAt: o.receivedAt,
       finishedAt: o.finishedAt,
       photoCount: o._count.attachments,
@@ -539,17 +554,21 @@ export async function buildApp(
     return reply.code(duplicate ? 200 : 201).send(photo);
   });
 
+  /** Entrega una foto o un archivo. El navegador lo guarda pero pregunta antes de usarlo (`no-cache` + ETag): la sesión y que
+   * exista se comprueban siempre, así que tras cerrar sesión o borrarlo ya no se puede volver a ver, y la respuesta es un 304 liviano. */
+  const sendFile = (req: FastifyRequest, reply: FastifyReply, file: { mimeType: string; sha256: string; data: Uint8Array; disposition?: string }) => {
+    const etag = `"${file.sha256}"`;
+    reply.header("ETag", etag).header("Cache-Control", "private, no-cache").header("Content-Security-Policy", "default-src 'none'; sandbox");
+    if (req.headers["if-none-match"] === etag) return reply.code(304).send();
+    return reply.header("Content-Type", file.mimeType).header("Content-Disposition", file.disposition ?? "inline").send(Buffer.from(file.data));
+  };
+
   app.get("/photos/:id", async (req, reply) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
     const { size } = z.object({ size: z.enum(["thumb", "full"]).default("full") }).parse(req.query);
     const photo = size === "thumb" ? await getPhotoThumb(prisma, s.tid, id) : await getPhoto(prisma, s.tid, id);
-    // El navegador la guarda pero pregunta antes de usarla (`no-cache` + ETag): la sesión y la existencia de la foto
-    // se comprueban siempre, así que tras cerrar sesión o borrarla ya no se puede volver a ver, y la respuesta es un 304 liviano.
-    const etag = `"${photo.sha256}"`;
-    reply.header("ETag", etag).header("Cache-Control", "private, no-cache").header("Content-Security-Policy", "default-src 'none'; sandbox");
-    if (req.headers["if-none-match"] === etag) return reply.code(304).send();
-    return reply.header("Content-Type", photo.mimeType).header("Content-Disposition", "inline").send(Buffer.from(photo.data));
+    return sendFile(req, reply, photo);
   });
 
   app.delete("/photos/:id", async (req, reply) => {
@@ -595,7 +614,8 @@ export async function buildApp(
   // ---------- Conversaciones de WhatsApp ----------
   app.get("/conversations", async (req) => {
     const s = requireAuth(req);
-    return listConversations(prisma, s.tid);
+    const q = z.object({ q: z.string().max(80).optional(), tel: z.string().max(20).optional(), id: z.string().max(40).optional() }).parse(req.query);
+    return listConversations(prisma, s.tid, q);
   });
 
   // Cuántos chats piden ayuda: lo consulta el portal cada pocos segundos para la burbuja de la barra.
@@ -615,19 +635,76 @@ export async function buildApp(
     return { conversation, ...thread };
   });
 
+  // Archivo que manda el taller desde el chat (foto, video, documento, nota de voz), con texto opcional.
+  app.post("/conversations/:id/files", { bodyLimit: 23 * 1024 * 1024, config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const b = z
+      .object({
+        fileBase64: z.string().min(1).max(22_500_000, "El archivo pesa demasiado (máximo 16 MB)"),
+        fileName: z.string().max(300).optional(),
+        caption: z.string().max(4000).optional(),
+        voice: z.boolean().optional(),
+        replyToId: z.string().max(60).optional(),
+      })
+      .parse(req.body);
+    const bytes = Buffer.from(b.fileBase64.slice(b.fileBase64.startsWith("data:") ? b.fileBase64.indexOf(",") + 1 : 0), "base64");
+    const m = await sendAgentFile(prisma, s.tid, id, { bytes, fileName: b.fileName, caption: b.caption, voice: b.voice, replyToId: b.replyToId, sentById: s.uid });
+    return reply.code(201).send({ id: m.id });
+  });
+
+  // El archivo de un mensaje: lo mandó el cliente por WhatsApp o el taller desde el portal.
+  app.get("/messages/files/:id", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const q = z.object({ size: z.enum(["thumb", "full"]).default("full"), download: z.literal("1").optional() }).parse(req.query);
+    const f = await getMessageFile(prisma, s.tid, id, q.size);
+    // Solo fotos, audios y videos se abren dentro del portal. Un documento de un cliente siempre se descarga.
+    const inline = /^(image|audio|video)\//.test(f.mimeType) && !q.download;
+    const name = f.fileName ? `; filename*=UTF-8''${encodeURIComponent(f.fileName).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}` : "";
+    const disposition = `${inline ? "inline" : "attachment"}${name}`;
+    reply.header("Accept-Ranges", "bytes");
+    // Los iPhone y iPad piden los audios y videos por pedazos; sin esto no los reproducen.
+    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? "");
+    if (!range) return sendFile(req, reply, { ...f, disposition });
+    const from = Number(range[1]);
+    const to = Math.min(range[2] ? Number(range[2]) : Infinity, f.data.length - 1);
+    if (from > to) return reply.code(416).header("Content-Range", `bytes */${f.data.length}`).send();
+    reply.code(206).header("Content-Range", `bytes ${from}-${to}/${f.data.length}`);
+    return sendFile(req, reply, { ...f, data: f.data.subarray(from, to + 1), disposition });
+  });
+
+  // Reaccionar con un emoji a un mensaje del cliente; vacío la quita.
+  app.post("/messages/:id/reaction", async (req) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { emoji } = z.object({ emoji: z.string().max(40) }).parse(req.body);
+    await reactToMessage(prisma, s.tid, id, emoji);
+    return { ok: true };
+  });
+
   app.post("/conversations/:id", async (req) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
-    const { action } = z.object({ action: z.enum(["pause", "resume", "resolve"]) }).parse(req.body);
+    const { action } = z.object({ action: z.enum(["pause", "resume", "resolve", "read", "unread"]) }).parse(req.body);
     const c = await updateConversation(prisma, s.tid, id, action);
-    return { id: c.id, needsHelp: c.needsHelp, botPaused: c.botPaused };
+    return { id: c.id, needsHelp: c.needsHelp, botPaused: c.botPaused, unread: c.unread };
   });
 
   app.post("/conversations/:id/messages", async (req, reply) => {
     const s = requireAuth(req);
     const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
-    const { text } = z.object({ text: z.string().max(4000) }).parse(req.body);
-    const m = await sendAgentMessage(prisma, s.tid, id, text, s.uid);
+    const { text, replyToId } = z.object({ text: z.string().max(4000), replyToId: z.string().max(60).optional() }).parse(req.body);
+    const m = await sendAgentMessage(prisma, s.tid, id, text, s.uid, replyToId);
+    return reply.code(201).send({ id: m.id, status: m.status });
+  });
+
+  // La ubicación del local (siempre la misma: no se puede mandar otra dirección desde aquí).
+  app.post("/conversations/:id/location", async (req, reply) => {
+    const s = requireAuth(req);
+    const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
+    const { replyToId } = z.object({ replyToId: z.string().max(60).optional() }).parse(req.body ?? {});
+    const m = await sendShopLocation(prisma, s.tid, id, s.uid, replyToId);
     return reply.code(201).send({ id: m.id, status: m.status });
   });
 
@@ -729,6 +806,7 @@ export async function buildApp(
   });
 
   registerStoreRoutes(app, prisma, requireAuth);
+  registerPriceListRoutes(app, prisma, requireAuth);
   registerUserRoutes(app, prisma, requireAuth);
 
   return app;

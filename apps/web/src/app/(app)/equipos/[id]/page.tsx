@@ -70,6 +70,8 @@ export default function EquipoPage() {
     setEditing(which);
   }
   const open = o ? ["RECEIVED", "QUOTE_SENT", "IN_REPAIR"].includes(o.status) : false;
+  // Mientras el cliente no responda, el precio que guía es el que se le dio (aún no es el acordado).
+  const pending = o?.status === "QUOTE_SENT" ? (o.quotes.at(-1)?.total ?? null) : null;
   const editable = o ? !["DELIVERED", "RECYCLED"].includes(o.status) : false;
 
   return (
@@ -93,10 +95,13 @@ export default function EquipoPage() {
               </div>
             </div>
             {o.neededBy && <div><UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} /></div>}
-            <OrderSteps o={o} />
           </section>
 
           <OrderActions o={o} onChanged={reload} />
+
+          <section className="card" aria-label="Paso a paso">
+            <OrderSteps o={o} />
+          </section>
 
           <section className="card" aria-label="Cliente">
             <div className="row between">
@@ -233,12 +238,12 @@ export default function EquipoPage() {
               </div>
               <div>
                 <span className="k">Precio</span>
-                <b>{o.finalPrice ? money(o.finalPrice) : "—"}</b>
-                <small>{o.finalPrice ? "acordado" : "aún sin aprobar"}</small>
+                <b className={pending ? "warn" : ""}>{pending ? money(pending) : o.finalPrice ? money(o.finalPrice) : "—"}</b>
+                <small>{pending ? "por aceptar" : o.finalPrice ? "acordado" : "sin precio"}</small>
               </div>
               <div>
                 <span className="k">Saldo</span>
-                <b>{o.finalPrice ? money(balanceOf(o)) : "—"}</b>
+                <b>{o.finalPrice && !pending ? money(balanceOf(o)) : "—"}</b>
                 <small>{o.status === "DELIVERED" ? "al entregar" : "por cobrar"}</small>
               </div>
             </div>

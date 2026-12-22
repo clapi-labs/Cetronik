@@ -713,7 +713,7 @@ describe("conversaciones: hilos, paginación y estados", () => {
     await recordMessage(prisma, { tenantId: t, phone: phone(13), role: "BOT", body: "reciente" });
     const c11 = await prisma.conversation.findFirstOrThrow({ where: { tenantId: t, phone: phone(11) } });
     await updateConversation(prisma, t, c11.id, "pause");
-    expect((await listConversations(prisma, t)).map((c) => c.lastText)).toEqual(["ayuda", "atendido", "reciente", "viejo"]);
+    expect((await listConversations(prisma, t)).map((c) => c.lastText)).toEqual(["ayuda", "reciente", "atendido", "viejo"]);
   });
 
   it("marcar atendido no devuelve el chat al sistema; devolver sí y además limpia la ayuda", async () => {

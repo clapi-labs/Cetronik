@@ -28,17 +28,45 @@ export interface CreateOrderInput {
   consent?: ConsentInput;
   /** Precio que se le da al cliente al recibir el equipo. `accepted`: ya dijo que sí (pasa directo a reparación); si no, queda como cotización esperando su respuesta. */
   price?: { total: number; accepted: boolean };
+  /** El portal va a subir fotos enseguida: el aviso espera un momento para llevarlas (services/receptionPhotos.ts). */
+  photosComing?: boolean;
   /** Quién lo registró desde el portal (queda en el historial del equipo). */
   actorId?: string;
 }
 
+/** Tiempo de sobra para que un celular con mala señal suba las 3 fotos. */
+const PHOTOS_GRACE_MS = 2 * 60_000;
+
 const BAD_PHONE = "Celular inválido: 10 dígitos si es de Colombia, o con el código del país (+34…) si es de otro país";
 
-/** Algo que debe guardarse junto con el cambio o no guardarse (el bot consume así su «pendiente»). */
-export type Claim = (tx: Prisma.TransactionClient) => Promise<void>;
+/**
+ * Con qué nombres está registrado un celular, del más reciente al más antiguo: al registrar un equipo no se vuelve a
+ * preguntar el nombre. Un nombre que quedó sin equipos (se corrigió) no cuenta, y uno que solo cambia en tildes o
+ * mayúsculas no se repite.
+ */
+export async function namesByPhone(prisma: PrismaClient, tenantId: string, input: string): Promise<string[]> {
+  const phone = normalizePhone(input);
+  if (!phone) return [];
+  const orders = await prisma.order.findMany({
+    where: { tenantId, customer: { phone, anonymizedAt: null } },
+    distinct: ["customerId"],
+    orderBy: { receivedAt: "desc" },
+    select: { customer: { select: { fullName: true } } },
+    take: 20,
+  });
+  const seen = new Set<string>();
+  return orders
+    .map((o) => o.customer.fullName)
+    .filter((name) => {
+      const key = name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+      // El registro no acepta nombres con números: uno así, de antes, se vuelve a preguntar.
+      return !/\d/.test(name) && !seen.has(key) && seen.add(key);
+    })
+    .slice(0, 5);
+}
 
 /** Registra un equipo: un equipo = una orden = un código. Devuelve la orden con su código nuevo. */
-export async function createOrder(prisma: PrismaClient, input: CreateOrderInput, claim?: Claim): Promise<Order> {
+export async function createOrder(prisma: PrismaClient, input: CreateOrderInput): Promise<Order> {
   const phone = normalizePhone(input.customer.phone);
   if (!phone) throw new DomainError(BAD_PHONE);
   const fullName = input.customer.fullName.trim().replace(/\s+/g, " ");
@@ -61,7 +89,6 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput,
   return prisma.$transaction(async (tx) => {
     // Un solo registro a la vez por negocio: evita que dos órdenes tomen el mismo código.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.tenantId}))`;
-    await claim?.(tx);
 
     const customer =
       (await tx.customer.findFirst({ where: { tenantId: input.tenantId, phone, fullName } })) ??
@@ -127,6 +154,7 @@ export async function createOrder(prisma: PrismaClient, input: CreateOrderInput,
       phone,
       orderId: order.id,
       message: input.price ? receptionPriceMessage(ctx, input.price) : receptionMessage(ctx),
+      at: input.photosComing ? new Date(Date.now() + PHOTOS_GRACE_MS) : undefined,
     });
     return tx.order.findUniqueOrThrow({ where: { id: order.id } });
   });
@@ -341,7 +369,7 @@ export interface ChangeStatusOptions {
   /** La devolución es porque el cliente rechazó la cotización (cambia el texto del aviso). */
   rejected?: boolean;
   at?: Date;
-  /** Usuario del portal que hizo el cambio (sin valor: el bot o el sistema). */
+  /** Usuario del portal que hizo el cambio (sin valor: el sistema). */
   actorId?: string;
 }
 
@@ -356,7 +384,7 @@ export async function changeStatus(
 }
 
 /**
- * Bloquea el equipo hasta que termine la transacción: dos acciones a la vez (un doble toque, el portal y Telegram) se
+ * Bloquea el equipo hasta que termine la transacción: dos acciones a la vez (un doble toque, dos pestañas del portal) se
  * aplican una tras otra y la segunda ve lo que dejó la primera. Sin esto podían cobrar o avisar dos veces.
  * «NO KEY» no estorba a los registros que solo apuntan al equipo (mensajes, historial).
  */

@@ -2,47 +2,46 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { MessageChannel, PrismaClient } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { safeEqual, verifyTelegramSecret, verifyWhatsAppSignature } from "./verify.js";
+import { safeEqual, verifyWhatsAppSignature } from "./verify.js";
 
 /**
- * Webhooks de Telegram y WhatsApp con los controles de seguridad ya puestos (#8, R1, R2, R13, R14).
- * La lógica del bot se conecta por `handlers`; aquí solo entra lo que ya pasó:
+ * Webhook de WhatsApp con los controles de seguridad ya puestos (#8, R2, R13, R14).
+ * La lógica se conecta por `handlers`; aquí solo entra lo que ya pasó:
  *   1. firma / secret token,
  *   2. validación de forma,
- *   3. negocio y chat autorizados,
+ *   3. negocio (por el número de WhatsApp que recibió el mensaje),
  *   4. deduplicación por id del evento.
  * Nunca se registran en logs los headers ni el cuerpo.
  */
 
 export interface WebhookConfig {
-  /** `secret_token` con el que se registró el webhook de Telegram (setWebhook). */
-  telegramSecret?: string;
   /** App Secret de la app de Meta: firma `X-Hub-Signature-256`. */
   whatsappAppSecret?: string;
   /** Token que se escribe en Meta al registrar el webhook (verificación GET con hub.challenge). */
   whatsappVerifyToken?: string;
 }
 
-export interface TelegramMessage {
-  updateId: number;
-  chatId: string;
-  text: string | null;
-  callbackData: string | null;
-  /** id del botón pulsado: hay que responderlo (answerCallbackQuery) para que Telegram quite el reloj del botón. */
-  callbackId?: string | null;
-  /** Pie de la foto: ahí Daniel escribe el código del equipo. */
-  caption?: string | null;
-  /** La foto (o imagen enviada como archivo) de mayor tamaño, lista para descargar con getFile. */
-  photo?: { fileId: string; size: number | null } | null;
-  /** Álbum: Telegram manda cada foto por separado con el mismo id. */
-  mediaGroupId?: string | null;
-}
-
 export interface WhatsAppInbound {
   id: string;
   from: string; // sin "+", como lo manda Meta: 573001234567
   timestamp: number;
+  /** Tipo de Meta: text, button, interactive, image, audio, reaction… */
+  type: string;
   text: string | null;
+  /** Lo que decía el botón que tocó («Aprobar»). */
+  buttonText?: string | null;
+  /** Pie de la foto, el video o el archivo. */
+  caption?: string | null;
+  /** Foto, audio, video, archivo o sticker: su id en Meta, con el que se baja. */
+  media?: { id: string; kind: "image" | "video" | "audio" | "voice" | "document" | "sticker"; name?: string };
+  /** Id (en WhatsApp) del mensaje al que responde. */
+  replyTo?: string;
+  /** Id (en WhatsApp) del mensaje al que reaccionó. */
+  reactionTo?: string;
+  place?: { latitude: number; longitude: number; name?: string | null; address?: string | null };
+  contacts?: { name: string; phones: string[] }[];
+  /** Emoji con el que reaccionó (vacío si quitó la reacción). */
+  reaction?: string | null;
   /** Payload del botón pulsado (debe llevar el id de la cotización, ver QuoteAnswerGuard). */
   buttonPayload: string | null;
 }
@@ -55,7 +54,6 @@ export interface WhatsAppStatus {
 }
 
 export interface WebhookHandlers {
-  telegram?(msg: TelegramMessage, ctx: { tenantId: string }): Promise<void>;
   whatsappMessage?(msg: WhatsAppInbound, ctx: { tenantId: string }): Promise<void>;
   whatsappStatus?(st: WhatsAppStatus, ctx: { tenantId: string }): Promise<void>;
 }
@@ -67,29 +65,7 @@ const BODY_LIMIT = 256 * 1024;
 const RATE = { max: 300, timeWindow: "1 minute" };
 
 // ---- Forma mínima de los payloads (lo demás se ignora) ----
-const telegramUpdate = z.object({
-  update_id: z.number().int().nonnegative(),
-  message: z
-    .object({
-      chat: z.object({ id: z.number().int() }),
-      text: z.string().max(4096).optional(),
-      caption: z.string().max(1024).optional(),
-      media_group_id: z.string().max(64).optional(),
-      // Telegram manda la misma foto en varios tamaños; el último es el mayor.
-      photo: z.array(z.object({ file_id: z.string().min(1).max(300), file_size: z.number().int().nonnegative().optional() })).max(10).optional(),
-      // Una imagen enviada «como archivo» (sin comprimir) llega como documento.
-      document: z.object({ file_id: z.string().min(1).max(300), file_size: z.number().int().nonnegative().optional(), mime_type: z.string().max(100).optional() }).optional(),
-    })
-    .optional(),
-  callback_query: z
-    .object({
-      id: z.string().max(100).optional(),
-      data: z.string().max(64).optional(),
-      message: z.object({ chat: z.object({ id: z.number().int() }) }).optional(),
-    })
-    .optional(),
-});
-
+const waMedia = z.object({ id: z.string().max(200).optional(), mime_type: z.string().max(200).optional(), caption: z.string().max(4096).optional(), filename: z.string().max(1000).optional(), voice: z.boolean().optional() }).optional();
 const waMessage = z.object({
   id: z.string().min(1).max(200),
   from: z.string().regex(/^\d{8,15}$/),
@@ -101,6 +77,18 @@ const waMessage = z.object({
     .object({
       button_reply: z.object({ id: z.string().max(256), title: z.string().max(256).optional() }).optional(),
     })
+    .optional(),
+  image: waMedia,
+  video: waMedia,
+  audio: waMedia,
+  document: waMedia,
+  sticker: waMedia,
+  reaction: z.object({ message_id: z.string().max(200).optional(), emoji: z.string().max(40).optional() }).optional(),
+  context: z.object({ id: z.string().max(200).optional() }).optional(),
+  location: z.object({ latitude: z.number(), longitude: z.number(), name: z.string().max(1000).optional(), address: z.string().max(1000).optional() }).optional(),
+  contacts: z
+    .array(z.object({ name: z.object({ formatted_name: z.string().max(300) }), phones: z.array(z.object({ phone: z.string().max(60).optional() })).max(20).optional() }))
+    .max(20)
     .optional(),
 });
 const waStatus = z.object({
@@ -131,12 +119,17 @@ const whatsappBody = z.object({
     .max(50),
 });
 
-/** La foto a guardar: la de mayor tamaño, o el documento si es una imagen. */
-function pickPhoto(m: z.infer<typeof telegramUpdate>["message"]): TelegramMessage["photo"] {
-  const biggest = m?.photo?.at(-1);
-  if (biggest) return { fileId: biggest.file_id, size: biggest.file_size ?? null };
-  if (m?.document && /^image\//i.test(m.document.mime_type ?? "")) return { fileId: m.document.file_id, size: m.document.file_size ?? null };
-  return null;
+/** El archivo del mensaje. Una imagen enviada «como archivo» se trata como foto, para que se vea en el chat. */
+function mediaOf(m: z.infer<typeof waMessage>): WhatsAppInbound["media"] {
+  if (m.document?.id) {
+    const kind = /^image\/(jpeg|png|webp)$/i.test(m.document.mime_type ?? "") ? "image" : "document";
+    return { id: m.document.id, kind, name: clean(m.document.filename) ?? undefined };
+  }
+  if (m.audio?.id) return { id: m.audio.id, kind: m.audio.voice ? "voice" : "audio" };
+  if (m.image?.id) return { id: m.image.id, kind: "image" };
+  if (m.video?.id) return { id: m.video.id, kind: "video" };
+  if (m.sticker?.id) return { id: m.sticker.id, kind: "sticker" };
+  return undefined;
 }
 
 /** Registra el evento; false si ya se había recibido (reintento o reenvío). */
@@ -155,7 +148,7 @@ async function forget(prisma: PrismaClient, channel: MessageChannel, externalId:
   await prisma.inboundEvent.deleteMany({ where: { channel, externalId } });
 }
 
-/** Cuánto se recuerda un evento recibido: de sobra para los reintentos de Telegram y WhatsApp. */
+/** Cuánto se recuerda un evento recibido: de sobra para los reintentos de WhatsApp. */
 const INBOUND_KEEP_MS = 30 * 86_400_000;
 
 /** La tabla de eventos ya procesados solo sirve para descartar repetidos: lo viejo se borra. */
@@ -184,52 +177,6 @@ export async function registerWebhooks(
         return undefined;
       }
     };
-
-    // ---------- Telegram ----------
-    if (config.telegramSecret) {
-      const secret = config.telegramSecret;
-      scope.post("/webhooks/telegram", { config: { rateLimit: RATE } }, async (req, reply) => {
-        if (!verifyTelegramSecret(req.headers["x-telegram-bot-api-secret-token"], secret)) {
-          req.log.warn({ ip: req.ip }, "webhook de Telegram con secret token inválido");
-          return reply.code(401).send();
-        }
-        const parsed = telegramUpdate.safeParse(parseJson(req));
-        // Forma desconocida: 200 para que Telegram no reintente algo que nunca se va a poder procesar.
-        if (!parsed.success) return reply.code(200).send();
-        const u = parsed.data;
-        const chat = u.message?.chat.id ?? u.callback_query?.message?.chat.id;
-        if (chat === undefined) return reply.code(200).send();
-        const chatId = String(chat);
-
-        const tenant = await prisma.tenant.findFirst({ where: { telegramChatIds: { has: chatId } }, select: { id: true } });
-        if (!tenant) {
-          // Solo los chats autorizados usan el bot: todo lo demás se ignora y queda registrado.
-          req.log.warn({ chatId }, "Telegram: chat no autorizado");
-          return reply.code(200).send();
-        }
-        const externalId = String(u.update_id);
-        if (!(await firstTime(prisma, "TELEGRAM", externalId))) return reply.code(200).send();
-        try {
-          await handlers.telegram?.(
-            {
-              updateId: u.update_id,
-              chatId,
-              text: clean(u.message?.text),
-              callbackData: u.callback_query?.data ?? null,
-              callbackId: u.callback_query?.id ?? null,
-              caption: clean(u.message?.caption),
-              photo: pickPhoto(u.message),
-              mediaGroupId: u.message?.media_group_id ?? null,
-            },
-            { tenantId: tenant.id },
-          );
-        } catch (e) {
-          await forget(prisma, "TELEGRAM", externalId);
-          throw e;
-        }
-        return reply.code(200).send();
-      });
-    }
 
     // ---------- WhatsApp ----------
     if (config.whatsappAppSecret && config.whatsappVerifyToken) {
@@ -268,12 +215,26 @@ export async function registerWebhooks(
 
             for (const raw of change.value.messages ?? []) {
               const m = waMessage.safeParse(raw);
-              if (!m.success || !(await firstTime(prisma, "WHATSAPP", `msg:${m.data.id}`))) continue;
+              if (!m.success) {
+                // Sin el contenido: solo para saber que llegó algo que no se pudo leer.
+                req.log.warn({ numberId }, "WhatsApp: mensaje con forma desconocida");
+                continue;
+              }
+              if (!(await firstTime(prisma, "WHATSAPP", `msg:${m.data.id}`))) continue;
               const msg: WhatsAppInbound = {
                 id: m.data.id,
                 from: m.data.from,
                 timestamp: m.data.timestamp,
+                type: m.data.type,
                 text: clean(m.data.text?.body),
+                buttonText: clean(m.data.interactive?.button_reply?.title ?? m.data.button?.text),
+                caption: clean(m.data.image?.caption ?? m.data.video?.caption ?? m.data.document?.caption),
+                media: mediaOf(m.data),
+                replyTo: m.data.context?.id,
+                reactionTo: m.data.reaction?.message_id,
+                place: m.data.location && { ...m.data.location, name: clean(m.data.location.name), address: clean(m.data.location.address) },
+                contacts: m.data.contacts?.map((c) => ({ name: clean(c.name.formatted_name) ?? "", phones: (c.phones ?? []).flatMap((p) => clean(p.phone) ?? []) })),
+                reaction: clean(m.data.reaction?.emoji),
                 buttonPayload: clean(m.data.interactive?.button_reply?.id ?? m.data.button?.payload),
               };
               try {

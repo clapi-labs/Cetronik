@@ -4,13 +4,11 @@ import { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "./app.js";
 import { hashPassword } from "./auth/password.js";
-import { handleTelegramUpdate } from "./bot/engine.js";
-import { createTelegramApi, type TelegramApi } from "./bot/telegram.js";
 import { createOrder } from "./services/orders.js";
-import { addPhoto, detectImage, getPhoto, listPhotos, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_ORDER } from "./services/photos.js";
+import { detectImage } from "./services/images.js";
+import { addPhoto, getPhoto, listPhotos, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_ORDER } from "./services/photos.js";
 import { anonymizeCustomer, exportCustomerData } from "./services/privacy.js";
 import { changeStatus } from "./services/orders.js";
-import { registerWebhooks } from "./webhooks/routes.js";
 
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
@@ -67,8 +65,8 @@ describe("servicio de fotos", () => {
     const t = await tenant("dup");
     const o = await t.mk();
     const b = jpeg();
-    await addPhoto(prisma, t.id, o.id, { bytes: b, source: "TELEGRAM" });
-    const again = await addPhoto(prisma, t.id, o.id, { bytes: b, source: "TELEGRAM" });
+    await addPhoto(prisma, t.id, o.id, { bytes: b, source: "PORTAL" });
+    const again = await addPhoto(prisma, t.id, o.id, { bytes: b, source: "PORTAL" });
     expect(again).toMatchObject({ duplicate: true, total: 1 });
     expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(1);
   });
@@ -164,7 +162,7 @@ describe("API del portal", () => {
   it("la lista de equipos trae la miniatura y el conteo, y el detalle trae las fotos, sin bytes", async () => {
     const b = await login("list");
     const [con, sin] = [await b.mk(0), await b.mk(1)];
-    const first = await addPhoto(prisma, b.id, con.id, { bytes: jpeg(), source: "TELEGRAM", caption: "frente" });
+    const first = await addPhoto(prisma, b.id, con.id, { bytes: jpeg(), source: "PORTAL", caption: "frente" });
     await addPhoto(prisma, b.id, con.id, { bytes: png(), source: "PORTAL" });
     const get = (url: string) => app.inject({ method: "GET", url, headers: { cookie: b.cookie }, remoteAddress: b.remoteAddress });
 
@@ -176,7 +174,7 @@ describe("API del portal", () => {
 
     const detail = await get(`/orders/${con.id}`);
     const body = detail.json<{ photos: { id: string; mimeType: string; caption: string | null; source: string }[]; attachments?: unknown }>();
-    expect(body.photos.map((p) => [p.mimeType, p.caption, p.source])).toEqual([["image/jpeg", "frente", "TELEGRAM"], ["image/png", null, "PORTAL"]]);
+    expect(body.photos.map((p) => [p.mimeType, p.caption, p.source])).toEqual([["image/jpeg", "frente", "PORTAL"], ["image/png", null, "PORTAL"]]);
     expect(body.attachments).toBeUndefined();
     expect(detail.body).not.toContain('"data"');
     expect((await get(`/orders/${sin.id}`)).json<{ photos: unknown[] }>().photos).toEqual([]);
@@ -237,254 +235,5 @@ describe("API del portal", () => {
     expect(ok.statusCode).toBe(201);
     const big = Buffer.concat([jpeg(), Buffer.alloc(MAX_PHOTO_BYTES)]);
     expect((await up(b, o.id, big)).statusCode).toBe(400);
-  });
-});
-
-describe("bot de Telegram: fotos", () => {
-  async function bot(opts: { fail?: boolean; file?: Buffer } = {}) {
-    const t = await tenant("bot");
-    const chatId = String(9_100_000_000 + Math.floor(Math.random() * 1e6));
-    const sent: string[] = [];
-    const asked: string[] = [];
-    const api: TelegramApi = {
-      send: (_c, text) => {
-        sent.push(text);
-        return Promise.resolve();
-      },
-      downloadFile: (fileId) => {
-        asked.push(fileId);
-        return opts.fail ? Promise.reject(new Error("sin red")) : Promise.resolve(opts.file ?? jpeg());
-      },
-    };
-    let uid = 7_000_000 + Math.floor(Math.random() * 1e6);
-    const photo = (caption: string | null, size: number | null = 1000, fileId = "FILE1", mediaGroupId: string | null = null) =>
-      handleTelegramUpdate({ prisma, api, log: () => undefined }, { updateId: uid++, chatId, text: null, callbackData: null, caption, photo: { fileId, size }, mediaGroupId }, { tenantId: t.id });
-    return { ...t, sent, asked, photo, last: () => sent.at(-1)! };
-  }
-
-  it("foto con el código en el pie: se guarda de una vez en ese equipo", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    await c.photo("A-00 pantalla rota");
-    expect(c.last()).toContain("📷 Foto guardada en A-00");
-    expect(c.last()).toContain("(1 foto)");
-    const [saved] = await listPhotos(prisma, c.id, o.id);
-    expect(saved).toMatchObject({ source: "TELEGRAM", mimeType: "image/jpeg", caption: "pantalla rota" });
-  });
-  it("código en minúscula y pegado (a0)", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    await c.photo("a0");
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(1);
-  });
-  it("varias fotos distintas suman", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    await c.photo("A-00");
-    await c.photo("A-00");
-    expect(c.last()).toContain("(2 fotos)");
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(2);
-  });
-  it("la misma foto reenviada no se duplica y se le dice a Daniel", async () => {
-    const c = await bot({ file: jpeg() });
-    const o = await c.mk();
-    await c.photo("A-00");
-    await c.photo("A-00");
-    expect(c.last()).toContain("ya estaba guardada");
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(1);
-  });
-  it("sin código en el pie: pide el código y no guarda ni descarga", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    await c.photo(null);
-    await c.photo("mira esto");
-    expect(c.sent).toHaveLength(2);
-    expect(c.last()).toContain("código en el pie de foto");
-    expect(c.asked).toHaveLength(0);
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(0);
-  });
-  it("dos códigos en el pie: pide uno solo", async () => {
-    const c = await bot();
-    await c.mk();
-    await c.photo("A-00 y A-01");
-    expect(c.last()).toContain("un solo código");
-    expect(c.asked).toHaveLength(0);
-  });
-  it("equipo inexistente", async () => {
-    const c = await bot();
-    await c.photo("A-77");
-    expect(c.last()).toContain("No encuentro el equipo A-77");
-    expect(c.asked).toHaveLength(0);
-  });
-  it("foto de más de 5 MB según Telegram: se rechaza sin descargar", async () => {
-    const c = await bot();
-    await c.mk();
-    await c.photo("A-00", MAX_PHOTO_BYTES + 1);
-    expect(c.last()).toContain("pesa demasiado");
-    expect(c.asked).toHaveLength(0);
-  });
-  it("si la descarga falla: avisa y no guarda nada", async () => {
-    const c = await bot({ fail: true });
-    const o = await c.mk();
-    await c.photo("A-00");
-    expect(c.last()).toContain("No pude descargar la foto");
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(0);
-  });
-  it("si el archivo no es una imagen (p. ej. un PDF), avisa y no guarda", async () => {
-    const c = await bot({ file: Buffer.from("%PDF-1.4 ......") });
-    const o = await c.mk();
-    await c.photo("A-00");
-    expect(c.last()).toContain("⚠️");
-    expect(c.last()).toContain("Formato no permitido");
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(0);
-  });
-  it("al llegar al tope por equipo avisa", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    for (let i = 0; i < MAX_PHOTOS_PER_ORDER; i++) await addPhoto(prisma, c.id, o.id, { bytes: jpeg(), source: "PORTAL" });
-    await c.photo("A-00");
-    expect(c.last()).toContain("el máximo");
-  });
-  it("álbum: la primera trae el código y las demás (sin pie) van al mismo equipo", async () => {
-    const c = await bot();
-    const [a, b] = [await c.mk(0), await c.mk(1)];
-    await c.photo("A-01 caja de repuestos", 1000, "f1", "album-1");
-    await c.photo(null, 1000, "f2", "album-1");
-    await c.photo(null, 1000, "f3", "album-1");
-    expect(c.last()).toContain("📷 Foto guardada en A-01");
-    expect(c.last()).toContain("(3 fotos)");
-    expect(await prisma.attachment.count({ where: { orderId: b.id } })).toBe(3);
-    expect(await prisma.attachment.count({ where: { orderId: a.id } })).toBe(0);
-  });
-  it("foto suelta sin pie y de un álbum desconocido: pide el código", async () => {
-    const c = await bot();
-    await c.mk();
-    await c.photo(null, 1000, "f1", "album-nunca-visto");
-    expect(c.last()).toContain("código en el pie de foto");
-    expect(c.asked).toHaveLength(0);
-  });
-  it("el id de álbum de otro negocio no sirve para colar fotos", async () => {
-    const [x, y] = [await bot(), await bot()];
-    const ox = await x.mk();
-    const oy = await y.mk();
-    await x.photo("A-00", 1000, "f1", "album-compartido");
-    await y.photo(null, 1000, "f2", "album-compartido");
-    expect(y.last()).toContain("código en el pie de foto");
-    expect(await prisma.attachment.count({ where: { orderId: oy.id } })).toBe(0);
-    expect(await prisma.attachment.count({ where: { orderId: ox.id } })).toBe(1);
-  });
-  it("una foto no toca lo que estaba pendiente de confirmar", async () => {
-    const c = await bot();
-    const o = await c.mk();
-    const say = (text: string) => handleTelegramUpdate({ prisma, api: { send: () => Promise.resolve(), downloadFile: () => Promise.resolve(jpeg()) }, log: () => undefined }, { updateId: Math.floor(Math.random() * 1e9), chatId: "x", text, callbackData: null }, { tenantId: c.id });
-    await say("A-00 cotización 100000");
-    await c.photo("A-00");
-    expect(await prisma.botPending.count({ where: { tenantId: c.id } })).toBe(1);
-    expect(await prisma.attachment.count({ where: { orderId: o.id } })).toBe(1);
-  });
-});
-
-describe("webhook de Telegram con fotos", () => {
-  const SECRET = "tg_" + "k".repeat(40);
-  // Con la hora como base y no al azar: los negocios de corridas anteriores siguen en la base, y un chat repetido
-  // haría que el webhook encuentre el negocio equivocado (#27).
-  const CHAT = String(Date.now() * 10 + 2);
-  let tenantId: string;
-  let orderId: string;
-  const downloaded: string[] = [];
-  // Los update_id vistos quedan en InboundEvent para siempre: un número al azar puede repetir el de una corrida
-  // anterior y el webhook lo descarta como reenvío (la foto no se guarda). Con la hora como base no se repiten (#27).
-  let uid = Date.now() * 1000 + 900;
-  let wh: FastifyInstance;
-  afterAll(() => wh.close());
-  const post = (message: Record<string, unknown>) =>
-    wh.inject({ method: "POST", url: "/webhooks/telegram", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": SECRET }, payload: JSON.stringify({ update_id: ++uid, message: { chat: { id: Number(CHAT) }, ...message } }) });
-
-  beforeAll(async () => {
-    const t = await prisma.tenant.create({ data: { name: `foto-wh-${suffix}`, telegramChatIds: [CHAT] } });
-    tenantId = t.id;
-    orderId = (await createOrder(prisma, { tenantId, customer: { fullName: "Cliente Hook Apellido", phone: "3013001999" }, device: { type: "Nevera", fault: "No enfría" } })).id;
-    const api: TelegramApi = {
-      send: () => Promise.resolve(),
-      downloadFile: (id) => {
-        downloaded.push(id);
-        return Promise.resolve(png());
-      },
-    };
-    wh = await buildApp(prisma, { SESSION_SECRET: "w".repeat(40), NODE_ENV: "test" });
-    await registerWebhooks(wh, prisma, { telegramSecret: SECRET }, { telegram: (m, ctx) => handleTelegramUpdate({ prisma, api, log: () => undefined }, m, ctx) });
-  });
-
-  it("toma la foto de mayor tamaño de las que manda Telegram", async () => {
-    const r = await post({ caption: "A-00", photo: [{ file_id: "chica", file_size: 100 }, { file_id: "mediana", file_size: 900 }, { file_id: "grande", file_size: 5000 }] });
-    expect(r.statusCode).toBe(200);
-    expect(downloaded.at(-1)).toBe("grande");
-    expect(await prisma.attachment.count({ where: { orderId } })).toBe(1);
-  });
-  it("una imagen enviada como archivo (document image/*) también se guarda", async () => {
-    await post({ caption: "A-00", document: { file_id: "doc1", mime_type: "image/png", file_size: 4000 } });
-    expect(downloaded.at(-1)).toBe("doc1");
-    expect(await prisma.attachment.count({ where: { orderId } })).toBe(2);
-  });
-  it("las fotos de un álbum conservan su media_group_id", async () => {
-    // Otro equipo: el tope por equipo es 3 y el A-00 ya tiene 2 de las pruebas anteriores.
-    const other = await createOrder(prisma, { tenantId, customer: { fullName: "Cliente Álbum Apellido", phone: "3013001998" }, device: { type: "Nevera", fault: "No enfría" } });
-    await post({ caption: other.code, media_group_id: "g-77", photo: [{ file_id: "p1", file_size: 100 }] });
-    await post({ media_group_id: "g-77", photo: [{ file_id: "p2", file_size: 100 }] });
-    expect(await prisma.attachment.count({ where: { orderId: other.id, groupId: "g-77" } })).toBe(2);
-  });
-  it("un documento que no es imagen se ignora", async () => {
-    const before = downloaded.length;
-    const photos = await prisma.attachment.count({ where: { orderId } });
-    await post({ caption: "A-00", document: { file_id: "pdf1", mime_type: "application/pdf" } });
-    expect(downloaded).toHaveLength(before);
-    expect(await prisma.attachment.count({ where: { orderId } })).toBe(photos);
-  });
-  it("chat no autorizado: no se descarga nada", async () => {
-    const before = downloaded.length;
-    const r = await wh.inject({
-      method: "POST",
-      url: "/webhooks/telegram",
-      headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": SECRET },
-      payload: JSON.stringify({ update_id: ++uid, message: { chat: { id: 1234 }, caption: "A-00", photo: [{ file_id: "x" }] } }),
-    });
-    expect(r.statusCode).toBe(200);
-    expect(downloaded).toHaveLength(before);
-  });
-});
-
-describe("cliente de la Bot API: downloadFile", () => {
-  const TOKEN = "123456789:AAH" + "x".repeat(32);
-  const make = (opts: { path?: string; size?: number; body?: Buffer; getFileStatus?: number; fileStatus?: number }) => {
-    const urls: string[] = [];
-    const impl = ((url: string) => {
-      urls.push(url);
-      if (url.endsWith("/getFile")) return Promise.resolve(new Response(JSON.stringify({ result: { file_path: opts.path ?? "photos/file_1.jpg", file_size: opts.size } }), { status: opts.getFileStatus ?? 200 }));
-      return Promise.resolve(new Response(new Uint8Array(opts.body ?? jpeg()), { status: opts.fileStatus ?? 200 }));
-    }) as unknown as typeof fetch;
-    return { urls, api: createTelegramApi(TOKEN, impl) };
-  };
-  it("pide getFile y luego descarga la ruta devuelta", async () => {
-    const body = jpeg(300);
-    const f = make({ body });
-    const got = await f.api.downloadFile("abc", 1_000_000);
-    expect(got.equals(body)).toBe(true);
-    expect(f.urls[1]).toBe(`https://api.telegram.org/file/bot${TOKEN}/photos/file_1.jpg`);
-  });
-  it("rechaza si Telegram dice que pesa más del máximo (sin descargarlo)", async () => {
-    const f = make({ size: 9_000_000 });
-    await expect(f.api.downloadFile("abc", 5_000_000)).rejects.toThrow("demasiado grande");
-    expect(f.urls).toHaveLength(1);
-  });
-  it("rechaza si lo descargado pesa más del máximo aunque Telegram no lo haya dicho", async () => {
-    await expect(make({ body: Buffer.alloc(2000) }).api.downloadFile("abc", 1000)).rejects.toThrow("demasiado grande");
-  });
-  it("ruta sospechosa (../ o URL) no se sigue", async () => {
-    await expect(make({ path: "https://evil.example/x" }).api.downloadFile("abc", 1000)).rejects.toThrow("ruta");
-  });
-  it.each([[{ getFileStatus: 500 }], [{ fileStatus: 404 }]])("errores HTTP no muestran el token: %j", async (o) => {
-    const err = await make(o).api.downloadFile("abc", 1_000_000).catch((e: Error) => e);
-    expect(err).toBeInstanceOf(Error);
-    expect((err as Error).message).not.toContain(TOKEN);
   });
 });

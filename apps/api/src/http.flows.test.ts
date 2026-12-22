@@ -175,7 +175,7 @@ describe("autenticación: variantes", () => {
   it("todas las rutas protegidas exigen sesión", async () => {
     const routes: [string, string][] = [
       ["POST", "/auth/logout-all"], ["POST", "/auth/password"], ["GET", "/orders"], ["GET", "/orders/urgent"], ["GET", "/orders/abc"], ["PATCH", "/orders/abc/needed-by"],
-      ["GET", "/conversations"], ["GET", "/conversations/needs-help"], ["GET", "/conversations/abc"], ["POST", "/conversations/abc"], ["POST", "/conversations/abc/messages"],
+      ["GET", "/conversations"], ["GET", "/conversations/needs-help"], ["GET", "/conversations/abc"], ["POST", "/conversations/abc"], ["POST", "/conversations/abc/messages"], ["POST", "/conversations/abc/files"], ["GET", "/messages/files/abc"], ["POST", "/messages/abc/reaction"],
       ["GET", "/dashboard"], ["GET", "/expenses"], ["POST", "/expenses"], ["DELETE", "/expenses/abc"],
     ];
     for (const [m, u] of routes) {
@@ -450,6 +450,32 @@ describe("conversaciones por HTTP", () => {
     expect(list[0]).toMatchObject({ needsHelp: true, botPaused: true, escalationReason: "Quiere negociar el precio", lastText: "¿Me hace descuento?" });
     expect(list[0].orderCodes).toEqual(["A-00"]);
     expect((await call(b, "GET", "/conversations/needs-help")).json()).toEqual({ count: 1 });
+  });
+
+  it("con cientos de chats, uno viejo se encuentra al buscarlo, al abrirlo desde su equipo o si espera respuesta", async () => {
+    const m = await biz("chat-many");
+    const old = new Date("2026-01-01T12:00:00Z");
+    await call(m, "POST", "/orders", { customerName: "Úrsula Peña", customerPhone: "3110000001", deviceType: "Nevera", fault: "Otra" });
+    await call(m, "POST", "/orders", { customerName: "Hermano De Úrsula", customerPhone: "3110000001", deviceType: "Horno", fault: "Otra" });
+    await call(m, "POST", "/orders", { customerName: "Zoila Viejo", customerPhone: "3110000002", deviceType: "Nevera", fault: "Otra" });
+    await prisma.conversation.updateMany({ where: { tenantId: m.tenantId }, data: { lastMessageAt: old } });
+    await prisma.conversation.createMany({ data: Array.from({ length: 320 }, (_, i) => ({ tenantId: m.tenantId, phone: `+57320${String(i).padStart(7, "0")}`, lastText: "hola", lastMessageAt: new Date() })) });
+    const list = async (qs = "") => (await call(m, "GET", `/conversations${qs}`)).json<{ id: string; phone: string; orderCodes: string[]; names: string[] }[]>();
+    const has = async (qs: string, phone = "+573110000001") => (await list(qs)).some((c) => c.phone === phone);
+    expect(await has("")).toBe(false);
+    expect(await has("?q=ursula")).toBe(true);
+    expect(await has("?q=A-01")).toBe(true); // el equipo de la segunda persona con ese celular
+    expect(await has("?q=3110000001")).toBe(true);
+    expect(await has("?tel=%2B573110000001")).toBe(true);
+    const chat = (await list("?q=ursula")).find((c) => c.phone === "+573110000001")!;
+    expect(chat.orderCodes).toEqual(["A-01", "A-00"]);
+    expect(chat.names.sort()).toEqual(["Hermano De Úrsula", "Úrsula Peña"]);
+    expect(await has(`?id=${chat.id}`)).toBe(true);
+    await prisma.conversation.updateMany({ where: { tenantId: m.tenantId, phone: "+573110000002" }, data: { needsHelp: true } });
+    expect((await list())[0]!.phone).toBe("+573110000002");
+    expect((await list("?tel=%2B573110000001")).filter((c) => c.phone === "+573110000001")).toHaveLength(1);
+    // Otro negocio no lo ve ni sabiendo el celular o el identificador.
+    expect(await (async () => (await call(b, "GET", `/conversations?tel=%2B573110000001&id=${chat.id}`)).json().some((c: { id: string }) => c.id === chat.id))()).toBe(false);
   });
 
   it("el hilo trae mensajes con rol, plantilla y código de equipo", async () => {
@@ -852,6 +878,9 @@ describe("registrar un equipo desde el portal (POST /orders)", () => {
     const id = r.json().id as string;
     const o = await prisma.order.findFirstOrThrow({ where: { id }, include: { quotes: true } });
     expect(o).toMatchObject({ status: "QUOTE_SENT", finalPrice: null });
+    // La lista muestra el precio que falta por aceptar; al aprobarlo pasa a ser el acordado.
+    const listed = async () => (await call(b, "GET", "/orders")).json().find((x: { id: string }) => x.id === id);
+    expect(await listed()).toMatchObject({ pendingPrice: 120000, finalPrice: null });
     expect(o.quotes[0]).toMatchObject({ version: 1, total: 120000, status: "SENT" });
     const msgs = await prisma.message.findMany({ where: { orderId: id, direction: "OUT" } });
     expect(msgs.map((m) => m.template)).toEqual(["reception_quote"]);
@@ -863,6 +892,7 @@ describe("registrar un equipo desde el portal (POST /orders)", () => {
     // Cuando responde, el flujo normal sigue.
     expect((await call(b, "POST", `/orders/${id}/quote/answer`, { kind: "APPROVE" })).statusCode).toBe(200);
     expect(await prisma.order.findFirstOrThrow({ where: { id } })).toMatchObject({ status: "IN_REPAIR", finalPrice: 120000 });
+    expect(await listed()).toMatchObject({ pendingPrice: null, finalPrice: 120000 });
     expect(await prisma.reminder.count({ where: { orderId: id, kind: "QUOTE_DAILY", sentAt: null, cancelledAt: null } })).toBe(0);
   });
 
@@ -959,10 +989,30 @@ describe("registrar un equipo desde el portal (POST /orders)", () => {
     expect((await prisma.order.findFirstOrThrow({ where: { id: r.json().id } })).tenantId).toBe(b.tenantId);
   });
 
-  it("el bot de Telegram sigue sirviendo para el equipo registrado en el portal", async () => {
-    const b = await biz("reg-bot");
-    const r = await call(b, "POST", "/orders", body());
-    expect((await call(b, "GET", `/orders/${r.json().id}`)).json().status).toBe("RECEIVED");
+  it("con el celular dice quién es el cliente: el más reciente primero, sin repetir ni mezclar negocios", async () => {
+    const b = await biz("reg-tel");
+    const names = async (phone: string, who: Biz | null = b) => (await call(who, "POST", "/customers/lookup", { phone })).json().names;
+    expect(await names("3001234567")).toEqual([]);
+    const first = await call(b, "POST", "/orders", body());
+    expect(await names("300 123 4567")).toEqual(["María Fernanda Gómez"]);
+    expect(await names("+573001234567")).toEqual(["María Fernanda Gómez"]);
+    // Con ese nombre, el equipo queda en la misma ficha.
+    await call(b, "POST", "/orders", body({ deviceType: "Nevera" }));
+    expect(await prisma.customer.count({ where: { tenantId: b.tenantId } })).toBe(1);
+
+    await call(b, "POST", "/orders", body({ customerName: "Andrés Gómez" }));
+    await call(b, "POST", "/orders", body({ customerName: "andres gomez" }));
+    expect(await names("3001234567")).toEqual(["andres gomez", "María Fernanda Gómez"]);
+
+    // Un nombre corregido ya no aparece.
+    const lone = await call(b, "POST", "/orders", body({ customerName: "Lura Diaz", customerPhone: "3009998877" }));
+    await call(b, "PATCH", `/orders/${lone.json().id}`, { customerName: "Laura Díaz" });
+    expect(await names("3009998877")).toEqual(["Laura Díaz"]);
+
+    expect(await names("300")).toEqual([]);
+    expect(await names("3001234567", await biz("reg-tel-otro"))).toEqual([]);
+    expect((await call(null, "POST", "/customers/lookup", { phone: "3001234567" })).statusCode).toBe(401);
+    expect(first.statusCode).toBe(201);
   });
 });
 

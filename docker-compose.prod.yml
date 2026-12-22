@@ -5,7 +5,7 @@
 #                 (otro nombre de proyecto = otros contenedores, otra base y otros volúmenes: nunca toca los datos reales)
 #
 # Solo Caddy publica puertos (80 y 443, HTTPS automático). La base y la API viven en una red interna sin salida a internet
-# hacia ellas; de la API solo se reenvía /webhooks/* (Telegram y WhatsApp). Las variables van en el archivo .env.prod, que NO se versiona.
+# hacia ellas; de la API solo se reenvía /webhooks/* (WhatsApp). Las variables van en el archivo .env.prod, que NO se versiona.
 name: cetronik-prod
 
 services:
@@ -59,11 +59,9 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?Falta SESSION_SECRET}
       # La red interna de abajo: la API confía en X-Forwarded-For solo de los contenedores de esa red (el portal), para ver la IP real del cliente.
       TRUST_PROXY: 172.28.0.0/24
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
       WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
-      ALERT_TELEGRAM_CHAT_ID: ${ALERT_TELEGRAM_CHAT_ID:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [internal]

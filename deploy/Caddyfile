@@ -2,7 +2,7 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 
-	# Telegram y WhatsApp (Meta) avisan aquí; cada uno se autentica con su firma o secret token.
+	# WhatsApp (Meta) avisa aquí; cada mensaje se autentica con su firma.
 	handle /webhooks/* {
 		reverse_proxy api:4010
 	}

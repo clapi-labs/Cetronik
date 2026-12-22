@@ -9,6 +9,8 @@ import sys
 import traceback
 from playwright.sync_api import sync_playwright, expect
 
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
 BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 # En tu PC usa el Chrome instalado; en CI (Linux) usa el Chromium de Playwright. CHROME_PATH lo fuerza.
 CHROME = os.environ.get("CHROME_PATH") or (r"C:\Program Files\Google\Chrome\Application\chrome.exe" if os.path.exists(r"C:\Program Files\Google\Chrome\Application\chrome.exe") else None)
@@ -255,16 +257,16 @@ def run(viewport, label):
         def _():
             assert page.locator("button:has-text('Para hoy')").count() == 0
 
-        @step(S("Chats: la lista muestra 'Necesita tu ayuda' y el contador"))
+        @step(S("Chats: la lista muestra 'Por responder' y el contador"))
         def _():
             page.goto(f"{BASE}/conversaciones")
             page.wait_for_selector(".crow")
             expect(page.locator(".crow.help")).to_have_count(1)
-            assert "Necesita tu ayuda" in page.locator(".crow.help").inner_text()
+            assert "Por responder" in page.locator(".crow.help").inner_text()
 
-        @step(S("Chats: filtro 'Piden ayuda' deja solo ese chat"))
+        @step(S("Chats: filtro 'Por responder' deja solo ese chat"))
         def _():
-            page.click("[role=tab]:has-text('Piden ayuda')")
+            page.click("[role=tab]:has-text('Por responder')")
             assert page.locator(".crow").count() == 1
             page.click("[role=tab]:has-text('Todos')")
 
@@ -276,7 +278,7 @@ def run(viewport, label):
             assert page.locator(".bubble .ord").count() >= 1
             assert "*" not in page.locator(".msgs").inner_text()  # no se ven los asteriscos de WhatsApp
 
-        @step(S("Chats: el chat de negociación ya viene tomado por Daniel"))
+        @step(S("Chats: se puede escribir sin tomar antes el chat"))
         def _():
             assert page.locator("textarea").count() == 1
 
@@ -295,23 +297,52 @@ def run(viewport, label):
             page.wait_for_selector(".crow")
             expect(page.locator(".crow.help")).to_have_count(0)
 
-        @step(S("Chats: 'Atiendes tú' lista el chat tomado"))
+        @step(S("Chats: «Abrir chat» desde un equipo abre el chat de ese cliente"))
         def _():
-            page.click("[role=tab]:has-text('Atiendes tú')")
-            assert page.locator(".crow").count() >= 1
-            page.click("[role=tab]:has-text('Todos')")
+            page.goto(f"{BASE}/")
+            page.locator("a.order").first.click()
+            link = page.locator("a:has-text('Abrir chat')")
+            digits = re.sub(r"\D", "", link.get_attribute("href").split("tel=")[1].replace("%2B", ""))[-10:]
+            link.click()
+            page.wait_for_selector(".thread-head .num")
+            assert re.sub(r"\D", "", page.locator(".thread-head .num").inner_text())[-10:] == digits
+            page.goto(f"{BASE}/conversaciones")
+            page.wait_for_selector(".crow")
 
-        @step(S("Chats: devolver al sistema muestra la barra automática"))
+        @step(S("Chats: el buscador encuentra por nombre, sin tildes, y por código"))
+        def _():
+            page.fill(".chat-search input", "maria")
+            assert page.locator(".crow").count() == 1
+            page.fill(".chat-search input", "A-07")
+            expect(page.locator(".crow", has_text="Carlos")).to_have_count(1)
+            page.fill(".chat-search input", "")
+
+        @step(S("Chats: reanudar y pausar los recordatorios automáticos"))
         def _():
             page.locator(".crow", has_text="Carlos").first.click()
             page.wait_for_selector(".bubble")
-            page.click("button:has-text('Devolver al sistema')")
-            page.wait_for_selector(".autobar:has-text('El sistema atiende')")
+            page.click(".banner button:has-text('Reanudar')")
+            expect(page.locator(".banner")).to_have_count(0)
+            page.click("button[aria-label='Opciones del chat']")
+            page.click(".sheet button:has-text('Pausar recordatorios')")
+            page.wait_for_selector(".banner:has-text('en pausa')")
 
-        @step(S("Chats: 'Intervenir' vuelve a abrir el campo de escritura"))
+        @step(S("Chats: responder a un mensaje deja la cita en el chat"))
         def _():
-            page.click(".autobar button.take")
-            page.wait_for_selector("textarea")
+            page.locator(".row-msg:not(.mine) .msg-menu").last.click()
+            page.click(".sheet button:has-text('Responder')")
+            page.fill("textarea", "Claro que sí")
+            page.click("button.send")
+            page.wait_for_selector(".mine .bubble:has-text('Claro que sí') .quote")
+
+        @step(S("Chats: enviar una foto con texto"))
+        def _():
+            page.set_input_files("input[aria-label='Elegir fotos y videos']", {"name": "foto.png", "mimeType": "image/png", "buffer": PNG})
+            page.wait_for_selector(".draft img")
+            page.fill("textarea", "Así quedó")
+            page.click("button.send")
+            page.wait_for_selector(".mine .bubble:has-text('Así quedó') .chat-photo")
+            expect(page.locator(".draft")).to_have_count(0)
 
         @step(S("Gastos: formulario exige monto y concepto"))
         def _():
@@ -684,6 +715,87 @@ def run(viewport, label):
             page.goto(f"{BASE}/equipos/no-existe")
             page.wait_for_selector(".error")
 
+        @step(S("registrar: con un celular ya registrado no se pide el nombre"))
+        def _():
+            page.goto(f"{BASE}/equipos/nuevo")
+            tel = page.get_by_label("Número de celular")
+            name = page.get_by_label("Nombre", exact=True)
+            expect(name).to_be_visible()
+            tel.fill("300 123 4567")
+            expect(name).to_have_count(0)
+            client = page.locator(".known button[aria-pressed=true]").inner_text()
+            assert client and client != "Otra persona"
+            page.click(".known button:has-text('Otra persona')")
+            expect(name).to_be_visible()
+            tel.fill("300 123 4568")
+            expect(page.locator(".known")).to_have_count(0)
+            tel.fill("300 123 4567")
+            expect(page.locator(".known button[aria-pressed=true]")).to_have_text(client)
+            axe_check(page, "registro con cliente conocido")
+            page.click(".pick button:has-text('Licuadora')")
+            page.click(".pick button:has-text('Otra'):not(:has-text('persona')):not(:has-text('Otros'))")
+            page.click("button:has-text('Registrar y avisar')")
+            page.wait_for_url(re.compile(r"/equipos/(?!nuevo)[^/]+$"))
+            page.wait_for_selector(f"p:has-text('{client}')")
+
+        @step(S("registrar con la lista de precios: el arreglo llena el precio (se puede cambiar) y el microondas pide abono"))
+        def _():
+            page.goto(f"{BASE}/equipos/nuevo")
+            page.get_by_label("Número de celular").fill("300 555 0199")
+            name = page.get_by_label("Nombre", exact=True)
+            name.fill("Cliente Lista")
+            # La ✕ borra solo después de confirmar: «No» conserva lo escrito.
+            page.get_by_role("button", name="Borrar el nombre").click()
+            ask = page.get_by_role("group", name="¿Borrar el nombre?")
+            axe_check(page, "confirmar borrar un campo")
+            ask.get_by_role("button", name="No").click()
+            expect(name).to_have_value("Cliente Lista")
+            page.get_by_role("button", name="Borrar el nombre").click()
+            page.get_by_role("group", name="¿Borrar el nombre?").get_by_role("button", name="Borrar").click()
+            expect(name).to_have_value("")
+            name.fill("Cliente Lista")
+            page.click(".pick button:has-text('Ventilador')")
+            price = page.get_by_label("¿Cuánto se le cobra al cliente?")
+            page.click(".pick.work button:has-text('Mantenimiento y limpieza')")
+            expect(price).to_have_value("50.000")
+            page.click(".pick.work button:has-text('Cambio de cuello')")
+            expect(price).to_have_value("80.000")
+            axe_check(page, "registro con arreglos de la lista")
+            price.fill("75000")
+            page.click(".pick.work button:has-text('Cambio de cuello')")
+            expect(price).to_have_value("75.000")  # lo escrito a mano no se pisa
+            page.click(".pick button:has-text('Horno microondas')")
+            page.click(".pick.work button:has-text('Reparación')")
+            expect(page.get_by_label("¿Cuánto dejó?")).to_have_value("50.000")
+            page.click(".pick.work button.review")
+            expect(price).to_have_value("")
+            page.click(".pick button:has-text('Ventilador')")
+            page.click(".pick.work button:has-text('Mantenimiento y limpieza')")
+            page.click("button:has-text('Registrar y avisar')")
+            page.wait_for_url(re.compile(r"/equipos/(?!nuevo)[^/]+$"))
+            page.wait_for_selector("text=Mantenimiento y limpieza")
+
+        @step(S("Lista de precios: módulo del menú; el dueño cambia un precio y sube un equipo un porcentaje"))
+        def _():
+            nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
+            page.click(f"{nav} a[href='/precios']")
+            page.wait_for_url(f"{BASE}/precios")
+            expect(page.locator(".price-row")).to_have_count(20)
+            axe_check(page, "lista de precios")
+            page.click("button.price-row:has-text('Cambio de cuello')")
+            dlg = page.get_by_role("dialog")
+            axe_check(page, "cambiar un precio")
+            dlg.get_by_role("textbox", name="Precio", exact=True).fill("35000")
+            dlg.get_by_role("button", name="Guardar").click()
+            expect(page.locator(".notice")).to_contain_text("35.000")
+            page.click("button:has-text('Subir o bajar precios')")
+            dlg = page.get_by_role("dialog")
+            dlg.get_by_label("¿Cuánto? (%)").fill("10")
+            dlg.get_by_label("¿A qué precios?").select_option(label="Solo Licuadora")
+            axe_check(page, "subir precios")
+            dlg.get_by_role("button", name=re.compile("Subir 10 %")).click()
+            expect(page.locator("button.price-row:has-text('Cambio de acople (Imusa gris)')")).to_contain_text("22.000")
+
         @step(S("Usuarios: el dueño agrega un operador; el operador no ve el dinero del negocio y su venta queda a su nombre"))
         def _():
             page.goto(f"{BASE}/cuenta/usuarios")
@@ -710,6 +822,7 @@ def run(viewport, label):
             op.wait_for_url(f"{BASE}/")
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
             expect(op.locator(f"{nav} a[href='/almacen']")).to_have_count(1)
+            expect(op.locator(f"{nav} a[href='/precios']")).to_have_count(1)
             expect(op.locator(f"{nav} a[href='/contabilidad']")).to_have_count(0)
             expect(op.locator(f"{nav} a[href='/gastos']")).to_have_count(0)
             op.goto(f"{BASE}/contabilidad")

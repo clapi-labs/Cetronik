@@ -38,10 +38,11 @@ conservadores. Cuando haya uso real, la consulta de «Cómo medirlo» reemplaza 
 
 ## Lo que ya se hizo para que crezca despacio
 
-- Las fotos mayores de 1 600 px se reducen al guardarlas (Telegram «como archivo», cámaras de 12 MP). Las pequeñas que traen metadatos (EXIF, ubicación) se vuelven a escribir sin ellos.
+- Las fotos mayores de 1 600 px se reducen al guardarlas (cámaras de 12 MP, fotos sin comprimir). Las pequeñas que traen metadatos (EXIF, ubicación) se vuelven a escribir sin ellos.
 - La lista de Equipos usa miniaturas (`GET /photos/:id?size=thumb`), no la foto completa.
 - Tope por foto de entrada: **5 MB** y **3 fotos por equipo** (antes 12; Daniel lo decidió el 2026-12-11). El peor caso baja de 60 MB a 15 MB por equipo. Los equipos que ya tenían más fotos las conservan; solo se rechazan las nuevas.
-- Las fotos de un cliente se borran al anonimizarlo (24 meses).
+- Los archivos de los chats (fotos, videos, audios, documentos; hasta 16 MB cada uno) también viven en la base, en `MessageMedia`, y cuentan para los 10 GB: revisar su peso con la misma consulta de abajo cambiando `"Attachment"` por `"MessageMedia"`. Los videos son los que más pesan.
+- Las fotos de un cliente, y los archivos de sus chats, se borran al anonimizarlo (24 meses).
 
 ## Cómo medirlo (a los 3 meses y luego cada 6)
 

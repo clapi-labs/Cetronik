@@ -94,7 +94,7 @@ describe("usuarios del negocio (#30)", () => {
     const detail = (await owner("GET", `/orders/${order.id}`)).json<{ events: { type: string; actor: { name: string | null } | null }[] }>();
     const by = Object.fromEntries(detail.events.map((e) => [e.type, e.actor?.name ?? null]));
     expect(by).toMatchObject({ URGENCY_CHANGE: "Daniel", EDITED: "Ana Dueña" });
-    // Lo que hizo el bot (crear la orden) no tiene usuario del portal.
+    // Lo que se hace sin sesión (crear la orden desde el servicio) no tiene usuario del portal.
     const created = detail.events.find((e) => e.type === "CREATED");
     expect(created).toBeDefined();
     expect(created!.actor).toBeNull();

@@ -22,7 +22,7 @@ export const KIND: Record<ReminderKind, { label: string; cls: string }> = {
 };
 
 const NEED: Record<ReminderNeed, { title: string; why: string }> = {
-  HELD: { title: "Aviso retenido", why: "Alguien está atendiendo este chat. El aviso sale cuando lo devuelvas al sistema." },
+  HELD: { title: "Aviso retenido", why: "Alguien está atendiendo este chat. El aviso sale cuando toques «Reanudar» en el chat." },
   FAILED: { title: "No se pudo enviar", why: "WhatsApp no pudo entregar el mensaje. Llama al cliente." },
   RECYCLE: { title: "Confirmar reciclaje", why: "Pasaron 24 horas desde el último aviso y no lo han retirado." },
 };

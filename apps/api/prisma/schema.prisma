@@ -11,9 +11,8 @@ datasource db {
 model Tenant {
   id               String          @id @default(cuid())
   name             String
-  telegramChatIds  String[] // chats de Telegram autorizados (Daniel)
   whatsappNumberId String? // número de WhatsApp asignado desde el portal
-  lastDigestDay    String? // último día (Colombia) en que se mandó el resumen de la mañana a Telegram
+  priceListLoaded  Boolean         @default(false) // ya se cargó la lista de precios inicial (después solo la cambia el dueño)
   createdAt        DateTime        @default(now())
   customers        Customer[]
   orders           Order[]
@@ -23,6 +22,7 @@ model Tenant {
   products         Product[]
   productSales     ProductSale[]
   stockMovements   StockMovement[]
+  priceItems       PriceItem[]
 }
 
 // Intentos fallidos de login por usuario (bloqueo progresivo). Vive en la base para sobrevivir a reinicios y valer con varias instancias.
@@ -230,7 +230,7 @@ model OrderEvent {
   type       String // STATUS_CHANGE, DEPOSIT_CHANGE, NOTE, …
   note       String?
   at         DateTime     @default(now())
-  actorId    String? // quién lo hizo desde el portal (sin valor: el bot, el cliente o el sistema)
+  actorId    String? // quién lo hizo desde el portal (sin valor: el cliente o el sistema; en los viejos, el bot de Telegram)
   actor      User?        @relation(fields: [actorId], references: [id])
 
   @@index([orderId, at])
@@ -238,7 +238,6 @@ model OrderEvent {
 
 enum MessageChannel {
   WHATSAPP
-  TELEGRAM
 }
 
 enum MessageDirection {
@@ -266,6 +265,7 @@ model Conversation {
   needsHelp        Boolean     @default(false) // el cliente escribió algo que el sistema no resuelve solo
   escalationReason String?
   botPaused        Boolean     @default(false) // una persona atiende: se pausan los avisos automáticos
+  unread           Int         @default(0) // mensajes del cliente sin leer en el portal
   createdAt        DateTime    @default(now())
   messages         Message[]
 
@@ -292,10 +292,40 @@ model Message {
   sentById       String?
   sentBy         User?            @relation(fields: [sentById], references: [id])
   reminder       Reminder?
+  media          MessageMedia?
+  kind           String? // image, video, audio, voice, document, sticker, location; vacío = solo texto
+  fileName       String?
+  location       Json? // kind = location: { name, address, latitude, longitude }
+  externalId     String? // id del mensaje en WhatsApp (wamid): para respuestas, reacciones y chulitos
+  mediaRef       String? // id del archivo en Meta, con el que se baja
+  mediaAttempts  Int              @default(0)
+  replyToId      String?
+  replyTo        Message?         @relation("Reply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        Message[]        @relation("Reply")
+  reactionIn     String? // emoji con el que reaccionó el cliente
+  reactionOut    String? // emoji con el que reaccionó el taller
+  reactionOutPending Boolean      @default(false) // falta mandarle esa reacción (o que se quitó)
 
   @@index([conversationId, createdAt])
   @@index([status, scheduledAt])
   @@index([orderId])
+  @@index([externalId])
+  @@index([replyToId])
+  @@index([mediaRef])
+}
+
+// Archivo (foto, audio, video, documento) de un mensaje de WhatsApp (la mandó el cliente, o el taller desde Chats). Va aparte del mensaje para que listar un chat nunca traiga los bytes.
+// Se borra con su mensaje (así la supresión de datos del cliente también borra sus archivos).
+model MessageMedia {
+  id        String   @id @default(cuid())
+  messageId String   @unique
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  mimeType  String // application/octet-stream si no se reconoce; detectado por los bytes
+  sizeBytes Int
+  sha256    String
+  data      Bytes
+  thumb     Bytes? // solo las fotos
+  createdAt DateTime @default(now())
 }
 
 enum ReminderKind {
@@ -338,41 +368,23 @@ model Attachment {
   data      Bytes
   thumb     Bytes? // miniatura JPEG de ~320 px; las fotos viejas la generan la primera vez que se piden
   caption   String?
-  source    String // TELEGRAM | PORTAL
-  groupId   String? // álbum de Telegram (media_group_id): solo la primera foto trae el pie con el código
+  source    String // PORTAL (las fotos viejas pueden decir TELEGRAM: llegaron por el bot, que ya no existe)
   createdAt DateTime @default(now())
 
   @@unique([orderId, sha256])
   @@index([orderId, createdAt])
-  @@index([groupId])
 }
 
-// Updates de Telegram y mensajes/estados de WhatsApp ya recibidos: evita procesar dos veces un reintento
+// Mensajes y estados de WhatsApp ya recibidos: evita procesar dos veces un reintento
 // o un reenvío del mismo evento (idempotencia de webhooks, R13).
 model InboundEvent {
   id         String         @id @default(cuid())
   channel    MessageChannel
-  externalId String // update_id de Telegram o id del mensaje/estado de WhatsApp
+  externalId String // id del mensaje/estado de WhatsApp
   receivedAt DateTime       @default(now())
 
   @@unique([channel, externalId])
   @@index([receivedAt])
-}
-
-// Acciones que Daniel escribió por Telegram y están esperando su confirmación («sí» / «no»).
-// Nada cambia (ni se avisa al cliente) hasta que confirma. Varias pueden estar pendientes a la vez; caducan solas.
-model BotPending {
-  id        String   @id @default(cuid())
-  tenantId  String
-  chatId    String
-  batchId   String // las acciones de un mismo mensaje se confirman juntas
-  position  Int      @default(0) // orden en que Daniel las escribió: se ejecutan en ese orden
-  code      String? // código del equipo; vacío en los registros nuevos
-  kind      String // quote, approve, reject, ready, deliver, return, deposit, needed, register
-  payload   Json     @default("{}")
-  createdAt DateTime @default(now())
-
-  @@index([tenantId, chatId, createdAt])
 }
 
 // ---------- Almacén: venta de productos ----------
@@ -480,4 +492,22 @@ model ProductSaleItem {
 
   @@index([saleId])
   @@index([productId])
+}
+
+// Lista de precios del taller: cuánto se cobra por cada arreglo. Al registrar un equipo se elige con botones y el precio
+// se llena solo (se puede cambiar). El dueño la edita en «Lista de precios» cuando los precios suben o bajan.
+model PriceItem {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  device     String // «Ventilador»: es el botón del equipo al registrar y agrupa sus arreglos
+  service    String // «Mantenimiento y limpieza»
+  price      Int // COP
+  depositPct Int? // abono que se pide antes de arreglarlo: 50 = la mitad; 100 = se paga por adelantado
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, device, service])
+  @@index([tenantId, sortOrder])
 }

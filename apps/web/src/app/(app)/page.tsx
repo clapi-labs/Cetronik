@@ -68,7 +68,7 @@ function nowText(o: OrderSummary): string {
   const since = (iso: string) => daysLabel(daysSince(iso));
   switch (o.status) {
     case "RECEIVED": return `Revisándolo · llegó ${since(o.receivedAt)}`;
-    case "QUOTE_SENT": return "Esperando que el cliente apruebe la cotización";
+    case "QUOTE_SENT": return "Esperando que el cliente acepte el precio";
     case "IN_REPAIR": return "En el taller, reparándose";
     case "READY": return `Listo, esperando que lo recojan${o.finishedAt ? ` · ${since(o.finishedAt)}` : ""}`;
     case "RETURN_READY": return `No se reparó · esperando que lo recojan${o.finishedAt ? ` · ${since(o.finishedAt)}` : ""}`;
@@ -192,7 +192,7 @@ export default function EquiposPage() {
                 {o.photoCount > 0 && (
                   <span className="tag"><Camera size={12} aria-hidden /> {o.photoCount}<span className="sr-only"> {o.photoCount === 1 ? "foto" : "fotos"}</span></span>
                 )}
-                {o.finalPrice ? <span className="tag num">{money(o.finalPrice)}</span> : null}
+                {o.pendingPrice ? <span className="tag warn num">{money(o.pendingPrice)} por aceptar</span> : o.finalPrice ? <span className="tag num">{money(o.finalPrice)}</span> : null}
                 {o.depositAmount && !o.depositPaid ? <span className="tag warn">Abono pendiente</span> : null}
               </span>
             </div>

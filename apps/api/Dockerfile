@@ -4,7 +4,7 @@
 # `migrate` solo aplica las migraciones (prisma migrate deploy) y termina; `api` es el servicio.
 FROM node:22-slim AS base
 WORKDIR /app
-# Prisma necesita OpenSSL; ca-certificates para hablar con Telegram y Meta por HTTPS.
+# Prisma necesita OpenSSL; ca-certificates para hablar con Meta (WhatsApp) por HTTPS.
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Compilación: todas las dependencias (incluidas las de desarrollo) para generar Prisma y compilar TypeScript.

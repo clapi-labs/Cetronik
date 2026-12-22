@@ -7,6 +7,7 @@ import { changeStatus, createOrder } from "./orders.js";
 import { answerQuote, sendQuote } from "./quotes.js";
 import { listConversations, queueCustomerNotice, recordMessage, sendAgentMessage, updateConversation } from "./conversations.js";
 import { quoteReminderMessage } from "../messages/templates.js";
+import { SHOP_LOCATION } from "../domain/shop.js";
 
 const prisma = new PrismaClient();
 const suffix = Date.now().toString(36);
@@ -154,6 +155,41 @@ describe("API de conversaciones", () => {
     expect(sent.statusCode).toBe(201);
     const thread = (await app.inject({ method: "GET", url: `/conversations/${conv.id}`, headers: { cookie: a.cookie } })).json();
     expect(thread.messages.map((m: { role: string }) => m.role)).toEqual(["CUSTOMER", "AGENT"]);
+    await app.close();
+  });
+
+  it("manda la ubicación del local como mapa, también en respuesta a un mensaje", async () => {
+    const app = await buildApp(prisma, { SESSION_SECRET: "x".repeat(40), NODE_ENV: "test" });
+    const mk = async (name: string, ip: string) => {
+      const t = (await prisma.tenant.create({ data: { name: `${name}-${suffix}` } })).id;
+      const u = `${name}_${suffix}`;
+      await prisma.user.create({ data: { username: u, passwordHash: await hashPassword("clave-segura-123"), tenantId: t } });
+      const r = await app.inject({ method: "POST", url: "/auth/login", payload: { username: u, password: "clave-segura-123" }, remoteAddress: ip });
+      return { t, cookie: `${r.cookies[0]!.name}=${r.cookies[0]!.value}` };
+    };
+    const a = await mk("loc1", "10.1.3.1");
+    const b = await mk("loc2", "10.1.4.1");
+    const question = await recordMessage(prisma, { tenantId: a.t, phone: PHONE, role: "CUSTOMER", body: "¿Dónde quedan?" });
+    const conv = await prisma.conversation.findFirstOrThrow({ where: { tenantId: a.t } });
+    const send = (cookie: string, payload: object = {}) => app.inject({ method: "POST", url: `/conversations/${conv.id}/location`, headers: { cookie }, payload });
+
+    expect((await app.inject({ method: "POST", url: `/conversations/${conv.id}/location`, payload: {} })).statusCode).toBe(401);
+    expect((await send(b.cookie)).statusCode).toBe(404);
+    expect((await send(a.cookie, { replyToId: question.id })).statusCode).toBe(201);
+
+    const thread = (await app.inject({ method: "GET", url: `/conversations/${conv.id}`, headers: { cookie: a.cookie } })).json();
+    const sent = thread.messages.at(-1);
+    expect(sent).toMatchObject({
+      role: "AGENT",
+      kind: "location",
+      status: "QUEUED",
+      preview: "📍 Cetronik Cali",
+      replyTo: { id: question.id },
+      location: { name: "Cetronik Cali", address: "Cl. 42 #84-12, Comuna 17, Cali, Valle del Cauca", latitude: SHOP_LOCATION.latitude, longitude: SHOP_LOCATION.longitude },
+    });
+    expect(thread.messages[0].location).toBeNull();
+    const [chat] = await listConversations(prisma, a.t);
+    expect(chat).toMatchObject({ lastText: "📍 Cetronik Cali", lastRole: "AGENT", needsHelp: false });
     await app.close();
   });
 });

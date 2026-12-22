@@ -1,16 +1,18 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import { BadgeCheck, PackageCheck, Send, ThumbsDown, ThumbsUp, Undo2, Wrench } from "lucide-react";
+import { BadgeCheck, ChevronDown, PackageCheck, Pencil, Send, ThumbsDown, ThumbsUp, Undo2, Wrench } from "lucide-react";
 import { api } from "@/lib/api";
 import { formText, money } from "@/lib/format";
 import { useCanEdit } from "@/lib/me";
 import { MoneyInput } from "@/components/MoneyInput";
+import { WhatsAppIcon } from "@/components/WhatsApp";
 import type { OrderDetail } from "@/lib/types";
 
 type Panel = "quote" | "prepaid" | "approve" | "reject" | "return" | "ready" | "deliver";
 
 const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
-const NOTICE = "Se le avisa al cliente por WhatsApp.";
+/** Va junto a cada botón verde: esa acción pone una plantilla en la cola de WhatsApp del cliente. */
+const NOTICE = "Al tocar el botón verde se le envía un mensaje al cliente por WhatsApp.";
 
 /** Lo que falta por cobrar al entregar: el precio acordado menos lo ya pagado (abono). */
 export const balanceOf = (o: OrderDetail) => (o.finalPrice ? Math.max(0, o.finalPrice - o.payments.reduce((sum, p) => sum + p.amount, 0)) : 0);
@@ -25,6 +27,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [value, setValue] = useState("");
+  const [more, setMore] = useState(false);
 
   if (!canEdit || o.status === "DELIVERED" || o.status === "RECYCLED") return null;
 
@@ -33,6 +36,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
     setError(null);
     // Cotizar de nuevo parte de lo último que se cotizó.
     if (p === "quote" || p === "prepaid") setValue(last ? String(last.total) : "");
+    setMore(false);
     setPanel(p);
   };
   const close = () => setPanel(null);
@@ -79,18 +83,18 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
   const balance = balanceOf(o);
   const waiting = o.status === "READY" || o.status === "RETURN_READY";
   const hint = {
-    RECEIVED: "El equipo está en revisión. Cuando sepas cuánto cuesta, cotiza; si ya pagó la reparación, sáltate la cotización.",
-    QUOTE_SENT: last ? `Cotización v${last.version} de ${money(last.total)} esperando la respuesta del cliente.` : "Esperando la respuesta del cliente.",
-    IN_REPAIR: last ? "El cliente aprobó. Cuando termines, márcalo como listo." : "Reparación pagada por adelantado. Cuando termines, márcalo como listo.",
-    READY: "Listo para que lo recojan.",
-    RETURN_READY: "No se reparó. Listo para que lo recojan.",
+    RECEIVED: "Revisa el equipo. Cuando sepas cuánto cuesta arreglarlo, toca «Dar el precio».",
+    QUOTE_SENT: last ? `El precio es ${money(last.total)}. ¿Qué respondió el cliente?` : "¿Qué respondió el cliente?",
+    IN_REPAIR: last ? "El cliente aceptó. Cuando termines el arreglo, toca «Ya está reparado»." : "La reparación ya está pagada. Cuando termines el arreglo, toca «Ya está reparado».",
+    READY: "Está listo. Cuando el cliente venga por él, toca «Entregar al cliente».",
+    RETURN_READY: "No se reparó. Cuando el cliente venga por él, toca «Entregar al cliente».",
   }[o.status];
 
   const Confirm = ({ text, label, onYes }: { text: string; label: string; onYes: () => void }) => (
     <div className="stack">
       <p>{text}</p>
       <div className="row" style={{ gap: 8 }}>
-        <button className="btn small" disabled={busy} onClick={onYes}>{busy ? "Guardando…" : label}</button>
+        <button className="btn wa" disabled={busy} onClick={onYes}><WhatsAppIcon /> {busy ? "Guardando…" : label}</button>
         <button className="btn small ghost" disabled={busy} onClick={close}>Cancelar</button>
       </div>
     </div>
@@ -100,41 +104,54 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
   return (
     <section className="card next-step" aria-labelledby="actions-title">
       <h2 id="actions-title">Qué sigue</h2>
-      <p className="muted" style={{ fontSize: "0.9rem", marginBottom: 10 }}>{hint}</p>
+      {!panel && <p className="step-hint">{hint}</p>}
       {error && <div className="error" role="alert" style={{ marginBottom: 10 }}>{error}</div>}
 
       {!panel && (
-        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-          {o.status === "RECEIVED" && <button className="btn" onClick={() => open("quote")}><Send size={16} aria-hidden /> Cotizar</button>}
-          {(o.status === "RECEIVED" || o.status === "QUOTE_SENT") && <button className="btn ghost" onClick={() => open("prepaid")}><BadgeCheck size={16} aria-hidden /> Ya pagó la reparación</button>}
-          {o.status === "QUOTE_SENT" && (
+        <>
+          <div className={`step-main${o.status === "QUOTE_SENT" ? " two" : ""}`}>
+            {o.status === "RECEIVED" && <button className="btn" onClick={() => open("quote")}><Send size={18} aria-hidden /> Dar el precio</button>}
+            {o.status === "QUOTE_SENT" && (
+              <>
+                <button className="btn" onClick={() => open("approve")}><ThumbsUp size={18} aria-hidden /> Sí aceptó</button>
+                <button className="btn ghost" onClick={() => open("reject")}><ThumbsDown size={18} aria-hidden /> No aceptó</button>
+              </>
+            )}
+            {o.status === "IN_REPAIR" && <button className="btn" onClick={() => open("ready")}><Wrench size={18} aria-hidden /> Ya está reparado</button>}
+            {waiting && <button className="btn" onClick={() => open("deliver")}><PackageCheck size={18} aria-hidden /> Entregar al cliente</button>}
+          </div>
+          {/* Lo menos frecuente queda recogido: a la vista solo está el paso normal. */}
+          {!waiting && (
             <>
-              <button className="btn" onClick={() => open("approve")}><ThumbsUp size={16} aria-hidden /> El cliente aprobó</button>
-              <button className="btn ghost" onClick={() => open("reject")}><ThumbsDown size={16} aria-hidden /> El cliente rechazó</button>
+              <button className="step-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+                Otras opciones <ChevronDown size={18} aria-hidden style={{ transform: more ? "rotate(180deg)" : undefined }} />
+              </button>
+              {more && (
+                <div className="step-main">
+                  {o.status !== "RECEIVED" && <button className="btn ghost" onClick={() => open("quote")}><Pencil size={18} aria-hidden /> Cambiar el precio</button>}
+                  {o.status !== "IN_REPAIR" && <button className="btn ghost" onClick={() => open("prepaid")}><BadgeCheck size={18} aria-hidden /> Ya pagó la reparación</button>}
+                  <button className="btn ghost" onClick={() => open("return")}><Undo2 size={18} aria-hidden /> Devolver sin reparar</button>
+                </div>
+              )}
             </>
           )}
-          {o.status === "IN_REPAIR" && <button className="btn" onClick={() => open("ready")}><Wrench size={16} aria-hidden /> Marcar como listo</button>}
-          {waiting && <button className="btn" onClick={() => open("deliver")}><PackageCheck size={16} aria-hidden /> Entregar al cliente</button>}
-          {(o.status === "QUOTE_SENT" || o.status === "IN_REPAIR") && <button className="btn ghost" onClick={() => open("quote")}>Cambiar la cotización</button>}
-          {!waiting && <button className="btn ghost" onClick={() => open("return")}><Undo2 size={16} aria-hidden /> Devolver sin reparar</button>}
-        </div>
+        </>
       )}
 
       {panel === "quote" && (
         <form className="stack" onSubmit={sendQuote}>
-          {o.status === "IN_REPAIR" && <p className="muted" style={{ fontSize: "0.9rem" }}>Como ya estaba en reparación, el cliente tendrá que aprobar el nuevo valor.</p>}
+          {o.status === "IN_REPAIR" && <p className="muted" style={{ fontSize: "0.9rem" }}>Como ya estaba en reparación, el cliente tiene que aceptar el nuevo precio.</p>}
           <label className="field">
-            Valor de la reparación (COP)
+            ¿Cuánto cuesta la reparación?
             <MoneyInput value={value} onChange={setValue} required autoFocus />
           </label>
           <label className="field">
-            Nota para el historial (opcional)
+            Nota para ustedes (opcional, el cliente no la ve)
             <input className="input" name="notes" maxLength={300} />
           </label>
-          {total > 0 && <p style={{ fontWeight: 650 }}>Se le cotiza al cliente: <span className="num">{money(total)}</span></p>}
-          <p className="muted" style={{ fontSize: "0.88rem" }}>El cliente recibe este valor para que apruebe o rechace. {NOTICE}</p>
+          <p className="muted" style={{ fontSize: "0.88rem" }}>{NOTICE} Cuando te responda, vuelve aquí y marca si aceptó.</p>
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn small" disabled={busy || total <= 0}>{busy ? "Enviando…" : "Enviar cotización"}</button>
+            <button className="btn wa" disabled={busy || total <= 0}><WhatsAppIcon /> {busy ? "Guardando…" : "Guardar y avisar"}</button>
             <Cancel />
           </div>
         </form>
@@ -161,7 +178,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "approve" && (
         <form className="stack" onSubmit={approve}>
-          <p>Registra que el cliente aprobó {last ? `la cotización de ${money(last.total)}` : "la cotización"}. El equipo pasa a reparación (no se le avisa al cliente).</p>
+          <p>El cliente aceptó {last ? `pagar ${money(last.total)}` : "el precio"}. El equipo pasa a reparación.</p>
           <label className="field">
             ¿Cuándo va a pagar?
             <select className="input" name="payNow" defaultValue="">
@@ -171,7 +188,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
             </select>
           </label>
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn small" disabled={busy}>{busy ? "Guardando…" : "Registrar aprobación"}</button>
+            <button className="btn small" disabled={busy}>{busy ? "Guardando…" : "Sí, pasar a reparación"}</button>
             <Cancel />
           </div>
         </form>
@@ -179,13 +196,13 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "reject" && (
         <form className="stack" onSubmit={reject}>
-          <p>Registra que el cliente rechazó la cotización. El equipo queda listo para devolverlo sin reparar. {NOTICE}</p>
+          <p>El cliente no aceptó el precio. El equipo queda listo para devolverlo sin reparar. {NOTICE}</p>
           <label className="field">
             Lo que dijo el cliente (opcional)
             <input className="input" name="reason" maxLength={300} />
           </label>
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn small" disabled={busy}>{busy ? "Guardando…" : "Registrar rechazo"}</button>
+            <button className="btn wa" disabled={busy}><WhatsAppIcon /> {busy ? "Guardando…" : "Guardar y avisar"}</button>
             <Cancel />
           </div>
         </form>
@@ -199,7 +216,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
             <input className="input" name="reason" required minLength={2} maxLength={300} autoFocus />
           </label>
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn small" disabled={busy}>{busy ? "Guardando…" : "Devolver sin reparar"}</button>
+            <button className="btn wa" disabled={busy}><WhatsAppIcon /> {busy ? "Guardando…" : "Devolver y avisar"}</button>
             <Cancel />
           </div>
         </form>
@@ -207,16 +224,16 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "ready" && (
         <Confirm
-          text={`El equipo queda listo para recoger. ${NOTICE}${balance ? ` Se le dice que el saldo por pagar es ${money(balance)}.` : ""} Empiezan los recordatorios de retiro.`}
-          label="Sí, marcar como listo"
+          text={`El equipo queda listo para recoger. ${NOTICE}${balance ? ` El saldo por pagar es ${money(balance)}.` : ""} Empiezan los recordatorios de retiro.`}
+          label="Listo, avisar al cliente"
           onYes={() => run("status", { to: "READY" })}
         />
       )}
 
       {panel === "deliver" && (
         <Confirm
-          text={`Se registra la entrega.${o.status === "READY" && balance ? ` Se cobra el saldo de ${money(balance)}.` : ""} Se le agradece al cliente por WhatsApp.`}
-          label="Sí, entregar"
+          text={`Se registra la entrega.${o.status === "READY" && balance ? ` Se cobra el saldo de ${money(balance)}.` : ""} ${NOTICE}`}
+          label="Entregar y avisar"
           onYes={() => run("status", { to: "DELIVERED" })}
         />
       )}

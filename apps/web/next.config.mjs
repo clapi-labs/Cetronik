@@ -19,8 +19,8 @@ export default {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "same-origin" },
-          // Cámara solo para este mismo origen: el Almacén la usa para escanear códigos de barras desde el celular.
-          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+          // Cámara y micrófono solo para este mismo origen: el Almacén escanea códigos de barras y en Chats se graban notas de voz.
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },

@@ -1,6 +1,6 @@
 # Despliegue a producción (#18)
 
-Un solo servidor con Docker y Docker Compose. El stack completo (base con TLS, migraciones, API, portal y Caddy) se probó levantándolo, iniciando sesión, exportando un PDF y verificando que los logs no llevan datos personales. **No se pudo probar** sin un dominio público y los tokens reales: el certificado HTTPS automático, el registro del webhook de Telegram (paso 7) ni la aplicación de `db-roles.sql` en este stack (paso 6): revísalos en el entorno de pruebas antes de usarlos en el real.
+Un solo servidor con Docker y Docker Compose. El stack completo (base con TLS, migraciones, API, portal y Caddy) se probó levantándolo, iniciando sesión, exportando un PDF y verificando que los logs no llevan datos personales. **No se pudo probar** sin un dominio público y los tokens reales: el certificado HTTPS automático, el registro del webhook de WhatsApp (paso 7) ni la aplicación de `db-roles.sql` en este stack (paso 6): revísalos en el entorno de pruebas antes de usarlos en el real.
 
 ```
 Internet ──443──▶ Caddy ──┬── /webhooks/*  ──▶ api:4010   (red interna)
@@ -33,10 +33,7 @@ Internet ──443──▶ Caddy ──┬── /webhooks/*  ──▶ api:401
    DATABASE_URL=postgresql://cetronik_owner:<POSTGRES_PASSWORD>@db:5432/cetronik?sslmode=require         # ver paso 6: pasa a cetronik_app
    SESSION_SECRET=…                    # node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
    SITE_ADDRESS=app.tu-dominio.co      # Caddy saca y renueva el certificado HTTPS solo
-   TELEGRAM_BOT_TOKEN=…                # BotFather (issue #1)
-   TELEGRAM_WEBHOOK_SECRET=…           # 32+ caracteres, solo A-Z a-z 0-9 _ -
-   ALERT_TELEGRAM_CHAT_ID=…            # quien administra (ver docs/ops/MONITOREO.md)
-   # WHATSAPP_APP_SECRET= WHATSAPP_VERIFY_TOKEN=   # cuando se conecte WhatsApp (issues #3-#5)
+   # WHATSAPP_APP_SECRET= WHATSAPP_VERIFY_TOKEN= WHATSAPP_ACCESS_TOKEN=   # cuando se conecte WhatsApp (issues #3-#5)
    IMAGE_TAG=2026-12-08                # etiqueta de las imágenes (ver «Actualizar»)
    ```
 
@@ -64,11 +61,7 @@ Internet ──443──▶ Caddy ──┬── /webhooks/*  ──▶ api:401
    en `.env.prod` por `postgresql://cetronik_app:<clave de cetronik_app>@db:5432/cetronik?sslmode=require` y reinicia
    la API: deja de tener permisos de DDL. (Probado en un Postgres 16 limpio: las claves, incluso con comillas, sirven
    para entrar por la red, y `cetronik_app` no puede crear tablas.)
-7. **Webhook de Telegram** (una vez desplegado y con HTTPS funcionando):
-   ```bash
-   docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T api node dist/bot/setup.js https://app.tu-dominio.co/webhooks/telegram
-   ```
-   Escribe al bot desde el chat de Daniel para comprobar. (WhatsApp se registra en el panel de Meta con la URL `https://…/webhooks/whatsapp` y el token de verificación; issues #3-#5.)
+7. **Webhook de WhatsApp** (una vez desplegado y con HTTPS funcionando): se registra en el panel de Meta con la URL `https://…/webhooks/whatsapp` y el token de verificación (issues #3-#5). Telegram ya no se usa (2026-12-21): no hay bot que registrar.
 8. **Respaldos y monitoreo**: `docs/ops/BACKUPS.md` y `docs/ops/MONITOREO.md`. **No se considera en producción hasta que haya un respaldo restaurado con éxito.**
 
 ## Entorno de pruebas (separado del real)
@@ -79,7 +72,7 @@ El mismo archivo con otro nombre de proyecto levanta contenedores, red y **volú
 docker compose -p cetronik-pruebas -f docker-compose.prod.yml --env-file .env.pruebas up -d --build
 ```
 
-`.env.pruebas` lleva **otras** contraseñas, otro `SESSION_SECRET`, otro dominio (`pruebas.tu-dominio.co`) y otro bot de Telegram (un bot de prueba, nunca el real). En el mismo servidor, publica los puertos en otro lado o usa otro servidor; nunca reutilices la base ni los tokens reales.
+`.env.pruebas` lleva **otras** contraseñas, otro `SESSION_SECRET`, otro dominio (`pruebas.tu-dominio.co`) y, cuando haya WhatsApp, otro número de prueba (nunca el real). En el mismo servidor, publica los puertos en otro lado o usa otro servidor; nunca reutilices la base ni los tokens reales.
 
 ## Actualizar (sin perder datos)
 

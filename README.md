@@ -24,24 +24,21 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 ## Portal: Chats y marca
 
-- **Chats** (`/conversaciones`): seguimiento de los mensajes de WhatsApp. Filtros *Todos / Piden ayuda / Atiendes tú*; desde un chat se puede **intervenir**, escribir y **devolver al sistema**. Mientras el proveedor de WhatsApp no esté conectado, los avisos quedan «En cola» y las respuestas del portal solo se registran.
+- **Chats** (`/conversaciones`): el WhatsApp del negocio. Texto, fotos, videos, documentos y notas de voz; responder a un mensaje, reaccionar, no leídos y búsqueda. Filtros *Todos / No leídos / Por responder*. Cuando un cliente escribe, el sistema no le contesta: lo atiende una persona, y sus recordatorios automáticos quedan en pausa hasta tocar **Reanudar**. Mientras el proveedor de WhatsApp no esté conectado, los avisos quedan «En cola» y las respuestas del portal solo se registran.
 - **Marca**: predominan el azul (#0049AF), el negro y el gris de Cetronik; CLAPI firma como **CLAPI SOLUTIONS** (logotipo en la cabecera, el riel y el login).
 - Datos de demostración: `DEMO_PASSWORD=... npm run seed -- --demo --reset-demo` (usuario `demo`; solo toca el negocio demo).
 
 - **Recordatorios** (`/recordatorios`): se envían solos al chat del cliente en horario de atención (cotización sin respuesta, equipo sin retirar a los 30 y 60 días). La pantalla muestra lo que sale hoy y después, lo ya enviado y, aparte, lo que necesita a alguien: confirmar un reciclaje, un aviso retenido porque alguien atiende ese chat o uno que no se pudo enviar. Cada aviso se puede posponer o no enviar. La burbuja del menú cuenta solo lo que necesita a alguien.
 
 - **Usuarios** (*Cuenta → Usuarios*, solo el dueño): cada persona entra con su usuario y rol (dueño, operador o solo lectura) y lo que hace queda a su nombre. El operador no ve la Contabilidad, los Gastos ni el cierre del Almacén.
+- **Lista de precios** (módulo **Precios** del menú principal, junto a Equipos y Chats): lo que se cobra por cada arreglo (empieza con la lista de Cetronik). Al registrar un equipo se tocan el equipo y el arreglo, y el precio se llena solo (se puede cambiar); «Hay que revisarlo» deja el precio para después. Solo el dueño cambia la lista, también subiendo o bajando un porcentaje cuando cambian los precios.
 - **Almacén** (`/almacen`): venta de productos de mostrador, con sus propias cuentas (aparte de las reparaciones). Se vende escaneando el código de barras (lector USB/Bluetooth o la cámara del celular), el inventario se descuenta solo y el *Cierre del mes* da ventas, costo de lo vendido y ganancia, en pantalla, Excel y PDF. Ver [docs/ALMACEN.md](docs/ALMACEN.md).
-
-## Bot de Telegram
-
-Daniel pasa las etapas escribiendo, por ejemplo, «A-11 la cotización es de 190000». **Registrar un equipo nuevo ya no se hace por aquí, sino en el portal** (*Equipos → Registrar equipo*, `POST /orders`, con hasta 3 fotos tomadas con la cámara del celular al registrar): si escribe `/nuevo` o pega la plantilla de antes, el bot le avisa y no registra nada. El bot siempre pide confirmación (sí/no) antes de hacer nada o avisarle al cliente; no tiene botones ni listados. Los comandos, la puesta en marcha y las medidas de seguridad están en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/WEBHOOKS_SECURITY.md](docs/WEBHOOKS_SECURITY.md). También guarda las **fotos** del equipo (se envían con el código en el pie de foto y se ven y gestionan en el detalle del equipo del portal) y manda **cada mañana desde las 7:00** un resumen de urgentes y equipos por retirar. Variables: `TELEGRAM_BOT_TOKEN` (el que entrega @BotFather; es una contraseña) y `TELEGRAM_WEBHOOK_SECRET`.
 
 ## Pruebas
 
-- `npm test` (API, ~1 020 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
+- `npm test` (API, ~800 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).
 - Las pruebas corren en paralelo contra la misma base y cada archivo usa su propio negocio, con chats e ids basados en la hora: la base local se puede reutilizar sin borrarla. En Windows con Docker Desktop puede salir, muy de vez en cuando, «Can't reach database server»: el reenvío de puertos de Docker rechaza alguna conexión en las ráfagas (Postgres ni la registra y en el CI no pasa, ver #27). Volver a correr basta.
-- `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
+- `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, registro con la lista de precios, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
 - `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.
 
 ## Revisión automática (CI)

@@ -8,7 +8,6 @@
 #   SOURCE_DATABASE_URL    opcional: base original. Si se da, las cifras de la restauración se comparan con ella
 #                          (úsalo cuando el respaldo es de hoy); si no, solo se comprueba que haya datos legibles.
 #   KEEP_RESTORED=1        no borra la base de prueba al terminar (para revisarla a mano)
-#   TELEGRAM_BOT_TOKEN + ALERT_TELEGRAM_CHAT_ID   opcional: aviso si la prueba falla
 set -Eeuo pipefail
 
 file="${1:?Uso: restore-test.sh <respaldo.dump.enc>}"
@@ -18,12 +17,8 @@ file="${1:?Uso: restore-test.sh <respaldo.dump.enc>}"
 [ ! -f "$file.sha256" ] || (cd "$(dirname "$file")" && sha256sum -c "$(basename "$file").sha256") || { echo "El respaldo no coincide con su suma de verificación" >&2; exit 3; }
 
 alert() {
-  if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${ALERT_TELEGRAM_CHAT_ID:-}" ]; then
-    # La URL (con el token) entra por la entrada estándar y no como argumento: así no aparece en `ps`.
-    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
-      curl -fsS --max-time 15 -o /dev/null -K - \
-        --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
-  fi
+  # Va al log (stderr), sin datos del negocio: solo qué pasó.
+  echo "$1" >&2
 }
 scratch="cetronik_restore_test_$(date -u +%Y%m%d%H%M%S)_$$"
 tmp="$(mktemp -d)"

@@ -16,7 +16,7 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
    **Guarda una copia en el gestor de secretos, fuera del servidor.** Sin la clave, los respaldos no se pueden abrir, y si la clave solo está en el servidor que se perdió, tampoco.
 2. **Usuario de lectura.** El respaldo usa `cetronik_readonly` (ver `docs/ops/db-roles.sql`), no el dueño de la base.
 3. **Secretos fuera de la línea de comando.** Cron ejecuta cada línea como `sh -c "<línea>"`: lo que se escriba ahí
-   (contraseña de la base, token del bot) queda visible en `ps` para cualquier usuario del servidor mientras dura el
+   (contraseña de la base) queda visible en `ps` para cualquier usuario del servidor mientras dura el
    respaldo. Por eso van en archivos con permisos 600 del usuario que corre el respaldo:
 
    ```bash
@@ -34,8 +34,6 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
    BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo
    BACKUP_SYNC_CMD='rclone copy /var/respaldos/cetronik remoto:cetronik-respaldos'
    BACKUP_PING_URL='https://hc-ping.com/<uuid>'
-   TELEGRAM_BOT_TOKEN=…
-   ALERT_TELEGRAM_CHAT_ID=…
    ```
 
 4. **Programarlo** a una hora tranquila (por ejemplo 02:00, hora de Colombia = 07:00 UTC). La línea del cron no lleva
@@ -54,9 +52,9 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
 
 ## Quién recibe los avisos
 
-- **Si el respaldo falla**: mensaje inmediato por Telegram a `ALERT_TELEGRAM_CHAT_ID` (la persona que administra, no Daniel). Lo mismo si el respaldo se hizo pero no pudo copiarse fuera del servidor.
-- **Si el respaldo ni siquiera corre** (el cron se cayó, el servidor está apagado): un fallo no puede avisar de que no se ejecutó. Para eso está `BACKUP_PING_URL`: un servicio tipo healthchecks.io que avisa por correo o Telegram cuando **no llega** el ping esperado.
-- **Base de datos caída y resumen de la mañana que no salió**: los avisa el vigilante de la API (ver `docs/ops/MONITOREO.md`).
+- **Si el respaldo falla**: el motivo queda en el log del respaldo (stderr del cron) y el script termina con error, así que el ping de `BACKUP_PING_URL` no llega y ese servicio avisa a quien administra. Lo mismo si el respaldo se hizo pero no pudo copiarse fuera del servidor. (Antes se avisaba por Telegram; Telegram salió del proyecto el 2026-12-21.)
+- **Si el respaldo ni siquiera corre** (el cron se cayó, el servidor está apagado): un fallo no puede avisar de que no se ejecutó. Para eso está `BACKUP_PING_URL`: un servicio tipo healthchecks.io que avisa por correo cuando **no llega** el ping esperado.
+- **Base de datos caída**: la registra el vigilante de la API (ver `docs/ops/MONITOREO.md`).
 
 ## Restaurar
 
@@ -75,8 +73,6 @@ echo 'db:5432:*:cetronik_owner:<contraseña>' >> ~/.pgpass && chmod 600 ~/.pgpas
 ADMIN_DATABASE_URL='postgresql://cetronik_owner@db:5432/cetronik?sslmode=require'
 SOURCE_DATABASE_URL='postgresql://cetronik_readonly@db:5432/cetronik?sslmode=require'
 BACKUP_PASSPHRASE_FILE=/etc/cetronik/clave-respaldo
-TELEGRAM_BOT_TOKEN=…
-ALERT_TELEGRAM_CHAT_ID=…
 ```
 
 Cada lunes, con el respaldo más reciente:

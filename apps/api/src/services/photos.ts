@@ -1,26 +1,17 @@
 import { createHash } from "node:crypto";
 import { type Prisma, type PrismaClient } from "@prisma/client";
 import { DomainError, NotFoundError } from "../errors.js";
-import { makeThumb, shrinkIfLarge, stripMetadata } from "./images.js";
+import { detectImage, makeThumb, shrinkIfLarge, stripMetadata, type ImageMime } from "./images.js";
+import { syncReceptionPhotos } from "./receptionPhotos.js";
 
 /**
- * Fotos de los equipos, guardadas en la base (bytea). Entran por dos lados —el bot de Telegram y el portal— y
- * pasan por las mismas reglas: formato real (por los bytes), tamaño máximo y tope por equipo.
+ * Fotos de los equipos, guardadas en la base (bytea). Se suben desde el portal y pasan por estas reglas: formato real
+ * (por los bytes), tamaño máximo y tope por equipo. Las fotos viejas pueden decir `source: "TELEGRAM"` (el bot ya no existe).
  */
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const MAX_PHOTOS_PER_ORDER = 3;
-export type PhotoSource = "TELEGRAM" | "PORTAL";
-
-export type ImageMime = "image/jpeg" | "image/png" | "image/webp";
-
-/** Formato por la firma del archivo. Lo que declare el cliente (extensión, content-type) no cuenta: se puede falsificar. */
-export function detectImage(b: Buffer): ImageMime | null {
-  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
-  if (b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
-  if (b.length >= 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return "image/webp";
-  return null;
-}
+export type PhotoSource = "PORTAL";
 
 /** Solo metadatos: nunca se trae `data` en listados. */
 const META = { id: true, mimeType: true, sizeBytes: true, caption: true, source: true, createdAt: true } satisfies Prisma.AttachmentSelect;
@@ -30,7 +21,7 @@ export async function addPhoto(
   prisma: PrismaClient,
   tenantId: string,
   orderId: string,
-  input: { bytes: Buffer; source: PhotoSource; caption?: string | null; groupId?: string | null; actorId?: string },
+  input: { bytes: Buffer; source: PhotoSource; caption?: string | null; actorId?: string },
 ): Promise<{ photo: PhotoMeta; duplicate: boolean; total: number }> {
   const order = await prisma.order.findFirst({ where: { id: orderId, tenantId }, select: { id: true } });
   if (!order) throw new NotFoundError("Orden no encontrada");
@@ -48,7 +39,7 @@ export async function addPhoto(
   const storedMime: ImageMime = smaller ? "image/jpeg" : mimeType;
   const thumb = await makeThumb(stored);
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     // Un solo guardado a la vez por equipo: el tope no se puede saltar con dos fotos simultáneas.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`;
     const existing = await tx.attachment.findFirst({ where: { orderId, sha256 }, select: META });
@@ -56,18 +47,14 @@ export async function addPhoto(
     if (existing) return { photo: existing, duplicate: true, total: count };
     if (count >= MAX_PHOTOS_PER_ORDER) throw new DomainError(`Este equipo ya tiene ${MAX_PHOTOS_PER_ORDER} fotos (el máximo). Borra alguna desde el portal.`);
     const photo = await tx.attachment.create({
-      data: { orderId, mimeType: storedMime, sizeBytes: stored.length, sha256, data: new Uint8Array(stored), thumb: thumb ? new Uint8Array(thumb) : null, caption, source: input.source, groupId: input.groupId ?? null },
+      data: { orderId, mimeType: storedMime, sizeBytes: stored.length, sha256, data: new Uint8Array(stored), thumb: thumb ? new Uint8Array(thumb) : null, caption, source: input.source },
       select: META,
     });
-    await tx.orderEvent.create({ data: { orderId, type: "PHOTO_ADDED", note: `Foto agregada por ${input.source === "TELEGRAM" ? "Telegram" : "el portal"}`, actorId: input.actorId } });
+    await tx.orderEvent.create({ data: { orderId, type: "PHOTO_ADDED", note: "Foto agregada por el portal", actorId: input.actorId } });
     return { photo, duplicate: false, total: count + 1 };
   });
-}
-
-/** El equipo al que ya se guardó una foto de este álbum (del mismo negocio), para las fotos sin pie de foto. */
-export async function orderOfAlbum(prisma: PrismaClient, tenantId: string, groupId: string) {
-  const a = await prisma.attachment.findFirst({ where: { groupId, order: { tenantId } }, select: { orderId: true } });
-  return a?.orderId ?? null;
+  if (!result.duplicate) await syncReceptionPhotos(prisma, orderId);
+  return result;
 }
 
 export async function listPhotos(prisma: PrismaClient, tenantId: string, orderId: string): Promise<PhotoMeta[]> {
@@ -105,4 +92,5 @@ export async function deletePhoto(prisma: PrismaClient, tenantId: string, id: st
     if (count === 0) throw new NotFoundError("Foto no encontrada");
     await tx.orderEvent.create({ data: { orderId: photo.orderId, type: "PHOTO_DELETED", note: "Foto borrada desde el portal", actorId } });
   });
+  await syncReceptionPhotos(prisma, photo.orderId);
 }

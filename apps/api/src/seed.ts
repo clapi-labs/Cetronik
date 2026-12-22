@@ -192,6 +192,9 @@ async function resetDemo(tenantId: string) {
   await prisma.productSaleItem.deleteMany({ where: { sale: { tenantId } } });
   await prisma.productSale.deleteMany({ where: { tenantId } });
   await prisma.product.deleteMany({ where: { tenantId } });
+  // La lista de precios vuelve a la inicial (se carga sola la próxima vez que se abra).
+  await prisma.priceItem.deleteMany({ where: { tenantId } });
+  await prisma.tenant.update({ where: { id: tenantId }, data: { priceListLoaded: false } });
   await prisma.reminder.deleteMany({ where: orders });
   await prisma.attachment.deleteMany({ where: orders });
   await prisma.payment.deleteMany({ where: orders });

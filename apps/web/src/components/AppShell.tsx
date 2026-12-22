@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Tags, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,6 +26,8 @@ const NAV: NavItem[] = [
   { href: "/", label: "Equipos", icon: LayoutGrid },
   { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
   { href: "/recordatorios", label: "Recordatorios", short: "Avisos", icon: BellRing },
+  // Lo que se cobra por cada arreglo: se usa al registrar equipos; solo el dueño lo cambia.
+  { href: "/precios", label: "Lista de precios", short: "Precios", icon: Tags },
   { href: "/contabilidad", label: "Contabilidad", short: "Cuentas", icon: BarChart3, ownerOnly: true },
   { href: "/gastos", label: "Gastos", icon: Receipt, ownerOnly: true },
   // Venta de productos: una línea de negocio aparte, con su inventario y su propio cierre.

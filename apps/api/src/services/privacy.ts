@@ -56,7 +56,7 @@ export async function exportCustomerData(prisma: PrismaClient, tenantId: string,
   const messages = await prisma.message.findMany({
     where: { OR: [{ conversationId: { in: own } }, { orderId: { in: orders.map((o) => o.id) } }] },
     orderBy: { createdAt: "asc" },
-    select: { createdAt: true, direction: true, role: true, body: true },
+    select: { createdAt: true, direction: true, role: true, body: true, kind: true, fileName: true },
   });
   return {
     generatedAt: new Date(),
@@ -79,7 +79,7 @@ export async function exportCustomerData(prisma: PrismaClient, tenantId: string,
       payments: o.payments.map((p) => ({ kind: p.kind, amount: p.amount, paidAt: p.paidAt })),
       photos: o.attachments.length,
     })),
-    messages,
+    messages: messages.map(({ kind, fileName, ...m }) => ({ ...m, file: kind ? (fileName ?? kind) : null })),
   };
 }
 

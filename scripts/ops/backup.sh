@@ -9,7 +9,6 @@
 #   BACKUP_SYNC_CMD         opcional: copia fuera del servidor, p. ej.  rclone copy "$BACKUP_DIR" remoto:cetronik-respaldos
 #   BACKUP_PING_URL         opcional: se llama al terminar bien (healthchecks.io o similar). Si el ping no llega a tiempo,
 #                           ese servicio avisa: así también se detecta que el respaldo ni siquiera corrió.
-#   TELEGRAM_BOT_TOKEN + ALERT_TELEGRAM_CHAT_ID   opcional: aviso inmediato si el respaldo falla
 #
 # El archivo queda como cetronik-AAAAMMDDTHHMMSSZ.dump.enc (+ .sha256). Para restaurar: scripts/ops/restore-test.sh
 set -Eeuo pipefail
@@ -22,13 +21,8 @@ KEEP_WEEKLY="${KEEP_WEEKLY:-4}"
 [ -s "$BACKUP_PASSPHRASE_FILE" ] || { echo "La clave de cifrado no existe o está vacía: $BACKUP_PASSPHRASE_FILE" >&2; exit 2; }
 
 alert() {
-  # Sin datos del negocio: solo qué pasó. El token nunca se imprime.
-  if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${ALERT_TELEGRAM_CHAT_ID:-}" ]; then
-    # La URL (con el token) entra por la entrada estándar y no como argumento: así no aparece en `ps`.
-    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_BOT_TOKEN" |
-      curl -fsS --max-time 15 -o /dev/null -K - \
-        --data-urlencode "chat_id=${ALERT_TELEGRAM_CHAT_ID}" --data-urlencode "text=$1" || true
-  fi
+  # Va al log (stderr), sin datos del negocio: solo qué pasó.
+  echo "$1" >&2
 }
 tmp="$(mktemp -d)"
 cleanup() { rm -rf "$tmp"; }

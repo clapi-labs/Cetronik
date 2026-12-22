@@ -81,14 +81,14 @@ describe("miniaturas de fotos", () => {
     const b = await login("grande");
     const o = await b.order();
     const huge = await realPhoto(3600, 2400);
-    const first = await addPhoto(prisma, b.id, o.id, { bytes: huge, source: "TELEGRAM" });
+    const first = await addPhoto(prisma, b.id, o.id, { bytes: huge, source: "PORTAL" });
     expect(first.photo.mimeType).toBe("image/jpeg");
     expect(first.photo.sizeBytes).toBeLessThan(huge.length);
     const stored = await get(b, `/photos/${first.photo.id}`);
     const meta = await sharp(stored.rawPayload).metadata();
     expect(Math.max(meta.width, meta.height)).toBe(MAX_STORED_SIDE);
     expect(meta.exif).toBeUndefined();
-    const again = await addPhoto(prisma, b.id, o.id, { bytes: huge, source: "TELEGRAM" });
+    const again = await addPhoto(prisma, b.id, o.id, { bytes: huge, source: "PORTAL" });
     expect(again.duplicate).toBe(true);
   });
 

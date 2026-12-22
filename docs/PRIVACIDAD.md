@@ -19,7 +19,7 @@ Normas de referencia: Ley 1581 de 2012 y su reglamentación (Decreto 1377 de 201
 
 No se recogen cédula, dirección, correo ni datos sensibles. **Mantenerlo así** (minimización): si algún día se piden, hay que actualizar la autorización y la política.
 
-**Encargados** (terceros que procesan datos por cuenta de Cetronik): Meta (WhatsApp Business), Telegram (solo los mensajes de Daniel, que incluyen nombres y celulares de clientes), el proveedor del servidor y la base de datos (#5) y CLAPI SOLUTIONS como desarrollador y operador. Meta y Telegram procesan los datos fuera de Colombia. Esto se informa en la política (§3) y debería quedar en los contratos o condiciones con cada uno.
+**Encargados** (terceros que procesan datos por cuenta de Cetronik): Meta (WhatsApp Business), el proveedor del servidor y la base de datos (#5) y CLAPI SOLUTIONS como desarrollador y operador. Meta procesa los datos fuera de Colombia. Telegram dejó de usarse el 2026-12-21: ya no recibe datos de clientes. Esto se informa en la política (§3) y debería quedar en los contratos o condiciones con cada uno.
 
 ## 2. Autorización del titular
 
@@ -51,7 +51,7 @@ En la plantilla de recepción (#4), al final:
 
 **Datos y finalidades.** Nombre completo y número de celular del cliente y, cuando aplica, de quien entrega el equipo; mensajes que intercambia con nosotros por WhatsApp; fotografías del equipo al recibirlo; y los valores de cotizaciones y pagos. Finalidades: (a) identificar el equipo y a su dueño; (b) enviar por WhatsApp los avisos del servicio (recepción, cotización, equipo listo, recordatorios de retiro y aviso de reciclaje); (c) atender preguntas y respuestas del cliente; (d) llevar la contabilidad del negocio. **No** se usan para publicidad ni se venden o ceden a terceros.
 
-**Encargados y transmisión internacional.** Para prestar el servicio usamos WhatsApp Business (Meta Platforms), Telegram y un proveedor de servidores en la nube. Estos proveedores pueden procesar los datos fuera de Colombia, en países con niveles adecuados de protección o bajo sus condiciones contractuales.
+**Encargados y transmisión internacional.** Para prestar el servicio usamos WhatsApp Business (Meta Platforms) y un proveedor de servidores en la nube. Estos proveedores pueden procesar los datos fuera de Colombia, en países con niveles adecuados de protección o bajo sus condiciones contractuales.
 
 **Derechos del titular** (art. 8, Ley 1581): conocer, actualizar y rectificar sus datos; pedir prueba de la autorización; ser informado del uso que se les da; presentar quejas ante la SIC después de haber acudido a nosotros; revocar la autorización o pedir la supresión cuando no exista un deber legal o contractual de conservarlos; y acceder gratis a sus datos.
 
@@ -69,7 +69,7 @@ En la plantilla de recepción (#4), al final:
 |---|---|---|
 | 1. Recibir | Anotar la fecha, quién pide, qué pide y por qué canal. Verificar la identidad: que escriba desde el celular registrado o que se presente con el código de la orden y el celular | — (pendiente: registro de solicitudes; por ahora, una hoja aparte) |
 | 2. Consulta | Entregar todo lo que se guarda del titular | `exportCustomerData(prisma, tenantId, customerId)` devuelve sus datos, equipos, cotizaciones, pagos, mensajes y la prueba de autorización |
-| 3. Corrección | Corregir nombre o celular | Pendiente: edición desde el portal o el bot |
+| 3. Corrección | Corregir nombre o celular | Pendiente: edición desde el portal |
 | 4. Supresión o revocatoria | Si tiene equipos en el taller, explicarle que se borra cuando los retire (o pactar que los avisos se den por otro medio). Si no, anonimizar | `anonymizeCustomer(prisma, tenantId, customerId)`: borra nombre, celulares, mensajes, notas y fotos, deja constancia en el historial y conserva los montos |
 | 5. Responder | Dentro de los plazos del §3, por el mismo canal | — |
 | 6. Archivar | Guardar la solicitud y la respuesta (sin copiar los datos borrados) | — |
