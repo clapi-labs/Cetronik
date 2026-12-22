@@ -767,6 +767,14 @@ label.field.inline { grid-template-columns: auto 84px; align-items: center; gap:
 .report .track { display: block; height: 6px; margin-top: 4px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
 .report .fill { display: block; height: 100%; background: var(--brand); }
 @media (max-width: 420px) { .report .hide-xs { display: none; } }
+/* Pantallas muy angostas: el producto ocupa su propia línea y las cifras van debajo, para que quepan con cualquier fuente. */
+@media (max-width: 340px) {
+  .report, .report thead, .report tbody, .report tfoot { display: block; }
+  .report tr { display: grid; grid-template-columns: 1fr 2fr 2fr; border-top: 1px solid var(--line); }
+  .report thead tr { border-top: 0; }
+  .report th, .report td { border-top: 0; min-width: 0; }
+  .report tr > :first-child { grid-column: 1 / -1; padding-bottom: 0; }
+}
 
 .scanner { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgb(0 0 0 / 0.72); }
 .scanner-box { width: min(480px, 100%); display: grid; gap: 10px; padding: 14px; border-radius: var(--radius); background: var(--surface); }
