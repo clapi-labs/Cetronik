@@ -1,40 +1,40 @@
 # Graph Report - Cetronik  (2026-12-23)
 
 ## Corpus Check
-- 179 files · ~161,124 words
+- 182 files · ~163,946 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .toml 2, .example 1)
 
 ## Summary
-- 1549 nodes · 3897 edges · 92 communities (72 shown, 20 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 104 edges (avg confidence: 0.85)
+- 1571 nodes · 3959 edges · 89 communities (70 shown, 19 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 108 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8b94359e`
+- Built from commit: `e8295c50`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - 20261202204334_init/migration.sql
 - e2e-check.py
-- orders.ts
-- format.ts
-- privacy.ts
-- NuevoEquipoPage
-- services/reminders.ts
+- DomainError
+- (app)/page.tsx
 - regressions.test.ts
-- Spinner
-- export.test.ts
-- photos.ts
+- rules.exhaustive.test.ts
+- services/reminders.ts
+- NotFoundError
+- format.ts
+- orders.ts
+- receptionPhotos.ts
 - conversaciones/page.tsx
-- @prisma/client
+- conversations.ts
 - api
 - routes/priceList.ts
 - routes.ts
 - package.json
 - types.ts
-- NotFoundError
+- store.test.ts
 - barcode.ts
 - index.ts
 - AppShell.tsx
@@ -42,46 +42,43 @@
 - messageMedia.ts
 - THREAT_MODEL.md (modelo de amenazas)
 - telegram-migration-test.sh
-- app.ts
-- rules.exhaustive.test.ts
+- buildApp
+- PRIVACIDAD.md (Ley 1581)
 - compilerOptions
 - equipos/[id]/page.tsx
-- nextBusinessWindow
+- app.ts
 - money
 - AUDIT_REPORT.md (Informe de auditoría 2026-12-10)
 - ARCHITECTURE.md
-- templates.ts
+- xlsx.ts
 - Almacén: inventario y venta de productos
-- ci.yml (workflow CI)
+- Almacén (venta de productos de mostrador)
 - hashPassword
-- loginThrottle.test.ts
+- outbound.test.ts
 - inbound.test.ts
 - README.md
 - Primer despliegue (8 pasos)
 - FOTOS.md (fotos en Postgres #22)
-- users.test.ts
+- @prisma/client
 - DEPLOY.md (despliegue a producción #18)
 - SECURITY_CONTROLS.md (secretos, accesos e infraestructura)
-- watchdog.test.ts
-- Bubble.tsx
+- api.ts
+- templates.ts
 - compilerOptions
-- check-licenses.mjs
+- sessions.ts
 - api/package.json
 - src/config.ts
-- sessions.ts
-- TRUST_PROXY
-- Chequeo axe-core en el recorrido e2e (serio/crítico = fallo)
+- loginThrottle.test.ts
+- watchdog.test.ts
+- backup.sh
 - voice.ts
 - Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)
 - MONITOREO.md (monitoreo y alertas #23)
 - web/package.json
-- dependabot.yml
 - Cetronik Brand Identity
-- photos.test.ts
 - Chats = WhatsApp del negocio
 - Flujo de etapas (RECEIVED → QUOTE_SENT → IN_REPAIR/RETURN_READY → READY → DELIVERED)
-- backup.sh
-- restore-test.sh
+- BACKUPS.md (respaldos #17)
 - API (Fastify)
 - Despliegue continuo (CD)
 - cetronik-deploy.sh
@@ -99,23 +96,23 @@
 1. `buildApp()` - 86 edges
 2. `api()` - 70 edges
 3. `DomainError` - 56 edges
-4. `NotFoundError` - 50 edges
-5. `@prisma/client` - 48 edges
-6. `createOrder()` - 39 edges
+4. `@prisma/client` - 50 edges
+5. `NotFoundError` - 50 edges
+6. `createOrder()` - 41 edges
 7. `money()` - 38 edges
 8. `hashPassword()` - 32 edges
 9. `react` - 30 edges
 10. `Spinner()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `shrinkIfLarge()` --conceptually_related_to--> `Corregido: foto pequeña enviada como archivo conservaba la ubicación (se reescribe sin metadatos)`  [INFERRED]
-  apps/api/src/services/images.ts → AUDIT_REPORT.md
 - `2. Cómo funciona el CD (para entenderlo, no para rehacerlo)` --references--> `api()`  [INFERRED]
   docs/ops/TRASPASO-CD.md → apps/web/src/lib/api.ts
 - `internalEan13()` --implements--> `EAN-13 interno con prefijo 2 (rango GS1 de tienda)`  [INFERRED]
   apps/api/src/domain/barcode.ts → docs/ALMACEN.md
 - `registerStoreRoutes()` --implements--> `Almacén (venta de productos de mostrador)`  [INFERRED]
   apps/api/src/routes/store.ts → docs/ALMACEN.md
+- `shrinkIfLarge()` --conceptually_related_to--> `Corregido: foto pequeña enviada como archivo conservaba la ubicación (se reescribe sin metadatos)`  [INFERRED]
+  apps/api/src/services/images.ts → AUDIT_REPORT.md
 - `5. WhatsApp: qué existe y qué falta` --references--> `api()`  [INFERRED]
   docs/ops/TRASPASO-CD.md → apps/web/src/lib/api.ts
 
@@ -135,63 +132,63 @@
 - **WhatsApp atendido por personas (sin respuestas automáticas)** — docs_architecture_chats, docs_architecture_telegram_retirado, readme_recordatorios, apps_api_src_services_inbound [INFERRED 0.85]
 - **Cetronik PWA / home-screen icon set** — apps_web_public_icons_apple_touch_icon_icon, apps_web_public_icons_icon_192_icon, apps_web_public_icons_icon_512_icon, apps_web_public_icons_maskable_512_icon [INFERRED 0.95]
 
-## Communities (92 total, 20 thin omitted)
+## Communities (89 total, 19 thin omitted)
 
 ### Community 0 - "20261202204334_init/migration.sql"
 Cohesion: 0.05
 Nodes (60): "Attachment", "Customer", Customer_tenantId_phone_fullName_key, Customer_tenantId_phone_idx, "Expense", Expense_tenantId_spentAt_idx, "Message", "Order" (+52 more)
 
 ### Community 1 - "e2e-check.py"
-Cohesion: 0.14
-Nodes (4): Verificación de la auditoría (1067 pruebas, e2e, responsive, npm audit), reseed(), run(), step()
+Cohesion: 0.05
+Nodes (29): databaseUrl, Verificación de la auditoría (1067 pruebas, e2e, responsive, npm audit), Meta WCAG 2.1 AA, axe_check(), reseed(), run(), step(), Dependabot GitHub Actions semanal (+21 more)
 
-### Community 2 - "orders.ts"
-Cohesion: 0.14
-Nodes (24): canTransition(), isActive(), isAwaitingPickup(), isAwaitingQuoteAnswer(), cancelReminders(), ChangeStatusOptions, clean(), CreateOrderInput (+16 more)
+### Community 2 - "DomainError"
+Cohesion: 0.11
+Nodes (40): DomainError, seed(), login(), prisma, suffix, tenant(), demoData(), prisma (+32 more)
 
-### Community 3 - "format.ts"
-Cohesion: 0.09
-Nodes (33): DeviceSession, EquiposPage(), Filter, nowText(), usePagedOrders(), AT, cls(), Dot() (+25 more)
+### Community 3 - "(app)/page.tsx"
+Cohesion: 0.10
+Nodes (31): EquipoPage(), saveEdit(), saveNeededBy(), EquiposPage(), Filter, nowText(), usePagedOrders(), Photos() (+23 more)
 
-### Community 4 - "privacy.ts"
-Cohesion: 0.18
-Nodes (14): anonymizeCustomer(), CLOSED, CONSENT_CHANNELS, CONSENT_VERSION, ConsentChannel, customersDueForAnonymization(), Db, dueEverywhere() (+6 more)
+### Community 4 - "regressions.test.ts"
+Cohesion: 0.10
+Nodes (22): ana, device, FAR, luis, order(), prisma, suffix, anonymizeCustomer() (+14 more)
 
-### Community 5 - "NuevoEquipoPage"
-Cohesion: 0.24
-Nodes (10): More(), NuevoEquipoPage(), applyList(), chooseDevice(), chooseReview(), phoneToSend(), problem(), submit() (+2 more)
+### Community 5 - "rules.exhaustive.test.ts"
+Cohesion: 0.15
+Nodes (18): formatCode(), nextAvailableCode(), nextCode(), normalizeCode(), parseCode(), allowedTransitions(), canTransition(), isAwaitingPickup() (+10 more)
 
 ### Community 6 - "services/reminders.ts"
-Cohesion: 0.11
-Nodes (26): remindersTimer, BuiltMessage, MessageContext, queueCustomerNotice(), ctxOf(), dispatchDueReminders(), endOfBogotaDay(), INCLUDE (+18 more)
+Cohesion: 0.12
+Nodes (23): BuiltMessage, MessageContext, ctxOf(), endOfBogotaDay(), INCLUDE, LABEL, listOrderReminders(), listReminders() (+15 more)
 
-### Community 7 - "regressions.test.ts"
-Cohesion: 0.10
-Nodes (24): seed(), ana, device, FAR, luis, order(), prisma, suffix (+16 more)
+### Community 7 - "NotFoundError"
+Cohesion: 0.21
+Nodes (19): NotFoundError, buildStoreExport(), storeFileName(), idParam(), money, productBody, registerStoreRoutes(), text() (+11 more)
 
-### Community 8 - "Spinner"
-Cohesion: 0.19
-Nodes (22): CierrePage(), VentasPage(), voidSale(), ContabilidadPage(), CATEGORIES, GROUPS, RecordatoriosPage(), PeriodPicker() (+14 more)
+### Community 8 - "format.ts"
+Cohesion: 0.17
+Nodes (17): ContabilidadPage(), DailyChart(), dayLabel(), niceCeil(), Point, BADGE, addDays(), cop (+9 more)
 
-### Community 9 - "export.test.ts"
-Cohesion: 0.15
-Nodes (15): buildReport(), Report, login(), prisma, RANGE, suffix, bogotaDay(), Dashboard (+7 more)
+### Community 9 - "orders.ts"
+Cohesion: 0.16
+Nodes (20): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), isActive(), dailyTimes(), PICKUP_DAILY_REMINDERS, PickupReminderKind (+12 more)
 
-### Community 10 - "photos.ts"
-Cohesion: 0.14
-Nodes (20): detectImage(), ImageMime, makeThumb(), MAX_STORED_SIDE, shrinkIfLarge(), stripMetadata(), THUMB_SIDE, photoData() (+12 more)
+### Community 10 - "receptionPhotos.ts"
+Cohesion: 0.47
+Nodes (5): isReadable(), joinPhotos(), RECEPTION, syncReceptionPhotos(), sharp
 
 ### Community 11 - "conversaciones/page.tsx"
-Cohesion: 0.09
-Nodes (28): Action, Chats(), act(), react(), ConversacionesPage(), dayLabel(), initials(), inTab() (+20 more)
-
-### Community 12 - "@prisma/client"
 Cohesion: 0.07
-Nodes (31): ORDER_STATUSES, Place, SHOP_LOCATION, prisma, suffix, ChatLookup, ConversationListItem, Db (+23 more)
+Nodes (40): Action, Chats(), act(), react(), ConversacionesPage(), dayLabel(), initials(), inTab() (+32 more)
+
+### Community 12 - "conversations.ts"
+Cohesion: 0.08
+Nodes (26): ORDER_STATUSES, Place, SHOP_LOCATION, ChatLookup, ConversationListItem, Db, getThread(), isEmoji() (+18 more)
 
 ### Community 13 - "api"
-Cohesion: 0.12
-Nodes (34): ProductoPage(), run(), save(), stock(), NewProduct(), create(), CuentaPage(), changePassword() (+26 more)
+Cohesion: 0.18
+Nodes (24): ProductoPage(), run(), save(), stock(), create(), CuentaPage(), changePassword(), closeSession() (+16 more)
 
 ### Community 14 - "routes/priceList.ts"
 Cohesion: 0.08
@@ -206,136 +203,136 @@ Cohesion: 0.08
 Nodes (26): devDependencies, axe-core, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-security, globals, @next/eslint-plugin-next (+18 more)
 
 ### Community 17 - "types.ts"
-Cohesion: 0.10
-Nodes (27): ROLE_HELP, ROLES, bogotaDay(), KIND, MSG_STATUS, NEED, ReminderCard(), act() (+19 more)
+Cohesion: 0.12
+Nodes (25): GROUPS, bogotaDay(), dayGroup(), KIND, MSG_STATUS, NEED, ReminderCard(), act() (+17 more)
 
-### Community 18 - "NotFoundError"
-Cohesion: 0.10
-Nodes (47): gs1CheckDigit(), internalEan13(), isValidGs1(), normalizeProductCode(), symbologyOf(), NotFoundError, buildStoreExport(), storeFileName() (+39 more)
+### Community 18 - "store.test.ts"
+Cohesion: 0.11
+Nodes (29): gs1CheckDigit(), internalEan13(), isValidGs1(), normalizeProductCode(), symbologyOf(), CodeTaken, codeVariants(), createProduct() (+21 more)
 
 ### Community 19 - "barcode.ts"
-Cohesion: 0.05
-Nodes (36): barcodeModules(), barcodeSvg(), C128, CODE128_TABLE, code128Modules(), code128Symbols(), ean13Modules(), ean8Modules() (+28 more)
+Cohesion: 0.15
+Nodes (17): barcodeModules(), barcodeSvg(), C128, CODE128_TABLE, code128Modules(), code128Symbols(), ean13Modules(), ean8Modules() (+9 more)
 
 ### Community 20 - "index.ts"
-Cohesion: 0.22
-Nodes (8): config, prisma, retention(), retentionTimer, watchdog, watchdogTimer, webhookConfig, pruneInboundEvents()
+Cohesion: 0.20
+Nodes (10): config, prisma, remindersTimer, retention(), retentionTimer, watchdog, watchdogTimer, webhookConfig (+2 more)
 
 ### Community 21 - "AppShell.tsx"
-Cohesion: 0.11
-Nodes (19): AppLayout(), metadata, sora, viewport, AppShell(), ClientLogo(), ClientMenu(), logout() (+11 more)
+Cohesion: 0.13
+Nodes (15): AppLayout(), metadata, sora, viewport, AppShell(), ClientLogo(), ClientMenu(), logout() (+7 more)
 
 ### Community 22 - "storeReport.ts"
-Cohesion: 0.13
-Nodes (23): Doc, LINE, MARGIN, PAGE_W, pdfText(), pesos(), reportToPdf(), trunc() (+15 more)
+Cohesion: 0.21
+Nodes (14): Doc, LINE, MARGIN, PAGE_W, pdfText(), pesos(), reportToPdf(), trunc() (+6 more)
 
 ### Community 23 - "messageMedia.ts"
-Cohesion: 0.17
-Nodes (16): toJpeg(), AgentFile, detectFile(), fetchPendingMedia(), MAX_CAPTION, MAX_FILE_BYTES, MediaData, OFFICE (+8 more)
+Cohesion: 0.11
+Nodes (26): MAX_MEDIA_ATTEMPTS, MessageKind, detectImage(), ImageMime, MAX_STORED_SIDE, shrinkIfLarge(), stripMetadata(), THUMB_SIDE (+18 more)
 
 ### Community 24 - "THREAT_MODEL.md (modelo de amenazas)"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (18): THREAT_MODEL.md (modelo de amenazas), Activos protegidos, Puntos de entrada (portal, webhook WhatsApp, trabajos programados, infraestructura), R11 Phishing a clientes desde el portal, R12 Cambios de dinero o estado sin autor, R13 Mensajes de webhook repetidos o reenviados, R14 Datos sin validar desde webhooks, R18 Conservación indefinida de datos personales (+10 more)
 
 ### Community 25 - "telegram-migration-test.sh"
 Cohesion: 0.36
 Nodes (6): CI completo, Guardia: Telegram no vuelve, CI: retiro de Telegram sobre una base con datos, expect(), telegram-migration-test.sh script, sql()
 
-### Community 26 - "app.ts"
-Cohesion: 0.11
-Nodes (38): buildApp(), EVENTS, fastify, FastifyRequest, SAFE_METHODS, tooManyAttempts(), Session, normalizeCode() (+30 more)
+### Community 26 - "buildApp"
+Cohesion: 0.10
+Nodes (29): buildApp(), tooManyAttempts(), login(), prisma, suffix, tenant(), addCost(), COST_CATEGORY (+21 more)
 
-### Community 27 - "rules.exhaustive.test.ts"
-Cohesion: 0.18
-Nodes (15): formatCode(), nextAvailableCode(), nextCode(), parseCode(), allowedTransitions(), OrderStatus, TRANSITIONS, dayNumber() (+7 more)
+### Community 27 - "PRIVACIDAD.md (Ley 1581)"
+Cohesion: 0.15
+Nodes (14): PRIVACIDAD.md (Ley 1581), anonymizeCustomer, Aviso de privacidad (cartel en el local), Customer.consentAt / consentVersion / consentChannel, Derechos del titular (art. 8), Encargados del tratamiento (Meta, proveedor del servidor, CLAPI SOLUTIONS), exportCustomerData, Guion verbal en el local (+6 more)
 
 ### Community 28 - "compilerOptions"
 Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 29 - "equipos/[id]/page.tsx"
-Cohesion: 0.14
-Nodes (26): QUOTE_STATUS, COUNTRIES, FALLBACK_DEVICES, FAULTS, Clearable(), ClearX(), MoneyInput(), balanceOf() (+18 more)
+Cohesion: 0.10
+Nodes (37): QUOTE_STATUS, COUNTRIES, FALLBACK_DEVICES, FAULTS, More(), NuevoEquipoPage(), applyList(), chooseDevice() (+29 more)
 
-### Community 30 - "nextBusinessWindow"
-Cohesion: 0.22
-Nodes (13): fromBogota(), isWithinBusinessHours(), nextBusinessWindow(), toBogota(), normalizeColombianMobile(), normalizePhone(), dailyTimes(), PICKUP_DAILY_REMINDERS (+5 more)
+### Community 30 - "app.ts"
+Cohesion: 0.15
+Nodes (21): EVENTS, fastify, FastifyRequest, SAFE_METHODS, Session, buildReport(), Report, reportFileName() (+13 more)
 
 ### Community 31 - "money"
 Cohesion: 0.08
-Nodes (43): Done, Flash, Line, METHODS, PriceEdit(), Receipt(), VenderPage(), charge() (+35 more)
+Nodes (54): CierrePage(), Done, Flash, Line, METHODS, PriceEdit(), Receipt(), VenderPage() (+46 more)
 
 ### Community 32 - "AUDIT_REPORT.md (Informe de auditoría 2026-12-10)"
-Cohesion: 0.13
-Nodes (9): AUDIT_REPORT.md (Informe de auditoría 2026-12-10), Aviso retenido vuelve a la cola al corregir el celular, «Cambiar contraseña» aplica el mismo bloqueo por intentos (429), Pendiente: fallo único sin causa en export.test.ts, Corregido: foto pequeña enviada como archivo conservaba la ubicación (se reescribe sin metadatos), Pendiente: el envío por WhatsApp debe tomar solo mensajes QUEUED, Ganancia por venta visible solo para el dueño, Seguridad revisada (sesiones, roles, CSRF, CSP, webhooks, aislamiento) (+1 more)
+Cohesion: 0.14
+Nodes (8): AUDIT_REPORT.md (Informe de auditoría 2026-12-10), Aviso retenido vuelve a la cola al corregir el celular, «Cambiar contraseña» aplica el mismo bloqueo por intentos (429), Pendiente: fallo único sin causa en export.test.ts, Pendiente: el envío por WhatsApp debe tomar solo mensajes QUEUED, Ganancia por venta visible solo para el dueño, Seguridad revisada (sesiones, roles, CSRF, CSP, webhooks, aislamiento), WEBHOOKS_SECURITY.md (webhook de WhatsApp)
 
 ### Community 33 - "ARCHITECTURE.md"
 Cohesion: 0.18
 Nodes (16): Subir/bajar porcentaje de la lista (POST /price-list/adjust), Botón ✕ para borrar texto con confirmación (Clearable), Celulares de cualquier país (normalizePhone, E.164), El portal maneja todo el flujo del equipo, Fotos del equipo (Attachment.data, máx. 3), Fotos del equipo en el aviso de recibido, «Hay que revisarlo» (precio pendiente), Lista de precios (módulo Precios, /precios, /price-list) (+8 more)
 
-### Community 34 - "templates.ts"
+### Community 34 - "xlsx.ts"
 Cohesion: 0.29
-Nodes (17): cop, deliveredMessage(), device(), firstName(), hello(), money(), pickupDailyMessage(), pickupFinalMessage() (+9 more)
+Nodes (8): summaryRows(), Cell, col(), esc(), reportToXlsx(), Sheet, sheetXml(), workbook()
 
 ### Community 35 - "Almacén: inventario y venta de productos"
 Cohesion: 0.10
 Nodes (21): Almacén: inventario y venta de productos, GET /store/products/:id/barcode.svg, apps/api/src/domain/barcode.ts (codificador sin librerías), Cierre del mes (Excel y PDF), Códigos de barras (EAN-13, UPC-A, EAN-8, Code 128), Consecutivo de ventas sin huecos (V-0001), EAN-13 interno con prefijo 2, Lector USB/Bluetooth y cámara (BarcodeDetector) (+13 more)
 
-### Community 36 - "ci.yml (workflow CI)"
-Cohesion: 0.22
-Nodes (15): ci.yml (workflow CI), Job api (Node 22/24: migraciones, tipos, pruebas y cobertura), Job backups (crear, cifrar y restaurar en base limpia), CI completo (chequeo resumen), Job commits (política sin atribución a IA), Job deps (npm audit, firmas y licencias), Job hygiene (.only/.skip, marcas de conflicto, archivos >1 MB), Job lint (ESLint con tipos, cero advertencias) (+7 more)
+### Community 36 - "Almacén (venta de productos de mostrador)"
+Cohesion: 0.20
+Nodes (5): Archivo del cierre del Almacén cortado en 1.000 ventas (corregido), Cierre del mes (ventas, costo, ganancia; Excel y PDF), Almacén (venta de productos de mostrador), Tablas Product, StockMovement, ProductSale, ProductSaleItem, Aislamiento por tenantId entre negocios
 
 ### Community 37 - "hashPassword"
-Cohesion: 0.07
-Nodes (33): customer, prisma, SECRET, suffix, today, hashPassword(), MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH (+25 more)
+Cohesion: 0.05
+Nodes (47): customer, prisma, SECRET, suffix, today, hashPassword(), MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH (+39 more)
 
-### Community 38 - "loginThrottle.test.ts"
-Cohesion: 0.20
-Nodes (6): FREE_ATTEMPTS, lockFor(), LoginThrottle, MAX_LOCK_MS, prisma, suffix
+### Community 38 - "outbound.test.ts"
+Cohesion: 0.16
+Nodes (16): text(), dispatchOutbound(), dispatchReactions(), EXTENSION, freeForm(), MAX_DELAY, OrderData, agent() (+8 more)
 
 ### Community 39 - "inbound.test.ts"
-Cohesion: 0.12
-Nodes (17): files, media, order(), PDF, prisma, suffix, WEBM, MessageKind (+9 more)
+Cohesion: 0.13
+Nodes (18): isAwaitingQuoteAnswer(), files, media, order(), PDF, prisma, suffix, WEBM (+10 more)
 
 ### Community 40 - "README.md"
 Cohesion: 0.15
 Nodes (11): Almacén: venta de productos, Almacén (/almacen), Revisión automática (CI, .github/workflows/ci.yml), CI completo (check resumen), Correr en local (docker db, migrate, seed, dev), docs/e2e-check.py (recorrido en navegador), Lista de precios (módulo Precios), Marca Cetronik / CLAPI SOLUTIONS (+3 more)
 
 ### Community 41 - "Primer despliegue (8 pasos)"
-Cohesion: 0.29
-Nodes (3): .env.prod, Primer despliegue (8 pasos), Registro del webhook de WhatsApp en Meta
+Cohesion: 0.20
+Nodes (5): Postgres de desarrollo en 127.0.0.1:5432, .env.prod, Primer despliegue (8 pasos), Registro del webhook de WhatsApp en Meta, R9 API y base expuestas directamente
 
 ### Community 42 - "FOTOS.md (fotos en Postgres #22)"
 Cohesion: 0.32
 Nodes (5): FOTOS.md (fotos en Postgres #22), Estimación de crecimiento (~2,2 GB/año), Cómo medirlo (consulta de peso de fotos), shrinkIfLarge / makeThumb (máx. 1 600 px, miniaturas), R16 Fotos de recepción expuestas
 
-### Community 43 - "users.test.ts"
-Cohesion: 0.12
-Nodes (25): passwordProblem(), forbiddenReason(), OWNER_ONLY, OWNER_WRITES, ROLE_LABEL, ROLES, SAFE_METHODS, revokeOtherSessions() (+17 more)
+### Community 43 - "@prisma/client"
+Cohesion: 0.17
+Nodes (19): passwordProblem(), OWNER_ONLY, OWNER_WRITES, ROLE_LABEL, ROLES, SAFE_METHODS, revokeOtherSessions(), registerUserRoutes() (+11 more)
 
 ### Community 44 - "DEPLOY.md (despliegue a producción #18)"
-Cohesion: 0.21
-Nodes (13): api service, caddy service (80/443, HTTPS automático), db service (postgres:16 con TLS), migrate service, web service, DEPLOY.md (despliegue a producción #18), Publicación automática: main es producción, Usuario «despliegue» (llave de un solo comando) (+5 more)
+Cohesion: 0.16
+Nodes (16): api service, caddy service (80/443, HTTPS automático), db service (postgres:16 con TLS), Red interna 172.28.0.0/24, migrate service, TRUST_PROXY, web service, DEPLOY.md (despliegue a producción #18) (+8 more)
 
 ### Community 45 - "SECURITY_CONTROLS.md (secretos, accesos e infraestructura)"
-Cohesion: 0.16
+Cohesion: 0.20
 Nodes (10): Pendiente: 4 vulnerabilidades altas en la CLI de Prisma (se corrigen con Prisma 7, #31), SECURITY_CONTROLS.md (secretos, accesos e infraestructura), Dependabot, Organización GitHub clapi-labs, gitleaks en CI, npm audit en CI, Paso a prisma ≥ 7.10.1 (#31), SESSION_SECRET (32+ caracteres) (+2 more)
 
-### Community 46 - "watchdog.test.ts"
-Cohesion: 0.29
-Nodes (5): dbIsUp(), Watchdog, brokenDb, hangingDb, prisma
+### Community 46 - "api.ts"
+Cohesion: 0.15
+Nodes (12): DeviceSession, ROLE_HELP, ROLES, CATEGORIES, ApiError, request(), ROLE_LABEL, useMe() (+4 more)
 
-### Community 47 - "Bubble.tsx"
-Cohesion: 0.26
-Nodes (13): Bubble(), MessageMenu(), messageTime(), REACTIONS, Sheet(), StatusMark(), WhatsAppText(), ChatMedia() (+5 more)
+### Community 47 - "templates.ts"
+Cohesion: 0.27
+Nodes (18): cop, deliveredMessage(), device(), firstName(), hello(), money(), pickupDailyMessage(), pickupFinalMessage() (+10 more)
 
 ### Community 48 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): compilerOptions, esModuleInterop, module, moduleResolution, noUncheckedIndexedAccess, outDir, rootDir, skipLibCheck (+3 more)
 
-### Community 49 - "check-licenses.mjs"
-Cohesion: 0.20
-Nodes (5): databaseUrl, ALLOWED, bad, lock, ok()
+### Community 49 - "sessions.ts"
+Cohesion: 0.17
+Nodes (14): deviceLabel(), SESSION_TTL_SECONDS, SessionPayload, expiry(), extendSession(), listSessions(), liveSessionUser(), openSession() (+6 more)
 
 ### Community 50 - "api/package.json"
 Cohesion: 0.05
@@ -345,17 +342,17 @@ Nodes (37): dependencies, fastify, @fastify/cookie, @fastify/rate-limit, pg-boss
 Cohesion: 0.36
 Nodes (6): assertProductionSafe(), Config, loadConfig(), schema, prod(), SECRET
 
-### Community 52 - "sessions.ts"
-Cohesion: 0.21
-Nodes (12): deviceLabel(), expiry(), extendSession(), listSessions(), liveSessionUser(), openSession(), revokeSession(), SessionUser (+4 more)
+### Community 52 - "loginThrottle.test.ts"
+Cohesion: 0.20
+Nodes (6): FREE_ATTEMPTS, lockFor(), LoginThrottle, MAX_LOCK_MS, prisma, suffix
 
-### Community 53 - "TRUST_PROXY"
+### Community 53 - "watchdog.test.ts"
 Cohesion: 0.29
-Nodes (5): Postgres de desarrollo en 127.0.0.1:5432, Red interna 172.28.0.0/24, TRUST_PROXY, R8 Límite de login inútil detrás del proxy, R9 API y base expuestas directamente
+Nodes (5): dbIsUp(), Watchdog, brokenDb, hangingDb, prisma
 
-### Community 54 - "Chequeo axe-core en el recorrido e2e (serio/crítico = fallo)"
-Cohesion: 0.33
-Nodes (3): Meta WCAG 2.1 AA, axe_check(), Job e2e (Playwright: responsivo y recorrido completo)
+### Community 54 - "backup.sh"
+Cohesion: 0.36
+Nodes (6): BACKUP_SYNC_CMD (copia fuera del servidor), Clave de cifrado de respaldos (AES-256), alert(), on_error(), prune(), backup.sh script
 
 ### Community 55 - "voice.ts"
 Cohesion: 0.29
@@ -377,10 +374,6 @@ Nodes (23): dependencies, lucide-react, next, react, react-dom, devDependencies,
 Cohesion: 0.29
 Nodes (8): Cetronik Brand Identity, Cetronik Logo (brand/cetronik.png), Apple Touch Icon, PWA Icon 192px, PWA Icon 512px, PWA Maskable Icon 512px, Clapi Portal Brand, Clapi Logotype (logotipo-clapi.svg)
 
-### Community 61 - "photos.test.ts"
-Cohesion: 0.22
-Nodes (6): login(), prisma, suffix, tenant(), MAX_PHOTO_BYTES, MAX_PHOTOS_PER_ORDER
-
 ### Community 62 - "Chats = WhatsApp del negocio"
 Cohesion: 0.28
 Nodes (6): Chats = WhatsApp del negocio, Contrato para construir el envío (#3-#5, externalId), Message / MessageMedia (tope 16 MB), «Por responder» y avisos retenidos, Ubicación del local (mensaje location), Chats (/conversaciones)
@@ -389,13 +382,9 @@ Nodes (6): Chats = WhatsApp del negocio, Contrato para construir el envío (#3-#
 Cohesion: 0.29
 Nodes (8): Abono, Fases del proyecto, Flujo de etapas (RECEIVED → QUOTE_SENT → IN_REPAIR/RETURN_READY → READY → DELIVERED), Horario de avisos (L-V 9:30-18:00, Colombia), Recordatorios automáticos (services/reminders.ts), Recordatorios de retiro y reciclaje, Urgencia (día límite), Recordatorios (/recordatorios)
 
-### Community 64 - "backup.sh"
+### Community 64 - "BACKUPS.md (respaldos #17)"
 Cohesion: 0.17
-Nodes (10): BACKUPS.md (respaldos #17), BACKUP_SYNC_CMD (copia fuera del servidor), Job backups del CI, Clave de cifrado de respaldos (AES-256), Recuperación real (se perdió la base), R17 Backups sin cifrar o que no restauran, alert(), on_error() (+2 more)
-
-### Community 65 - "restore-test.sh"
-Cohesion: 0.36
-Nodes (6): Prueba de restauración semanal, alert(), on_error(), restore-test.sh script, summary(), with_db()
+Nodes (10): BACKUPS.md (respaldos #17), Job backups del CI, Recuperación real (se perdió la base), Prueba de restauración semanal, R17 Backups sin cifrar o que no restauran, alert(), on_error(), restore-test.sh script (+2 more)
 
 ### Community 66 - "API (Fastify)"
 Cohesion: 0.33
@@ -430,24 +419,24 @@ Nodes (3): exclude, extends, ./tsconfig.json
   apps/web/src/assets/logotipo-clapi.svg · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **393 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+388 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 511 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **397 isolated node(s):** `name`, `version`, `private`, `type`, `dev` (+392 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 515 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Cetronik Brand Identity` and `Clapi Portal Brand`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
-- **Why does `api()` connect `api` to `format.ts`, `NuevoEquipoPage`, `inbound.test.ts`, `Spinner`, `conversaciones/page.tsx`, `types.ts`, `AppShell.tsx`, `Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)`, `equipos/[id]/page.tsx`, `money`?**
-  _High betweenness centrality (0.255) - this node is a cross-community bridge._
+- **Why does `api()` connect `api` to `(app)/page.tsx`, `inbound.test.ts`, `conversaciones/page.tsx`, `api.ts`, `types.ts`, `AppShell.tsx`, `Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)`, `equipos/[id]/page.tsx`, `money`?**
+  _High betweenness centrality (0.257) - this node is a cross-community bridge._
 - **Why does `5. WhatsApp: qué existe y qué falta` connect `inbound.test.ts` to `Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)`, `api`?**
-  _High betweenness centrality (0.224) - this node is a cross-community bridge._
-- **Why does `receiveWhatsApp()` connect `inbound.test.ts` to `orders.ts`, `@prisma/client`, `index.ts`, `messageMedia.ts`, `nextBusinessWindow`?**
-  _High betweenness centrality (0.133) - this node is a cross-community bridge._
+  _High betweenness centrality (0.230) - this node is a cross-community bridge._
+- **Why does `receiveWhatsApp()` connect `inbound.test.ts` to `DomainError`, `index.ts`, `rules.exhaustive.test.ts`, `messageMedia.ts`?**
+  _High betweenness centrality (0.138) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `buildApp()` (e.g. with `.fail()` and `.retryAfter()`) actually correct?**
   _`buildApp()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `api()` (e.g. with `2. Cómo funciona el CD (para entenderlo, no para rehacerlo)` and `5. WhatsApp: qué existe y qué falta`) actually correct?**
   _`api()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _393 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _397 weakly-connected nodes found - possible documentation gaps or missing edges._
