@@ -1,7 +1,7 @@
 # Graph Report - Cetronik  (2026-12-23)
 
 ## Corpus Check
-- 179 files · ~161,125 words
+- 179 files · ~161,124 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 7, .toml 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `91b760c4`
+- Built from commit: `8b94359e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -440,11 +440,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **What is the exact relationship between `Cetronik Brand Identity` and `Clapi Portal Brand`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._
 - **Why does `api()` connect `api` to `format.ts`, `NuevoEquipoPage`, `inbound.test.ts`, `Spinner`, `conversaciones/page.tsx`, `types.ts`, `AppShell.tsx`, `Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)`, `equipos/[id]/page.tsx`, `money`?**
-  _High betweenness centrality (0.253) - this node is a cross-community bridge._
+  _High betweenness centrality (0.255) - this node is a cross-community bridge._
 - **Why does `5. WhatsApp: qué existe y qué falta` connect `inbound.test.ts` to `Traspaso: CD, servidor y WhatsApp (23 de diciembre de 2026)`, `api`?**
-  _High betweenness centrality (0.220) - this node is a cross-community bridge._
+  _High betweenness centrality (0.224) - this node is a cross-community bridge._
 - **Why does `receiveWhatsApp()` connect `inbound.test.ts` to `orders.ts`, `@prisma/client`, `index.ts`, `messageMedia.ts`, `nextBusinessWindow`?**
-  _High betweenness centrality (0.131) - this node is a cross-community bridge._
+  _High betweenness centrality (0.133) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `buildApp()` (e.g. with `.fail()` and `.retryAfter()`) actually correct?**
   _`buildApp()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `api()` (e.g. with `2. Cómo funciona el CD (para entenderlo, no para rehacerlo)` and `5. WhatsApp: qué existe y qué falta`) actually correct?**

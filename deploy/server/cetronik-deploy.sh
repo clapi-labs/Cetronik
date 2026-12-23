@@ -11,7 +11,6 @@ set -Eeuo pipefail
 
 APP=/opt/cetronik
 BACKUPS=/var/backups/cetronik
-REGISTRY=ghcr.io/clapi-labs
 cd "$APP"
 compose() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
 
