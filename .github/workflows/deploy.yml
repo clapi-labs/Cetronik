@@ -1,0 +1,75 @@
+name: Publicar en producción
+
+# main es producción: cuando el CI de un push a main termina en verde, esa versión se publica sola en
+# https://cetronik.clapi.solutions. Si el CI falla, no se publica nada. Ver docs/ops/DEPLOY.md.
+# «Run workflow» (sobre main) vuelve a publicar la última versión, solo si su CI está en verde.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deploy:
+    name: Servidor de producción
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # De a uno y sin cancelar: cortar un despliegue a la mitad es peor que esperar.
+    concurrency:
+      group: produccion
+      cancel-in-progress: false
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      SITE: https://cetronik.clapi.solutions
+      SERVER: 94.130.148.9
+      SERVER_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBqU/Ydv8kRyRPN6qDc1erLi30YvwkFwp07jOkuzNj3n
+    steps:
+      - name: Es la última versión de main y su CI está en verde
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$tip" != "$SHA" ]; then
+            echo "::notice::main ya avanzó a $tip: se publicará esa versión cuando pase su CI."
+            echo "go=no" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push&status=success" --jq .total_count)
+          [ "$green" -gt 0 ] || { echo "::error::El CI de $SHA no está en verde: no se publica."; exit 1; }
+          echo "go=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        if: steps.check.outputs.go == 'yes'
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - name: Publicar en el servidor
+        if: steps.check.outputs.go == 'yes'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -o pipefail
+          [ -n "$DEPLOY_SSH_KEY" ] || { echo "::error::Falta el secreto DEPLOY_SSH_KEY (docs/ops/DEPLOY.md, «Publicación automática»)."; exit 1; }
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$RUNNER_TEMP/key"
+          echo "$SERVER $SERVER_KEY" > "$RUNNER_TEMP/known_hosts"
+          git archive --format=tar.gz "$SHA" | ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 "despliegue@$SERVER" "$SHA"
+      - name: Borrar la llave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key"
+      - name: El sitio público responde
+        if: steps.check.outputs.go == 'yes'
+        run: |
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors --max-time 15 "$SITE/api/health"
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors --max-time 15 -o /dev/null "$SITE/login"
+          echo "Publicado: $SHA en $SITE" >> "$GITHUB_STEP_SUMMARY"
