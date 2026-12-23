@@ -445,6 +445,11 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
   if (from === "QUOTE_SENT") {
     await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
     await withdrawReminderNotices(tx, orderId, ["QUOTE_DAILY"]);
+    // El chat deja de pedir ayuda por la respuesta a la cotización: ya se atendió desde el equipo.
+    await tx.conversation.updateMany({
+      where: { tenantId: order.tenantId, escalationReason: { in: [quoteAnswerReason("APPROVED", order.code), quoteAnswerReason("REJECTED", order.code)] } },
+      data: { needsHelp: false, escalationReason: null },
+    });
   }
   if (isAwaitingPickup(to)) {
     await tx.reminder.createMany({
@@ -458,6 +463,11 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
   return updated;
 }
 
+/** Lo que dice el aviso del chat cuando el cliente responde la cotización por WhatsApp. */
+export function quoteAnswerReason(answer: "APPROVED" | "REJECTED", code: string): string {
+  return answer === "APPROVED" ? `Aprobó la cotización de ${code}: falta el pago` : `Rechazó la cotización de ${code}: falta responderle`;
+}
+
 export async function cancelReminders(tx: Tx, orderId: string, kinds: ReminderKind[]) {
   await tx.reminder.updateMany({
     where: { orderId, kind: { in: kinds }, sentAt: null, cancelledAt: null },
@@ -469,7 +479,7 @@ export async function cancelReminders(tx: Tx, orderId: string, kinds: ReminderKi
  * Un recordatorio puede haberse puesto en cola (o retenido) y no haber salido todavía. Si el equipo ya cambió de etapa,
  * ese aviso no se envía: ni «pasa a recogerlo» a quien ya lo recogió, ni al devolver un chat al sistema.
  */
-async function withdrawReminderNotices(tx: Tx, orderId: string, kinds: ReminderKind[]) {
+export async function withdrawReminderNotices(tx: Tx, orderId: string, kinds: ReminderKind[]) {
   const waiting = await tx.reminder.findMany({
     where: { orderId, kind: { in: kinds }, resolvedAt: null, message: { status: { in: ["QUEUED", "HELD"] } } },
     select: { id: true, messageId: true },

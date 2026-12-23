@@ -8,7 +8,8 @@ import { detectFile, fetchPendingMedia, getMessageFile, sendAgentFile } from "./
 import { getThread, listConversations, reactToMessage, sendAgentMessage, updateConversation } from "./services/conversations.js";
 import { addPhoto, deletePhoto } from "./services/photos.js";
 import { createOrder } from "./services/orders.js";
-import { sendQuote } from "./services/quotes.js";
+import { answerQuote, readQuoteAnswer, sendQuote } from "./services/quotes.js";
+import { quoteAnswerReason } from "./services/orders.js";
 import { dispatchDueReminders } from "./services/reminders.js";
 import { registerWebhooks } from "./webhooks/routes.js";
 import { signWhatsAppBody } from "./webhooks/verify.js";
@@ -57,6 +58,33 @@ afterAll(async () => {
 });
 
 describe("un cliente escribe por WhatsApp", () => {
+  it("un «Aprobar» a un precio viejo no aprueba el nuevo; repetido se anota una vez y «Ya pagó» cubre el abono pendiente", async () => {
+    const phone = "3003330001";
+    const o = await createOrder(prisma, { tenantId, customer: { fullName: "Rosa Paz", phone }, device: { type: "Licuadora", fault: "x" }, deposit: { amount: 20000, paid: false } });
+    await sendQuote(prisma, o.id, { laborCost: 50000, partsCost: 0 });
+    const old = await prisma.message.findFirstOrThrow({ where: { orderId: o.id, template: { startsWith: "quote" } }, orderBy: { createdAt: "desc" } });
+    await prisma.message.update({ where: { id: old.id }, data: { externalId: `wamid.${suffix}.old`, createdAt: new Date(Date.now() - 60_000) } });
+    await sendQuote(prisma, o.id, { laborCost: 90000, partsCost: 0 });
+    const latest = () => prisma.quote.findFirstOrThrow({ where: { orderId: o.id }, orderBy: { version: "desc" } });
+    await send(`57${phone}`, { ...text("Aprobar"), context: { id: `wamid.${suffix}.old` } });
+    expect((await latest()).status).toBe("SENT");
+
+    await send(`57${phone}`, text("Aprobar"));
+    await send(`57${phone}`, text("Aprobado"));
+    expect((await latest()).status).toBe("APPROVED");
+    expect(await prisma.orderEvent.count({ where: { orderId: o.id, type: "NOTE" } })).toBe(1);
+
+    await answerQuote(prisma, o.id, { kind: "APPROVE", paid: true });
+    expect(await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).toMatchObject({ depositAmount: null, finalPrice: 90000, payNow: true });
+    expect(await prisma.payment.findMany({ where: { orderId: o.id } })).toMatchObject([{ amount: 90000 }]);
+  });
+
+  it("solo una respuesta clara cuenta como aprobar o rechazar", () => {
+    for (const t of ["Aprobar", " aprobado, pago al recoger", "Apruebo 👍"]) expect(readQuoteAnswer(t), t).toBe("APPROVED");
+    for (const t of ["RECHAZAR", "no apruebo"]) expect(readQuoteAnswer(t), t).toBe("REJECTED");
+    for (const t of ["¿Aprobar?", "no lo quiero aprobar todavía", "aprobaron mi crédito?", "hola"]) expect(readQuoteAnswer(t), t).toBeNull();
+  });
+
   it("con un equipo en el taller: queda en su chat, pide ayuda y no se le contesta nada", async () => {
     const o = await order("3001110001");
     const before = await outgoing("+573001110001");
@@ -73,7 +101,7 @@ describe("un cliente escribe por WhatsApp", () => {
     ["Rechazar", text("Rechazar")],
     ["Rechazar", { type: "button", button: { text: "Rechazar", payload: "x" } }],
     ["Aprobar", { type: "interactive", interactive: { button_reply: { id: "x", title: "Aprobar" } } }],
-  ])("responder «%s» a la cotización no mueve el equipo ni manda nada: avisa para que alguien lo marque", async (said, message) => {
+  ])("responder «%s» a la cotización queda anotado y avisa, sin mover el equipo ni mandar nada", async (said, message) => {
     const phone = `30022200${String(++n).padStart(2, "0")}`;
     const o = await order(phone);
     await sendQuote(prisma, o.id, { laborCost: 80000, partsCost: 0 });
@@ -82,12 +110,24 @@ describe("un cliente escribe por WhatsApp", () => {
     expect(await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).toMatchObject({ status: "QUOTE_SENT", finalPrice: null });
     const c = await chat(`+57${phone}`);
     expect(c.messages.at(-1)!.body).toBe(said);
-    expect(c.escalationReason).toBe(`Respondió y falta marcar si acepta el precio de ${o.code}`);
+    const status = said === "Aprobar" ? "APPROVED" : "REJECTED";
+    expect(c.escalationReason).toBe(quoteAnswerReason(status, o.code));
+    expect((await prisma.quote.findFirstOrThrow({ where: { orderId: o.id } })).status).toBe(status);
+    const listed = async () => (await listConversations(prisma, tenantId)).find((x) => x.phone === `+57${phone}`)!;
+    expect((await listed()).quoteAnswer).toEqual({ status, orderId: o.id, code: o.code });
     expect(await outgoing(`+57${phone}`)).toBe(before);
     // Un recordatorio que venza mientras tanto queda retenido: no le llega.
     await prisma.reminder.updateMany({ where: { orderId: o.id }, data: { dueAt: new Date("2026-01-01T00:00:00Z") } });
     await dispatchDueReminders(prisma, new Date("2027-01-13T15:00:00Z"), { tenantId });
-    expect((await chat(`+57${phone}`)).messages.filter((m) => m.template === "quote_reminder").map((m) => m.status)).toEqual(["HELD"]);
+    // Ya respondió: no se le recuerda que responda.
+    expect((await chat(`+57${phone}`)).messages.filter((m) => m.template === "quote_reminder")).toEqual([]);
+    // Al pasar de etapa se quita el color y el chat deja de pedir ayuda por la cotización.
+    if (status === "APPROVED") {
+      await answerQuote(prisma, o.id, { kind: "APPROVE", paid: true });
+      expect(await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).toMatchObject({ status: "IN_REPAIR", finalPrice: 80000, payNow: true });
+      expect(await prisma.payment.findMany({ where: { orderId: o.id } })).toMatchObject([{ amount: 80000 }]);
+    } else await answerQuote(prisma, o.id, { kind: "REJECT" });
+    expect(await listed()).toMatchObject({ quoteAnswer: null, needsHelp: false });
   });
 
   it("un número desconocido (también de otro país o un fijo) aparece en Chats, sin respuesta", async () => {

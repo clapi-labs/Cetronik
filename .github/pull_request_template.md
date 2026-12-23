@@ -14,6 +14,6 @@
 
 ## Antes de unir
 
-- [ ] **CI completo** en verde
+- [ ] Los 4 trabajos del CI en verde
 - [ ] Si agrega una migración que borra datos: hay respaldo y el PR lleva la etiqueta `migracion-destructiva-ok`
 - [ ] Sin claves ni contraseñas reales en el código

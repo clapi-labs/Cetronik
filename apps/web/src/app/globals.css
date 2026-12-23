@@ -223,6 +223,8 @@ label.field { display: grid; grid-template-columns: minmax(0, 1fr); align-conten
 /* En pantallas muy angostas no caben los cinco nombres: se ve solo el del paso actual (los demás quedan para lectores de pantalla). */
 @media (max-width: 340px) {
   .sp-line li:not(.sp-current) .sp-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* La hora larga («22 de dic, 12:00 a. m.») no cabe al lado del nombre: pasa a la línea de abajo. */
+  .sp-row { flex-wrap: wrap; gap: 0 8px; }
 }
 .sp-done .sp-label { color: var(--ink-2); }
 .sp-current .sp-label { color: var(--brand); font-weight: 700; }
@@ -350,6 +352,13 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .crow.unread .l1 b { font-weight: 800; }
 .crow.unread .l2 .last { color: var(--ink); font-weight: 600; }
 .crow .ask { font-size: 0.7rem; font-weight: 700; color: var(--gold-ink); }
+/* Respondió la cotización: verde si aprobó, rojo si rechazó, hasta que el equipo avance. */
+.crow.q-approved, .crow.q-approved.help { background: var(--ok-soft); }
+.crow.q-rejected, .crow.q-rejected.help { background: var(--danger-soft); }
+.crow.q-approved::before, .crow.q-rejected::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--ok); }
+.crow.q-rejected::before { background: var(--danger); }
+.crow.q-approved .ask { color: var(--ok); }
+.crow.q-rejected .ask { color: var(--danger); }
 .crow .codes { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
 .mini { padding: 1px 6px; border-radius: 4px; font: 700 0.66rem/1.4 var(--mono); background: var(--label); color: #fff; }
 
@@ -364,6 +373,8 @@ dl.kv dd { margin: 0; overflow-wrap: anywhere; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border: 0; background: transparent; border-radius: 12px; color: var(--ink-2); cursor: pointer; }
 .iconbtn:hover { background: var(--sunken); }
 .banner { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--gold-soft); color: var(--gold-ink); font-size: 0.78rem; border-bottom: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.banner.q-approved { background: var(--ok-soft); color: var(--ok); }
+.banner.q-rejected { background: var(--danger-soft); color: var(--danger); }
 .msgs { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 12px; }
 .day { align-self: center; margin: 4px 0; padding: 3px 12px; border-radius: 8px; background: rgb(255 255 255 / 0.9); font-size: 0.7rem; font-weight: 500; color: var(--ink-2); box-shadow: 0 1px 1px rgb(0 0 0 / 0.06); }
 .day::first-letter { text-transform: uppercase; }

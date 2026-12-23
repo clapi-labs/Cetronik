@@ -86,6 +86,8 @@ export function OrderSteps({ o }: { o: OrderDetail }) {
   }
   function waiting(key: StepKey): string | null {
     if (key === "rev") return "Revisándolo para cotizar.";
+    if (key === "quo" && quote?.status === "APPROVED") return "Aprobó. Falta el pago.";
+    if (key === "quo" && quote?.status === "REJECTED") return "No aceptó. Falta devolverlo.";
     if (key === "quo") return `Esperando que el cliente apruebe.${next ? ` Próximo recordatorio: ${dateOnly(next.dueAt)}.` : ""}`;
     if (key === "rep") return "En el taller, reparándose.";
     if (key === "rdy") return `Esperando que lo recojan.${next ? ` Próximo aviso: ${dateOnly(next.dueAt)}.` : ""}`;

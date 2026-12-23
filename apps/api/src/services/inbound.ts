@@ -4,6 +4,8 @@ import type { WhatsAppInbound, WhatsAppStatus } from "../webhooks/routes.js";
 import type { WhatsAppMediaApi } from "../webhooks/whatsappMedia.js";
 import { recordMessage, type MessageKind } from "./conversations.js";
 import { cleanFileName, fetchPendingMedia } from "./messageMedia.js";
+import { quoteAnswerReason } from "./orders.js";
+import { noteQuoteAnswer, readQuoteAnswer } from "./quotes.js";
 
 /** Lo que dice el mensaje. Lo que no se puede mostrar queda dicho con palabras, para que nunca se pierda. */
 function contentOf(msg: WhatsAppInbound): { body: string; kind?: MessageKind } {
@@ -20,8 +22,8 @@ function contentOf(msg: WhatsAppInbound): { body: string; kind?: MessageKind } {
 
 /**
  * Un cliente escribió por WhatsApp. Decisión del negocio (2026-12-21): **el sistema no le contesta nada**. El mensaje se
- * guarda en Chats y lo atiende una persona. Tampoco cambia nada del equipo, ni siquiera si responde «Aprobar» o
- * «Rechazar» (rechazar le mandaría una plantilla): eso lo marca una persona en el equipo.
+ * guarda en Chats y lo atiende una persona. Si responde «Aprobar» o «Rechazar» queda anotado en la cotización y el chat
+ * se pinta de verde o rojo, pero el equipo no cambia de etapa: falta que alguien marque el pago o lo devuelva.
  * Mientras tanto el chat queda en manos de una persona, así que los recordatorios automáticos se retienen.
  *
  * El archivo (foto, audio…) se baja aparte, sin hacer esperar a Meta: devuelve esa tarea para quien quiera esperarla.
@@ -55,12 +57,16 @@ export async function receiveWhatsApp(
   const orders = await prisma.order.findMany({
     where: { tenantId, status: { notIn: ["DELIVERED", "RECYCLED"] }, OR: [{ customer: { phone } }, { deliveredByPhone: phone }] },
     select: { id: true, code: true, status: true },
-    take: 2,
   });
   const customer = await prisma.customer.findFirst({ where: { tenantId, phone }, orderBy: { createdAt: "desc" }, select: { id: true } });
-  const replyTo = msg.replyTo ? await prisma.message.findFirst({ where: { externalId: msg.replyTo, ...inChat }, select: { id: true } }) : null;
+  const replyTo = msg.replyTo ? await prisma.message.findFirst({ where: { externalId: msg.replyTo, ...inChat }, select: { id: true, orderId: true, createdAt: true } }) : null;
   // Con más de un equipo no se adivina de cuál habla.
-  const order = orders.length === 1 ? orders[0]! : null;
+  // Una respuesta a la cotización es del equipo que la espera: el del mensaje que citó o, si no citó, el único.
+  const content = contentOf(msg);
+  const answer = content.kind ? null : readQuoteAnswer(content.body);
+  const quoted = orders.filter((o) => o.status === "QUOTE_SENT" && (!replyTo?.orderId || o.id === replyTo.orderId));
+  const answered = answer && quoted.length === 1 ? quoted[0]! : null;
+  const order = answered ?? (orders.length === 1 ? orders[0]! : null);
   const reason =
     order?.status === "QUOTE_SENT"
       ? `Respondió y falta marcar si acepta el precio de ${order.code}`
@@ -69,19 +75,20 @@ export async function receiveWhatsApp(
         : "Escribió alguien que no tiene equipos registrados";
 
   const message = await prisma.$transaction(async (tx) => {
+    const noted = answered && answer ? await noteQuoteAnswer(tx, answered.id, answer, replyTo?.createdAt) : false;
     const saved = await recordMessage(tx, {
       tenantId,
       phone,
       customerId: customer?.id,
       role: "CUSTOMER",
-      ...contentOf(msg),
+      ...content,
       fileName: cleanFileName(msg.media?.name),
       mediaRef: msg.media?.id,
       externalId: msg.id,
       replyToId: replyTo?.id,
       orderId: order?.id,
       needsHelp: true,
-      escalationReason: reason,
+      escalationReason: noted ? quoteAnswerReason(answer!, answered!.code) : reason,
     });
     await tx.conversation.update({ where: { tenantId_phone: { tenantId, phone } }, data: { botPaused: true } });
     return saved;

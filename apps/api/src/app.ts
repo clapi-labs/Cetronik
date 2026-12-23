@@ -342,11 +342,11 @@ export async function buildApp(
     const { s, id } = await ownOrder(req);
     const b = z
       .discriminatedUnion("kind", [
-        z.object({ kind: z.literal("APPROVE"), payNow: z.boolean().optional() }).strict(),
+        z.object({ kind: z.literal("APPROVE"), payNow: z.boolean().optional(), paid: z.boolean().optional() }).strict(),
         z.object({ kind: z.literal("REJECT"), reason: z.string().trim().max(300).optional() }).strict(),
       ])
       .parse(req.body);
-    await answerQuote(prisma, id, b.kind === "APPROVE" ? { kind: "APPROVE", payNow: b.payNow } : { kind: "REJECT", reason: b.reason || undefined }, undefined, s.uid);
+    await answerQuote(prisma, id, b.kind === "APPROVE" ? { kind: "APPROVE", payNow: b.payNow, paid: b.paid } : { kind: "REJECT", reason: b.reason || undefined }, undefined, s.uid);
     return stageResult(id);
   });
 
@@ -488,7 +488,7 @@ export async function buildApp(
           // Solo el id de la primera foto (miniatura) y cuántas hay: nunca los bytes.
           attachments: { select: { id: true }, orderBy: { createdAt: "asc" }, take: 1 },
           _count: { select: { attachments: true } },
-          quotes: { select: { total: true }, orderBy: { version: "desc" }, take: 1 },
+          quotes: { select: { total: true, status: true }, orderBy: { version: "desc" }, take: 1 },
         },
       }),
     ]);
@@ -506,6 +506,8 @@ export async function buildApp(
       depositAmount: o.depositAmount,
       depositPaid: o.depositPaid,
       finalPrice: o.finalPrice,
+      /** Lo que respondió el cliente a la cotización y aún no se resuelve. */
+      quoteAnswer: o.status === "QUOTE_SENT" && (o.quotes[0]?.status === "APPROVED" || o.quotes[0]?.status === "REJECTED") ? o.quotes[0].status : null,
       /** Lo último que se cotizó, mientras el cliente no responda. */
       pendingPrice: o.status === "QUOTE_SENT" ? (o.quotes[0]?.total ?? null) : null,
       receivedAt: o.receivedAt,

@@ -68,7 +68,10 @@ function nowText(o: OrderSummary): string {
   const since = (iso: string) => daysLabel(daysSince(iso));
   switch (o.status) {
     case "RECEIVED": return `Revisándolo · llegó ${since(o.receivedAt)}`;
-    case "QUOTE_SENT": return "Esperando que el cliente acepte el precio";
+    case "QUOTE_SENT":
+      if (o.quoteAnswer === "APPROVED") return "Aprobó el precio · falta el pago";
+      if (o.quoteAnswer === "REJECTED") return "No aceptó el precio";
+      return "Esperando que el cliente acepte el precio";
     case "IN_REPAIR": return "En el taller, reparándose";
     case "READY": return `Listo, esperando que lo recojan${o.finishedAt ? ` · ${since(o.finishedAt)}` : ""}`;
     case "RETURN_READY": return `No se reparó · esperando que lo recojan${o.finishedAt ? ` · ${since(o.finishedAt)}` : ""}`;

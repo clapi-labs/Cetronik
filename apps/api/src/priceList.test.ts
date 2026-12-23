@@ -35,22 +35,22 @@ async function login(role: UserRole = "OWNER", tenantId?: string) {
 type Item = { id: string; device: string; service: string; price: number; depositPct: number | null };
 
 describe("lista de precios", () => {
-  it("la lista inicial es la del PDF de Cetronik", () => {
-    expect(DEFAULT_PRICE_LIST).toHaveLength(20);
+  it("la lista inicial es la del PDF de Cetronik, sin televisores", () => {
+    expect(DEFAULT_PRICE_LIST).toHaveLength(19);
     const fan = DEFAULT_PRICE_LIST.find((p) => p.device === "Ventilador" && p.service === "Mantenimiento y limpieza");
     expect(fan?.price).toBe(50_000);
     expect(DEFAULT_PRICE_LIST.find((p) => p.device === "Horno microondas")?.depositPct).toBe(50);
-    expect(DEFAULT_PRICE_LIST.find((p) => p.device === "Televisor")?.depositPct).toBe(100);
+    expect(DEFAULT_PRICE_LIST.some((p) => p.device === "Televisor")).toBe(false);
     // Sin repetidos: equipo + arreglo es único.
-    expect(new Set(DEFAULT_PRICE_LIST.map((p) => `${p.device}|${p.service}`)).size).toBe(20);
+    expect(new Set(DEFAULT_PRICE_LIST.map((p) => `${p.device}|${p.service}`)).size).toBe(19);
   });
 
   it("se carga una sola vez, aunque la pidan dos pantallas a la vez, y respeta si el dueño la vacía", async () => {
     const tid = await newTenant();
     const [a, b] = await Promise.all([listPriceItems(prisma, tid), listPriceItems(prisma, tid)]);
-    expect(a).toHaveLength(20);
-    expect(b).toHaveLength(20);
-    expect(await prisma.priceItem.count({ where: { tenantId: tid } })).toBe(20);
+    expect(a).toHaveLength(19);
+    expect(b).toHaveLength(19);
+    expect(await prisma.priceItem.count({ where: { tenantId: tid } })).toBe(19);
     expect(a.map((i) => i.service).slice(0, 2)).toEqual(["Arreglo pequeño de pedestal", "Arreglo grande de pedestal"]);
     await prisma.priceItem.deleteMany({ where: { tenantId: tid } });
     expect(await listPriceItems(prisma, tid)).toHaveLength(0);
@@ -82,11 +82,11 @@ describe("lista de precios", () => {
     expect((await app.inject({ method: "GET", url: "/price-list" })).statusCode).toBe(401);
     const owner = await login("OWNER");
     const list = (await owner.call("GET", "/price-list")).json<Item[]>();
-    expect(list).toHaveLength(20);
+    expect(list).toHaveLength(19);
 
     for (const role of ["OPERATOR", "VIEWER"] as const) {
       const other = await login(role, owner.tenantId);
-      expect((await other.call("GET", "/price-list")).json<Item[]>()).toHaveLength(20);
+      expect((await other.call("GET", "/price-list")).json<Item[]>()).toHaveLength(19);
       const denied = await other.call("PATCH", `/price-list/${list[0]!.id}`, { price: 1 });
       expect(denied.statusCode, role).toBe(403);
       expect((await other.call("POST", "/price-list", { device: "X", service: "Y", price: 1 })).statusCode, role).toBe(403);

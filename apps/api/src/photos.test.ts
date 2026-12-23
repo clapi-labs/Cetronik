@@ -50,6 +50,16 @@ describe("detectImage: formato por los bytes", () => {
 });
 
 describe("servicio de fotos", () => {
+  it("las fotos viejas que llegaron por Telegram se siguen listando y abriendo, y cuentan para el tope", async () => {
+    const t = await tenant("telegram");
+    const o = await t.mk();
+    const data = png();
+    const old = await prisma.attachment.create({ data: { orderId: o.id, mimeType: "image/png", sizeBytes: data.length, sha256: "vieja", data, source: "TELEGRAM" } });
+    expect(await listPhotos(prisma, t.id, o.id)).toMatchObject([{ id: old.id, source: "TELEGRAM" }]);
+    expect(Buffer.from((await getPhoto(prisma, t.id, old.id)).data).equals(data)).toBe(true);
+    expect((await addPhoto(prisma, t.id, o.id, { bytes: png(), source: "PORTAL" })).total).toBe(2);
+  });
+
   it("guarda los bytes tal cual y los devuelve idénticos", async () => {
     const t = await tenant("bytes");
     const o = await t.mk();

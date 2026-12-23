@@ -17,6 +17,7 @@ export interface OrderSummary {
   finalPrice: number | null;
   /** El precio que se le dio al cliente y falta que acepte (solo con la cotización enviada). */
   pendingPrice: number | null;
+  quoteAnswer: "APPROVED" | "REJECTED" | null;
   receivedAt: string;
   finishedAt: string | null;
   /** Día límite "AAAA-MM-DD" en que el cliente necesita el equipo. */
@@ -118,6 +119,8 @@ export interface ConversationItem {
   /** Mensajes del cliente sin leer. */
   unread: number;
   orderCodes: string[];
+  /** Respondió una cotización y el equipo aún no avanza. */
+  quoteAnswer: { status: "APPROVED" | "REJECTED"; orderId: string; code: string } | null;
 }
 
 export interface ChatMessage {

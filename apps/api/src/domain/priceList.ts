@@ -2,8 +2,8 @@
  * Lista de precios con la que empieza el negocio: la de Cetronik (PDF de diciembre de 2026). Se carga la primera vez
  * que el negocio abre su lista; después solo la cambia el dueño desde el portal (Lista de precios).
  *
- * `depositPct`: abono que se pide antes de arreglarlo. El microondas pide la mitad; la revisión del televisor se paga
- * por adelantado (100 %).
+ * `depositPct`: abono que se pide antes de arreglarlo. El microondas pide la mitad. Ya no se reciben televisores (estaban
+ * en el PDF).
  */
 export type PriceSeed = { device: string; service: string; price: number; depositPct: number | null };
 
@@ -26,6 +26,5 @@ export const DEFAULT_PRICE_LIST: readonly PriceSeed[] = [
   { device: "Cafetera", service: "Reparación y mantenimiento", price: 40000, depositPct: null },
   { device: "Cafetera", service: "Cambio de resistencia", price: 80000, depositPct: null },
   { device: "Secador o plancha de pelo", service: "Reparación", price: 40000, depositPct: null },
-  { device: "Televisor", service: "Revisión", price: 30000, depositPct: 100 },
   { device: "Otros", service: "Mano de obra (corte y anexo de cables)", price: 20000, depositPct: null },
 ];
