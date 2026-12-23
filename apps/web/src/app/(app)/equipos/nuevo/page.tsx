@@ -122,7 +122,7 @@ export default function NuevoEquipoPage() {
   const services = (priceList ?? []).filter((p) => p.device === device);
   const work = services.filter((p) => chosen.includes(p.id));
   const listPrice = work.reduce((sum, p) => sum + p.price, 0);
-  /** Abono que piden los arreglos elegidos (el microondas, la mitad; la revisión del televisor, todo). */
+  /** Abono que piden los arreglos elegidos (el microondas, la mitad). */
   const listDeposit = work.reduce((sum, p) => sum + (p.depositPct ? Math.round((p.price * p.depositPct) / 100) : 0), 0);
 
   const locked = busy || !!created;

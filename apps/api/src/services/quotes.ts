@@ -1,10 +1,10 @@
-import type { Order, PrismaClient, Quote } from "@prisma/client";
+import type { Order, Prisma, PrismaClient, Quote } from "@prisma/client";
 import { isAwaitingQuoteAnswer } from "../domain/orderStatus.js";
 import { quoteMessage } from "../messages/templates.js";
 import { NotFoundError } from "../errors.js";
 import { normalizePhone } from "../domain/phone.js";
 import { queueCustomerNotice, recordMessage } from "./conversations.js";
-import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders } from "./orders.js";
+import { DomainError, lockOrder, scheduleQuoteReminders, transition, cancelReminders, withdrawReminderNotices } from "./orders.js";
 
 export interface SendQuoteInput {
   laborCost: number;
@@ -67,9 +67,10 @@ export async function sendQuote(prisma: PrismaClient, orderId: string, input: Se
 }
 
 export type QuoteAnswer =
-  | { kind: "APPROVE"; payNow?: boolean }
+  /** `paid`: la reparación ya quedó pagada, así que se registra el pago y al entregar no hay saldo. */
+  | { kind: "APPROVE"; payNow?: boolean; paid?: boolean }
   | { kind: "REJECT"; reason?: string }
-  /** El cliente quiere hablar del precio: no se negocia por el bot, se avisa al portal para que Daniel intervenga. */
+  /** El cliente quiere hablar del precio: el sistema no negocia, se avisa al portal para que Daniel intervenga. */
   | { kind: "WANTS_TO_TALK"; message: string };
 
 /**
@@ -83,6 +84,51 @@ export interface QuoteAnswerGuard {
   quoteId: string;
   fromPhone: string;
   tenantId: string;
+}
+
+/** Deja el precio completo como cobrado. Un abono que seguía pendiente queda cubierto por este pago. */
+async function registerFullPayment(tx: Prisma.TransactionClient, orderId: string, total: number) {
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
+  const paid = (await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } }))._sum.amount ?? 0;
+  if (order.depositAmount !== null && !order.depositPaid) {
+    await tx.order.update({ where: { id: orderId }, data: { depositAmount: null, depositPaidAt: null } });
+  }
+  if (total > paid) await tx.payment.create({ data: { orderId, kind: "DEPOSIT", amount: total - paid } });
+}
+
+/** Lo que el cliente escribe para aprobar o rechazar. Una pregunta («¿aprobar?») no cuenta. */
+export function readQuoteAnswer(text: string): "APPROVED" | "REJECTED" | null {
+  const plain = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/^[^a-z]+/, "");
+  if (plain.includes("?")) return null;
+  if (/^(aprobar|aprobado|aprobada|apruebo)\b/.test(plain)) return "APPROVED";
+  if (/^(rechazar|rechazado|rechazada|rechazo|no apruebo)\b/.test(plain)) return "REJECTED";
+  return null;
+}
+
+/**
+ * El cliente respondió por WhatsApp. Solo queda anotado en la cotización: el equipo no avanza ni se le manda nada, porque
+ * falta que una persona le escriba y marque el pago (o lo devuelva). Se dejan de enviar los recordatorios de respuesta.
+ * `seenAt`: cuándo salió el mensaje al que contestó; si es anterior a la cotización vigente, no la aprueba.
+ */
+export async function noteQuoteAnswer(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  answer: "APPROVED" | "REJECTED",
+  seenAt?: Date,
+): Promise<boolean> {
+  await lockOrder(tx, orderId);
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
+  if (!isAwaitingQuoteAnswer(order.status)) return false;
+  const quote = await tx.quote.findFirst({ where: { orderId }, orderBy: { version: "desc" } });
+  if (!quote || (seenAt && seenAt < quote.sentAt)) return false;
+  if (quote.status !== answer) {
+    await tx.quote.update({ where: { id: quote.id }, data: { status: answer, answeredAt: new Date() } });
+    const said = answer === "APPROVED" ? "aprobó" : "rechazó";
+    await tx.orderEvent.create({ data: { orderId, type: "NOTE", note: `El cliente ${said} por WhatsApp la cotización v${quote.version}` } });
+  }
+  await cancelReminders(tx, orderId, ["QUOTE_DAILY"]);
+  await withdrawReminderNotices(tx, orderId, ["QUOTE_DAILY"]);
+  return true;
 }
 
 /** La respuesta no corresponde a la cotización vigente o a la persona correcta: se ignora y se avisa al portal. */
@@ -122,7 +168,8 @@ export async function answerQuote(
 
     if (answer.kind === "APPROVE") {
       await tx.quote.update({ where: { id: quote.id }, data: { status: "APPROVED", answeredAt } });
-      await tx.order.update({ where: { id: orderId }, data: { finalPrice: quote.total, payNow: answer.payNow ?? null } });
+      await tx.order.update({ where: { id: orderId }, data: { finalPrice: quote.total, payNow: answer.paid ? true : (answer.payNow ?? null) } });
+      if (answer.paid) await registerFullPayment(tx, orderId, quote.total);
       return transition(tx, orderId, "IN_REPAIR", { note: `Cotización v${quote.version} aprobada`, actorId });
     }
     if (answer.kind === "REJECT") {
@@ -134,7 +181,7 @@ export async function answerQuote(
         actorId,
       });
     }
-    // El bot no regatea: la cotización sigue vigente, el chat pasa a Daniel y el portal lo avisa.
+    // El sistema no regatea: la cotización sigue vigente, el chat pasa a Daniel y el portal lo avisa.
     const customer = await tx.customer.findUniqueOrThrow({ where: { id: order.customerId } });
     await recordMessage(tx, {
       tenantId: order.tenantId,

@@ -151,6 +151,8 @@ export interface ConversationListItem {
   escalationReason: string | null;
   unread: number;
   orderCodes: string[];
+  /** Respondió una cotización y el equipo aún no avanza: pinta el chat de verde o rojo. */
+  quoteAnswer: { status: "APPROVED" | "REJECTED"; orderId: string; code: string } | null;
 }
 
 const RECENT_CHATS = 300;
@@ -175,6 +177,20 @@ export async function listConversations(prisma: PrismaClient, tenantId: string, 
   const visible: Prisma.ConversationWhereInput = { tenantId, NOT: { phone: { startsWith: "anon:" } } };
   const include = { customer: { select: { fullName: true } } };
   const also: Prisma.ConversationWhereInput[] = [{ needsHelp: true }, { unread: { gt: 0 } }];
+  // Los que tienen una cotización respondida y sin resolver.
+  const waiting = await prisma.order.findMany({
+    where: { tenantId, status: "QUOTE_SENT" },
+    select: { id: true, code: true, deliveredByPhone: true, customer: { select: { phone: true } }, quotes: { orderBy: { version: "desc" }, take: 1, select: { status: true, answeredAt: true } } },
+  });
+  const answers = new Map<string, NonNullable<ConversationListItem["quoteAnswer"]>>();
+  const answeredAt = (o: (typeof waiting)[number]) => o.quotes[0]?.answeredAt?.getTime() ?? 0;
+  // Con varios equipos manda la respuesta más reciente.
+  for (const o of [...waiting].sort((a, b) => answeredAt(a) - answeredAt(b))) {
+    const status = o.quotes[0]?.status;
+    if (status !== "APPROVED" && status !== "REJECTED") continue;
+    for (const phone of [o.customer.phone, o.deliveredByPhone]) if (phone) answers.set(phone, { status, orderId: o.id, code: o.code });
+  }
+  if (answers.size) also.push({ phone: { in: [...answers.keys()] } });
   if (find.tel) also.push({ phone: find.tel });
   if (find.id) also.push({ id: find.id });
   const q = plain(find.q?.trim() ?? "");
@@ -218,6 +234,7 @@ export async function listConversations(prisma: PrismaClient, tenantId: string, 
       botPaused: c.botPaused,
       escalationReason: c.escalationReason,
       unread: c.unread,
+      quoteAnswer: answers.get(c.phone) ?? null,
       orderCodes: owners.flatMap((p) => p.orders).sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()).map((o) => o.code),
     };
   });

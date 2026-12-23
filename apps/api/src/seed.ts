@@ -71,7 +71,7 @@ async function demoData(tenantId: string) {
   const devices = [
     ["Lavadora", "Samsung", "No centrifuga"],
     ["Nevera", "LG", "No enfría"],
-    ["Televisor", "Sony", "No enciende"],
+    ["Ventilador", "Samurai", "No enciende"],
     ["Licuadora", "Oster", "El motor se recalienta"],
     ["Microondas", "Haceb", "No calienta"],
     ["Lavadora", "Whirlpool", "No desagua"],

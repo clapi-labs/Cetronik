@@ -205,7 +205,7 @@ describe("flujo D: sobrecosto durante la reparación", () => {
 });
 
 describe("flujo E: el cliente quiere negociar", () => {
-  it("el bot no regatea: la orden sigue en cotización, el chat pide ayuda y los recordatorios se mantienen", async () => {
+  it("el sistema no regatea: la orden sigue en cotización, el chat pide ayuda y los recordatorios se mantienen", async () => {
     const t = await tenant("e");
     const o = await createOrder(prisma, { tenantId: t, customer: ana, device: dev() });
     await sendQuote(prisma, o.id, { laborCost: 150000, partsCost: 100000 });

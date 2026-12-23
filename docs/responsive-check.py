@@ -30,6 +30,13 @@ DEVICES = [
     ("celular-horizontal", 844, 390, True),  # celular acostado
 ]
 
+# ONLY_DEVICES=fold-280,se-320 revisa solo esos (para repartir la revisión en varios procesos). Sin ella, los 12.
+if os.environ.get("ONLY_DEVICES"):
+    only = os.environ["ONLY_DEVICES"].split(",")
+    unknown = set(only) - {d[0] for d in DEVICES}
+    assert not unknown, f"tamaños desconocidos: {unknown}"
+    DEVICES = [d for d in DEVICES if d[0] in only]
+
 # Script que se ejecuta en la página: busca desbordes y elementos que se salen de la pantalla.
 CHECK = """
 () => {
@@ -85,6 +92,10 @@ CHECK = """
 }
 """
 
+# Las fechas cambian de ancho con la hora en que corre la prueba («5:07 p. m.» o «12:00 a. m.»): se pone siempre la más
+# larga posible, para que el resultado no dependa del reloj.
+WIDEST_DATE = """() => { for (const el of document.querySelectorAll('.sp-when')) el.textContent = '22 de sept, 12:00 a. m.'; }"""
+
 
 def login(page):
     page.goto(f"{BASE}/login")
@@ -114,6 +125,7 @@ with sync_playwright() as p:
 
         def check(label, shot=True, full=False):
             page.wait_for_timeout(350)
+            page.evaluate(WIDEST_DATE)
             dev[label] = page.evaluate(CHECK)
             if shot:
                 if full:  # la pantalla se desplaza por dentro: para verla entera se estira un momento
@@ -166,13 +178,13 @@ with sync_playwright() as p:
         page.goto(f"{BASE}/")
         page.wait_for_selector(".order")
         orders = page.evaluate("fetch('/api/orders').then(r => r.json()).then(l => l.map(o => [o.id, o.status]))")
-        steps = {"RECEIVED": "Dar el precio", "QUOTE_SENT": "Sí aceptó", "IN_REPAIR": "Ya está reparado", "READY": "Entregar al cliente"}
+        steps = {"RECEIVED": "Dar el precio", "QUOTE_SENT": "Ya pagó", "IN_REPAIR": "Ya está reparado", "READY": "Entregar al cliente"}
         for status, button in steps.items():
             order_id = next((i for i, st in orders if st == status), None)
             assert order_id, f"la demostración no tiene un equipo en {status}"
             page.goto(f"{BASE}/equipos/{order_id}")
             page.wait_for_selector(".next-step")
-            more = page.locator(".step-more")
+            more = page.locator("button.step-more")
             if more.count():
                 more.click()
                 check(f"3e-etapa-{status.lower()}")

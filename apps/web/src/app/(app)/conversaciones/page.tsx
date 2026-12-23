@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { ArrowLeft, BellOff, BellRing, Check, EllipsisVertical, MailOpen, MessagesSquare, Phone, Search, TriangleAlert } from "lucide-react";
 import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
@@ -268,7 +269,7 @@ function Chats() {
               </div>
             )}
             {visible.map((c) => (
-              <button key={c.id} className={`crow${c.id === selectedId ? " sel" : ""}${c.needsHelp ? " help" : ""}${c.unread ? " unread" : ""}`} onClick={() => open(c.id)}>
+              <button key={c.id} className={`crow${c.id === selectedId ? " sel" : ""}${c.needsHelp ? " help" : ""}${c.unread ? " unread" : ""}${c.quoteAnswer ? ` q-${c.quoteAnswer.status.toLowerCase()}` : ""}`} onClick={() => open(c.id)}>
                 <span className="avatar">{initials(nameOf(c)) || "#"}</span>
                 <span className="txt">
                   <span className="l1">
@@ -283,8 +284,9 @@ function Chats() {
                     </span>
                     {c.unread > 0 && <span className="count" aria-label={`${c.unread} sin leer`}>{c.unread}</span>}
                   </span>
-                  {(c.needsHelp || c.orderCodes.length > 0) && (
+                  {(c.needsHelp || c.quoteAnswer || c.orderCodes.length > 0) && (
                     <span className="codes">
+                      {c.quoteAnswer && <span className="ask">{c.quoteAnswer.status === "APPROVED" ? "Aprobó" : "Rechazó"}</span>}
                       {c.needsHelp && <span className="ask">Por responder</span>}
                       {c.orderCodes.slice(0, 3).map((code) => (
                         <span key={code} className="mini">{code}</span>
@@ -319,7 +321,16 @@ function Chats() {
                 <button className="iconbtn" onClick={() => setChatMenu(true)} aria-label="Opciones del chat"><EllipsisVertical size={20} /></button>
               </header>
 
-              {(selected.needsHelp || selected.botPaused) && (
+              {selected.quoteAnswer && (
+                <div className={`banner q-${selected.quoteAnswer.status.toLowerCase()}`} role="status">
+                  <span style={{ flex: 1 }}>
+                    <b>{selected.quoteAnswer.status === "APPROVED" ? "Aprobó" : "Rechazó"} la cotización de {selected.quoteAnswer.code}.</b>{" "}
+                    {selected.quoteAnswer.status === "APPROVED" ? "Falta el pago." : "Falta responderle."}
+                  </span>
+                  <Link className="btn small ghost" href={`/equipos/${selected.quoteAnswer.orderId}`}>Ver equipo</Link>
+                </div>
+              )}
+              {!selected.quoteAnswer && (selected.needsHelp || selected.botPaused) && (
                 <div className="banner">
                   {selected.needsHelp ? <TriangleAlert size={14} /> : <BellOff size={14} />}
                   <span style={{ flex: 1 }}>{selected.needsHelp ? selected.escalationReason ?? "Está esperando respuesta" : "Recordatorios automáticos en pausa para este cliente."}</span>

@@ -90,7 +90,7 @@ describe("cotización y cliente que quiere negociar", () => {
     expect(await prisma.reminder.count({ where: { orderId: o.id, kind: "QUOTE_DAILY", cancelledAt: null } })).toBe(5);
 
     const waiting = await answerQuote(prisma, o.id, { kind: "WANTS_TO_TALK", message: "Me parece muy caro" });
-    expect(waiting.status).toBe("QUOTE_SENT"); // el bot no regatea: la orden sigue en cotización
+    expect(waiting.status).toBe("QUOTE_SENT"); // el sistema no regatea: la orden sigue en cotización
     const chat = await prisma.conversation.findFirstOrThrow({ where: { tenantId, phone: "+573001234567" } });
     expect(chat.needsHelp).toBe(true);
     expect(chat.botPaused).toBe(true);
@@ -166,7 +166,8 @@ describe("cierre del equipo", () => {
     const o = await createOrder(prisma, { tenantId, customer, device });
     await expect(changeStatus(prisma, o.id, "DELIVERED")).rejects.toThrow(DomainError);
     await changeStatus(prisma, o.id, "RETURN_READY");
-    const events = await prisma.orderEvent.findMany({ where: { orderId: o.id } });
+    // Con orden explícito: sin él Postgres puede devolver las filas en cualquier orden y la prueba falla a ratos.
+    const events = await prisma.orderEvent.findMany({ where: { orderId: o.id }, orderBy: [{ at: "asc" }, { id: "asc" }] });
     expect(events.map((e) => e.type)).toEqual(["CREATED", "STATUS_CHANGE"]);
   });
 
