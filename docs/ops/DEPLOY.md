@@ -74,6 +74,8 @@ docker compose -p cetronik-pruebas -f docker-compose.prod.yml --env-file .env.pr
 
 `.env.pruebas` lleva **otras** contraseñas, otro `SESSION_SECRET`, otro dominio (`pruebas.tu-dominio.co`) y, cuando haya WhatsApp, otro número de prueba (nunca el real). En el mismo servidor, publica los puertos en otro lado o usa otro servidor; nunca reutilices la base ni los tokens reales.
 
+> **Despliegue continuo:** una vez configurado (`docs/ops/CD.md`), cada commit de `main` con CI verde se despliega solo; lo de abajo es el procedimiento manual (primer despliegue y emergencias).
+
 ## Actualizar (sin perder datos)
 
 ```bash

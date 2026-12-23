@@ -1,0 +1,122 @@
+name: CD
+
+# Despliega a producción cada commit de main cuyo CI terminó bien. Si el CI falla, no se despliega nada.
+#   CI (ci.yml) pasa en main  →  se construyen las 3 imágenes (api, migrate, web)  →  se publican en GHCR con la etiqueta
+#   del commit  →  el servidor las baja, respalda la base, migra, arranca y comprueba la salud (con vuelta atrás si falla).
+# Guía y configuración del servidor: docs/ops/CD.md
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Redespliegue manual de un commit (p. ej. volver a una versión anterior). Pasa por las mismas puertas del servidor.
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit de main a desplegar (7 a 40 caracteres hexadecimales)"
+        required: true
+
+# Un despliegue a la vez y en orden: nunca se cancela uno a medias.
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/clapi-labs
+  # El commit que pasó el CI (o el que se pidió a mano). No es github.sha: en workflow_run ese apunta al último de main.
+  SHA: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+
+jobs:
+  images:
+    name: Construir y publicar imágenes
+    # Solo después de un CI verde de un push a main (no del cron semanal ni de pull requests).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - name: Etiqueta de la imagen (primeros 7 del commit)
+        id: tag
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::SHA inválido"; exit 1; }
+          echo "tag=${SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SHA }}
+      - name: Un despliegue manual solo puede ser de un commit que ya está en main
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$SHA" origin/main || { echo "::error::El commit no pertenece a main"; exit 1; }
+      - name: Entrar a GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Construir y publicar api, migrate y web
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          labels=(--label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" --label "org.opencontainers.image.revision=${SHA}")
+          # Cada imagen enlazada al repositorio con su etiqueta: así el GITHUB_TOKEN del despliegue puede bajarla.
+          for target in api migrate; do
+            docker build -f apps/api/Dockerfile --target "$target" "${labels[@]}" -t "${REGISTRY}/cetronik-${target}:${TAG}" .
+          done
+          docker build -f apps/web/Dockerfile --build-arg API_URL=http://api:4010 "${labels[@]}" -t "${REGISTRY}/cetronik-web:${TAG}" .
+          for name in api migrate web; do docker push "${REGISTRY}/cetronik-${name}:${TAG}"; done
+
+  deploy:
+    name: Desplegar en el servidor
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Secretos del repositorio: DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS (docs/ops/CD.md).
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ env.SHA }}
+      - name: Preparar SSH con la huella del servidor fijada
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+      - name: Enviar compose, Caddyfile y scripts al servidor
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          # La llave del servidor solo ejecuta cetronik-deploy (ver docs/ops/CD.md); aquí solo se envían archivos de configuración.
+          tar -czf - docker-compose.prod.yml deploy/Caddyfile scripts/ops docs/ops/db-roles.sql \
+            | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "deploy@${DEPLOY_HOST}" sync
+      - name: Desplegar (respaldo, migración, arranque, comprobación de salud y vuelta atrás)
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          TAG: ${{ needs.images.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # El token para bajar las imágenes viaja por la entrada estándar (no queda en el servidor ni en la línea de comandos).
+          printf '%s\n' "$GH_TOKEN" | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "deploy@${DEPLOY_HOST}" "deploy ${TAG}"
+      - name: Comprobar desde fuera que el sitio responde
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          for _ in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://${DEPLOY_HOST}/login" || true)
+            [ "$code" = "200" ] && { echo "https://${DEPLOY_HOST}/login responde 200"; exit 0; }
+            sleep 6
+          done
+          echo "::error::El sitio no respondió 200 tras desplegar (último código: ${code})"; exit 1

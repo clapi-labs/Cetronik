@@ -1,20 +1,22 @@
 name: CI
 
-# Revisa todo pull request hacia dev o main y cada push a esas ramas.
+# El CI es la puerta hacia main: revisa todo pull request que apunta a main y cada push a main
+# (el push a main es lo que, si pasa, dispara el despliegue: .github/workflows/cd.yml).
 # También corre cada lunes: así las vulnerabilidades nuevas en dependencias se detectan aunque nadie toque el código.
 on:
   pull_request:
-    branches: [dev, main]
+    branches: [main]
   push:
-    branches: [dev, main]
+    branches: [main]
   schedule:
     - cron: "0 12 * * 1"
   workflow_dispatch:
 
-# Un push nuevo a la misma rama cancela la revisión anterior que sigue corriendo.
+# Un push nuevo a la misma rama cancela la revisión anterior que sigue corriendo (salvo en main:
+# cada commit de main termina su CI, porque de ese resultado depende que se despliegue).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Mínimo privilegio: ningún trabajo puede escribir en el repositorio.
 permissions:
