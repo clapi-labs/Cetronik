@@ -9,6 +9,8 @@ import { Watchdog } from "./services/watchdog.js";
 import { receiveWhatsApp, receiveWhatsAppStatus } from "./services/inbound.js";
 import { fetchPendingMedia } from "./services/messageMedia.js";
 import { createWhatsAppMediaApi } from "./webhooks/whatsappMedia.js";
+import { createWhatsAppSendApi } from "./webhooks/whatsappSend.js";
+import { dispatchOutbound } from "./services/outbound.js";
 
 const config = loadConfig();
 const prisma = new PrismaClient();
@@ -37,6 +39,19 @@ const mediaTimer = whatsappMedia
   ? setInterval(() => void fetchPendingMedia(prisma, whatsappMedia, { log: (m) => app.log.warn(m) }).catch((e: unknown) => app.log.error(e)), 60_000)
   : null;
 
+// Mensajes en cola (avisos y chat): salen cada 2 segundos. Sin token no se envía nada (p. ej. en localhost).
+const whatsappSend = mediaToken ? createWhatsAppSendApi(mediaToken) : null;
+let sending = false;
+const sendTimer = whatsappSend
+  ? setInterval(() => {
+      if (sending) return;
+      sending = true;
+      void dispatchOutbound(prisma, whatsappSend, new Date(), { log: (m) => app.log.warn(m) })
+        .catch((e: unknown) => app.log.error(e))
+        .finally(() => (sending = false));
+    }, 2_000)
+  : null;
+
 // Vigilante: cada minuto comprueba la base; si cae o vuelve, queda en los logs como error.
 const watchdog = new Watchdog(prisma, (message) => {
   app.log.error(message);
@@ -57,6 +72,7 @@ const shutdown = async () => {
   clearInterval(watchdogTimer);
   clearInterval(remindersTimer);
   if (mediaTimer) clearInterval(mediaTimer);
+  if (sendTimer) clearInterval(sendTimer);
   await app.close();
   await prisma.$disconnect();
   process.exit(0);
