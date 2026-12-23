@@ -3,6 +3,8 @@
 Documento para quien continúe el trabajo (persona o agente). Dice **qué quedó hecho, qué se verificó, qué no, y qué hay que hacer**.
 Léelo completo antes de tocar nada. La guía de operación del CD está en `docs/ops/CD.md`; el despliegue manual, en `docs/ops/DEPLOY.md`.
 
+> **Este repositorio es (o será) público.** Por eso aquí no van la IP, los identificadores de Meta (app, cuenta, número) ni teléfonos. Quien continúe los pide a la dueña de la cuenta por un canal privado; el *Phone number ID* y los demás salen también del panel de Meta (*WhatsApp → API Setup*).
+
 ## 0. Resumen en cinco líneas
 
 1. **Producción existe y funciona** en https://cetronik.clapi.solutions (Hetzner CX23, Docker Compose + Caddy). Corre una versión **vieja** (`e2c0e42`, 11 de diciembre), sin datos reales.
@@ -15,7 +17,7 @@ Léelo completo antes de tocar nada. La guía de operación del CD está en `doc
 
 | Pieza | Estado | Verificado |
 |---|---|---|
-| Servidor Hetzner (proyecto `cetronik`, IP fija `94.130.148.9`) | Funcionando, 4 contenedores sanos | Sí |
+| Servidor Hetzner (proyecto Hetzner `cetronik`, IP fija; se obtiene con `dig +short cetronik.clapi.solutions`) | Funcionando, 4 contenedores sanos | Sí |
 | HTTPS (Caddy, dominio `cetronik.clapi.solutions`) | Funcionando | Sí |
 | CI solo hacia `main` (`ci.yml`) | Escrito | `actionlint` local; **no corrió en GitHub** |
 | CD (`cd.yml`) | Escrito | `actionlint` local; **nunca corrió** |
@@ -69,7 +71,7 @@ Decisiones que **no hay que deshacer** sin hablarlo:
 Acceso: usuario `felipe` (llave de quien lo recibió; grupo `docker`, sin `sudo`). Alias sugerido en `~/.ssh/config`:
 ```
 Host cetronik-prod
-    HostName 94.130.148.9
+    HostName cetronik.clapi.solutions
     User felipe
     IdentityFile ~/.ssh/cetronik_prod
 ```
@@ -86,7 +88,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://cetronik.clapi.solutions/login 
 
 ## 5. WhatsApp: qué existe y qué falta
 
-Existe (todo en la **cuenta de pruebas** de Meta, app *Cetronik*, ID `3389604284561270`, en modo desarrollo):
+Existe (todo en la **cuenta de pruebas** de Meta, app *Cetronik* del portafolio *Clapi Labs*, en modo desarrollo):
 - Webhook `https://cetronik.clapi.solutions/webhooks/whatsapp` verificado; la cuenta de pruebas está suscrita.
 - Variables ya cargadas en el servidor: `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`. `Tenant.whatsappNumberId` está asignado.
 - 11 plantillas `cetronik_*` **aprobadas** (UTILITY, idioma `es`): `recepcion`, `cotizacion`, `cotizacion_actualizada`, `recordatorio_cotizacion`, `devolucion_rechazada`, `devolucion_sin_reparacion`, `listo_para_recoger`, `listo_con_saldo`, `entrega`, `recogida_30_dias`, `ultimo_aviso_60_dias`. Las variables van en orden: `{{1}}` nombre, `{{2}}` equipo, `{{3}}` código y `{{4}}` monto o motivo donde aplica. Las de cotización tienen botones *Aprobar* y *Rechazar*. Los textos salen de `apps/api/src/messages/templates.ts`.
@@ -97,9 +99,9 @@ Falta (código):
 2. **Pasar las dos variables nuevas** al servicio `api` en `docker-compose.prod.yml` (`WHATSAPP_PHONE_NUMBER_ID`; `WHATSAPP_ACCESS_TOKEN` ya se pasa).
 3. Respetar la **ventana de 24 h**: fuera de ella solo se pueden enviar plantillas aprobadas.
 
-Cómo probar: el número de pruebas solo envía a los destinatarios de su lista (hoy: `+57 324 2706491`; agregar otros en el panel de Meta, *WhatsApp → API Setup*). La API de Graph acepta `POST /{PHONE_NUMBER_ID}/messages` con `type: "template"`.
+Cómo probar: el número de pruebas solo envía a los destinatarios de su lista (hoy: un solo celular de pruebas; agregar otros en el panel de Meta, *WhatsApp → API Setup*). La API de Graph acepta `POST /{PHONE_NUMBER_ID}/messages` con `type: "template"`.
 
-**Antes de producción real** hace falta un **número propio del negocio** (decisión pendiente, P-50/P-52 en `docs/PREGUNTAS.md`), y entonces **recrear las 11 plantillas en esa cuenta** y publicar la app. El número `+57 315 9192470` («Express Cali») es de otro proyecto (Dispatch): **no se toca**.
+**Antes de producción real** hace falta un **número propio del negocio** (decisión pendiente, P-50/P-52 en `docs/PREGUNTAS.md`), y entonces **recrear las 11 plantillas en esa cuenta** y publicar la app. El número real que ya existe en el portafolio («Express Cali») es de otro proyecto (Dispatch): **no se toca**.
 
 ## 6. Lo que NO debes hacer
 
