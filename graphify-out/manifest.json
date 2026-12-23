@@ -54,10 +54,10 @@
     "semantic_hash": "036feef3aae82c752ffe20b08cabb3c1"
   },
   "README.md": {
-    "mtime": 1797903192.6772192,
-    "seen": 1797903408.1801376,
-    "ast_hash": "4674bf090dcc016ae62459a5057c6142",
-    "semantic_hash": "4674bf090dcc016ae62459a5057c6142"
+    "mtime": 1798053567.4052365,
+    "seen": 1798053612.6599383,
+    "ast_hash": "6f94c42958ed82435b5de7c466a81bd5",
+    "semantic_hash": ""
   },
   "docker-compose.yml": {
     "mtime": 1796274363.0431395,
@@ -336,10 +336,10 @@
     "semantic_hash": "283a9f94a9316cdf9e2eee41a93e2f85"
   },
   "docs/e2e-check.py": {
-    "mtime": 1797903192.676219,
-    "seen": 1797903408.1801376,
-    "ast_hash": "d98a787e34887c5165d38239891f2939",
-    "semantic_hash": "d98a787e34887c5165d38239891f2939"
+    "mtime": 1798053567.4031627,
+    "seen": 1798053612.6599383,
+    "ast_hash": "faec33204d33d9ed68e3b6aafdf9f920",
+    "semantic_hash": ""
   },
   "docs/responsive-check.py": {
     "mtime": 1798052015.60956,
@@ -462,22 +462,22 @@
     "semantic_hash": "23390cc60f594666518f37c071147804"
   },
   ".github/pull_request_template.md": {
-    "mtime": 1796263574.6110451,
-    "seen": 1797830438.8627481,
-    "ast_hash": "ca5fa25bd0e3df267c13097770c0f611",
-    "semantic_hash": "ca5fa25bd0e3df267c13097770c0f611"
+    "mtime": 1798053567.4031627,
+    "seen": 1798053612.6599383,
+    "ast_hash": "4eefb8be5cb14842f48c92f2d3934c73",
+    "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "mtime": 1797961213.7951474,
-    "seen": 1797962591.4916275,
-    "ast_hash": "ee6343a102d308299092f3e6781bd3c0",
-    "semantic_hash": "ee6343a102d308299092f3e6781bd3c0"
+    "mtime": 1798053582.1869342,
+    "seen": 1798053612.6599383,
+    "ast_hash": "563d473c9c6fb3cfc69665436a555066",
+    "semantic_hash": ""
   },
   "SECURITY.md": {
-    "mtime": 1796263573.457768,
-    "seen": 1797830438.8627481,
-    "ast_hash": "436be838417bda6d8dfcfd51b318f69d",
-    "semantic_hash": "436be838417bda6d8dfcfd51b318f69d"
+    "mtime": 1798053567.405766,
+    "seen": 1798053612.6599383,
+    "ast_hash": "5653649e9933bc1fc4bb9d927b04e6c3",
+    "semantic_hash": ""
   },
   "docs/PRIVACIDAD.md": {
     "mtime": 1797896820.1692507,
@@ -708,10 +708,10 @@
     "semantic_hash": "df0b6a528f60e41c3b4eea088fe98913"
   },
   "docker-compose.prod.yml": {
-    "mtime": 1797896631.3306928,
-    "seen": 1797900982.9819314,
-    "ast_hash": "1061f3d6fa9eb0a9e1a403680ee50dfb",
-    "semantic_hash": "1061f3d6fa9eb0a9e1a403680ee50dfb"
+    "mtime": 1798053550.3154395,
+    "seen": 1798053612.6599383,
+    "ast_hash": "1071e0b66f94b651e95e51297508fd74",
+    "semantic_hash": ""
   },
   "docs/ACCESIBILIDAD.md": {
     "mtime": 1796806170.7546077,
@@ -726,10 +726,10 @@
     "semantic_hash": "2ec5df0ffbace9501b4f2147a629628e"
   },
   "docs/ops/DEPLOY.md": {
-    "mtime": 1797962585.631438,
-    "seen": 1797962591.4916275,
-    "ast_hash": "f5021b99fc210f8687e9098e56195199",
-    "semantic_hash": "f5021b99fc210f8687e9098e56195199"
+    "mtime": 1798053566.8745275,
+    "seen": 1798053612.6599383,
+    "ast_hash": "5a3c7f65c8090b2f9c2724916c782b2c",
+    "semantic_hash": ""
   },
   "docs/ops/FOTOS.md": {
     "mtime": 1797896866.142862,
@@ -1115,22 +1115,34 @@
     "ast_hash": "03a23b01a0075476eb9a51725ea76d4a",
     "semantic_hash": "03a23b01a0075476eb9a51725ea76d4a"
   },
-  "scripts/ops/deploy.sh": {
-    "mtime": 1797961321.3959982,
-    "seen": 1797962591.4916275,
-    "ast_hash": "281f7464d4376a1bca1963bce3094b54",
-    "semantic_hash": "281f7464d4376a1bca1963bce3094b54"
+  "deploy/server/cetronik-deploy.sh": {
+    "mtime": 1798053550.3134365,
+    "seen": 1798053612.6599383,
+    "ast_hash": "659caf73456cea4e1d0673dfe5bc7542",
+    "semantic_hash": ""
   },
-  "scripts/ops/install-deploy.sh": {
-    "mtime": 1797961213.8548005,
-    "seen": 1797962591.4916275,
-    "ast_hash": "246d41d8f0a0c65347cc900b03cb4d9b",
-    "semantic_hash": "246d41d8f0a0c65347cc900b03cb4d9b"
+  "deploy/server/setup-cd.sh": {
+    "mtime": 1798053550.314438,
+    "seen": 1798053612.6599383,
+    "ast_hash": "ca27ae18ae05f2ba673e175051ac5cee",
+    "semantic_hash": ""
   },
-  ".github/workflows/deploy.yml": {
-    "mtime": 1797961213.870971,
-    "seen": 1797962591.4916275,
-    "ast_hash": "15093082601e851df65f825cfdd84454",
-    "semantic_hash": "15093082601e851df65f825cfdd84454"
+  ".github/workflows/cd.yml": {
+    "mtime": 1798053550.310436,
+    "seen": 1798053612.6599383,
+    "ast_hash": "fb6312d001a0cfec40166561b78c325e",
+    "semantic_hash": ""
+  },
+  "docs/ops/CD.md": {
+    "mtime": 1798053550.3164382,
+    "seen": 1798053612.6599383,
+    "ast_hash": "32100f76bdc60360c7bc4c62430c73ab",
+    "semantic_hash": ""
+  },
+  "docs/ops/TRASPASO-CD.md": {
+    "mtime": 1798053582.1879344,
+    "seen": 1798053612.6599383,
+    "ast_hash": "03cd732af38656ea1beb4c193063aca7",
+    "semantic_hash": ""
   }
 }

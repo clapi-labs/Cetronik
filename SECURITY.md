@@ -5,7 +5,7 @@ Cetronik maneja datos personales de clientes (nombre, celular) e información de
 ## Cómo reportar un problema
 No abras un issue público. Escribe directamente a Clapi Solutions con el detalle y los pasos para reproducirlo.
 
-## Qué revisa el CI en cada pull request
+## Qué revisa el CI en cada pull request a `main`
 - Lint con reglas de seguridad y análisis estático (Semgrep: OWASP, Node, React).
 - Búsqueda de secretos en todo el historial (gitleaks).
 - Vulnerabilidades y licencias de las dependencias de producción (`npm audit`, firmas de paquetes).

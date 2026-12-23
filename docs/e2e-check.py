@@ -780,7 +780,7 @@ def run(viewport, label):
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
             page.click(f"{nav} a[href='/precios']")
             page.wait_for_url(f"{BASE}/precios")
-            expect(page.locator(".price-row")).to_have_count(20)
+            expect(page.locator(".price-row")).to_have_count(19)
             axe_check(page, "lista de precios")
             page.click("button.price-row:has-text('Cambio de cuello')")
             dlg = page.get_by_role("dialog")

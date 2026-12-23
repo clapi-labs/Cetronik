@@ -40,7 +40,7 @@ services:
 
   # Aplica las migraciones (solo hacia adelante) y termina. La API no arranca si esto falla.
   migrate:
-    image: cetronik-migrate:${IMAGE_TAG:-local}
+    image: ghcr.io/clapi-labs/cetronik-migrate:${IMAGE_TAG:-local}
     build: { context: ., dockerfile: apps/api/Dockerfile, target: migrate }
     restart: "no"
     environment:
@@ -50,7 +50,7 @@ services:
     networks: [internal]
 
   api:
-    image: cetronik-api:${IMAGE_TAG:-local}
+    image: ghcr.io/clapi-labs/cetronik-api:${IMAGE_TAG:-local}
     build: { context: ., dockerfile: apps/api/Dockerfile, target: api }
     restart: unless-stopped
     environment:
@@ -67,7 +67,7 @@ services:
     networks: [internal]
 
   web:
-    image: cetronik-web:${IMAGE_TAG:-local}
+    image: ghcr.io/clapi-labs/cetronik-web:${IMAGE_TAG:-local}
     build:
       context: .
       dockerfile: apps/web/Dockerfile

@@ -41,28 +41,24 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 - `python docs/e2e-check.py`: recorrido en el navegador, en celular y escritorio (login, búsqueda, urgencia, registro con la lista de precios, chats, gastos, contabilidad, cierre de sesión). Reinicia los datos demo.
 - `python docs/responsive-check.py <carpeta>`: revisa 12 tamaños de pantalla (celulares, plegable, tablets) y guarda capturas.
 
+## Cómo se trabaja
+
+1. Se trabaja y se prueba en `dev`, en localhost (`npm run lint`, `npm test`, `python docs/e2e-check.py`). Subir a `dev` no corre nada en GitHub ni toca el servidor.
+2. Para publicar se abre un pull request de `dev` a `main`. Ahí corre el CI.
+3. Al unirlo, con el CI en verde, `.github/workflows/cd.yml` despliega en el servidor. Guía: [docs/ops/CD.md](docs/ops/CD.md).
+
 ## Revisión automática (CI)
 
-Todo pull request hacia `dev` o `main`, cada push a esas ramas y una corrida semanal (lunes) ejecutan `.github/workflows/ci.yml`. No es rápido a propósito: prioriza proteger el proyecto.
+Los pull requests y pushes a `main` (y una corrida semanal) ejecutan `.github/workflows/ci.yml`, con cuatro trabajos:
 
-| Chequeo | Qué verifica |
+| Trabajo | Qué verifica |
 |---|---|
-| Lint | ESLint con tipos: promesas sin esperar, conversiones inseguras, reglas de seguridad de Node, hooks de React; **cero advertencias** |
-| API (Node 22 y 24) | migraciones desde cero en Postgres limpio, tipos, compilación y todas las pruebas, **con cobertura mínima** (hoy ~97 %; pisos: 95 % en líneas, sentencias y funciones, 92 % en ramas) |
-| Portal | `next build` y tipos |
-| Migraciones | que `schema.prisma` y las migraciones no se desalineen, y que una migración nueva no borre datos sin la etiqueta `migracion-destructiva-ok` |
-| Navegador | `docs/e2e-check.py` (celular y escritorio) y `docs/responsive-check.py` (12 tamaños de pantalla) contra API y portal reales; guarda capturas |
-| Secretos | gitleaks sobre todo el historial y que no haya `.env` versionado |
-| SAST | Semgrep (OWASP, TypeScript, Node, React) |
-| Dependencias | `npm audit` de producción (alta o crítica = fallo), firmas de paquetes y licencias permitidas (`scripts/check-licenses.mjs`) |
-| Workflows | actionlint revisa los propios archivos del CI |
-| Higiene | sin `.only`/`.skip` en pruebas, sin marcas de conflicto, sin archivos de más de 1 MB |
-| Política de commits | ningún commit, título o descripción de PR con atribución a una IA |
-| **CI completo** | resume todos los obligatorios |
+| Código | compilación y tipos de API y portal, lint sin advertencias, dependencias y licencias, secretos (gitleaks), Semgrep, actionlint, higiene y commits sin atribución a una IA |
+| Pruebas de la API | migraciones desde cero y todas las pruebas, con cobertura mínima (95 % en líneas, sentencias y funciones, 92 % en ramas) |
+| Base de datos | que `schema.prisma` y las migraciones coincidan, que una migración nueva no borre datos sin la etiqueta `migracion-destructiva-ok`, y que un respaldo se restaure completo |
+| Navegador | `docs/e2e-check.py` (celular y escritorio) y `docs/responsive-check.py` (12 tamaños) contra API y portal reales |
 
 Las acciones de GitHub están fijadas por hash y con permisos de solo lectura. Localmente: `npm run lint`, `npm test`, `npm run coverage -w @cetronik/api`.
-
-**Limitación del plan de GitHub:** con el repositorio privado en una organización gratuita, GitHub no permite proteger ramas ni activar CodeQL. El CI avisa, pero no impide unir un PR en rojo; la disciplina es no unirlo hasta que **CI completo** esté verde. Con GitHub Team (o repo público) se activa en *Settings → Branches* exigiendo **CI completo**.
 
 **Cómo se verificó el propio CI:** cada puerta se probó con una entrada mala (promesa sin esperar, cobertura bajo el piso, licencia no permitida, atribución a una IA, `.only`, migración con `DROP COLUMN`) para comprobar que falla. Los scripts `docs/e2e-check.py` y `docs/responsive-check.py` terminan con código de error si algo falla; y aceptan `BASE_URL` para apuntar a otro puerto.
 
