@@ -1,26 +1,19 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { dateTime, formText, ROLE_LABEL } from "@/lib/format";
 import { useMe } from "@/lib/me";
-import type { PortalUser, Role } from "@/lib/types";
+import type { PortalUser } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { ErrorBox, Spinner } from "@/components/ui";
 
-const MIN_LENGTH = 12;
+const MIN_LENGTH = 9;
 /** Tal cual se escribió (una contraseña no se recorta). */
 const rawText = (f: FormData, key: string) => {
   const v = f.get(key);
   return typeof v === "string" ? v : "";
 };
-const ROLES: Role[] = ["OPERATOR", "VIEWER", "OWNER"];
-const ROLE_HELP: Record<Role, string> = {
-  OWNER: "Todo, incluidos la Contabilidad, los Gastos, el cierre del Almacén y los usuarios.",
-  OPERATOR: "El día a día: equipos, chats, recordatorios y vender en el Almacén. No ve el dinero del negocio.",
-  VIEWER: "Ve lo mismo que el operador, sin poder cambiar nada.",
-};
-
 /**
  * Usuarios del negocio (#30): solo el dueño. Cada persona entra con su usuario y lo que hace en el portal queda a
  * su nombre en el historial.
@@ -53,7 +46,7 @@ export default function UsuariosPage() {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    const body = { name: formText(f, "name"), username: formText(f, "username").toLowerCase(), role: formText(f, "role"), password: rawText(f, "password") };
+    const body = { name: formText(f, "name"), username: formText(f, "username").toLowerCase(), password: rawText(f, "password") };
     const ok = await run(
       () => api("/users", { method: "POST", body: JSON.stringify(body) }),
       `Listo: ${body.name} ya puede entrar con el usuario «${body.username}». Dale la contraseña en persona; la puede cambiar en Cuenta.`,
@@ -74,7 +67,7 @@ export default function UsuariosPage() {
     if (ok) setResetting(null);
   }
 
-  const patch = (u: PortalUser, body: Partial<Pick<PortalUser, "role" | "active">>, done: string) =>
+  const patch = (u: PortalUser, body: Pick<PortalUser, "active">, done: string) =>
     run(() => api(`/users/${u.id}`, { method: "PATCH", body: JSON.stringify(body) }), done);
 
   return (
@@ -82,7 +75,7 @@ export default function UsuariosPage() {
       <header className="topbar">
         <Link href="/cuenta" className="muted" style={{ fontSize: "0.9rem" }}>← Cuenta</Link>
         <h1>Usuarios</h1>
-        <p className="sub">Quién entra al portal y qué puede hacer. Lo que cada uno hace queda a su nombre.</p>
+        <p className="sub">Quién entra al portal. Lo que cada uno hace queda a su nombre.</p>
       </header>
 
       <div className="stack">
@@ -111,21 +104,8 @@ export default function UsuariosPage() {
                       <span className="muted" style={{ fontSize: "0.85rem" }}>
                         {u.username} · {ROLE_LABEL[u.role]} · {u.lastSeenAt ? `usó el portal ${dateTime(u.lastSeenAt)}` : "nunca ha entrado"}
                       </span>
-                      {!self && (
+                      {!self && u.role !== "DEV" && (
                         <div className="user-actions">
-                          <select
-                              className="input role-pick"
-                              aria-label={`Rol de ${u.name}`}
-                              value={u.role}
-                              disabled={busy}
-                              onChange={(e) => void patch(u, { role: e.target.value as Role }, `${u.name} ahora es ${ROLE_LABEL[e.target.value as Role].toLowerCase()}.`)}
-                            >
-                              {ROLES.map((r) => (
-                                <option key={r} value={r}>
-                                  {ROLE_LABEL[r]}
-                                </option>
-                              ))}
-                            </select>
                           <button className="btn small ghost" disabled={busy} onClick={() => setResetting(resetting === u.id ? null : u.id)}>
                             Nueva contraseña
                           </button>
@@ -180,18 +160,6 @@ export default function UsuariosPage() {
                 spellCheck={false}
               />
             </label>
-            <fieldset className="field">
-              <legend>Qué puede hacer</legend>
-              {ROLES.map((r, i) => (
-                <label key={r} className="radio">
-                  <input type="radio" name="role" value={r} defaultChecked={i === 0} />
-                  <span>
-                    <b>{ROLE_LABEL[r]}</b>
-                    <span className="muted"> · {ROLE_HELP[r]}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
             <label className="field">
               Contraseña inicial
               <input className="input" name="password" type="text" autoComplete="off" minLength={MIN_LENGTH} maxLength={200} required />
@@ -212,17 +180,6 @@ export default function UsuariosPage() {
           </button>
         )}
 
-        <section className="card stack" aria-label="Roles">
-          <h2>Qué puede hacer cada rol</h2>
-          <dl className="facts">
-            {(["OWNER", "OPERATOR", "VIEWER"] as const).map((r) => (
-              <Fragment key={r}>
-                <dt>{ROLE_LABEL[r]}</dt>
-                <dd>{ROLE_HELP[r]}</dd>
-              </Fragment>
-            ))}
-          </dl>
-        </section>
       </div>
     </>
   );

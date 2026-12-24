@@ -19,7 +19,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
-export const MIN_PASSWORD_LENGTH = 12;
+export const MIN_PASSWORD_LENGTH = 9;
 export const MAX_PASSWORD_LENGTH = 200;
 
 /** Política de contraseñas: larga antes que "compleja". Devuelve el motivo del rechazo o null si sirve. */

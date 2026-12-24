@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, FileText, LoaderCircle, MapPin, TriangleAlert, X } from "lucide-react";
 import type { ChatMessage } from "@/lib/types";
+import { sizeLabel } from "@/lib/format";
 
 const fileUrl = (id: string, query = "") => `/api/messages/files/${id}${query}`;
-const sizeLabel = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString("es-CO", { maximumFractionDigits: 1 })} MB`);
 
 /** Foto de un mensaje: la miniatura en el globo y, al tocarla, la foto completa. */
 function Photo({ id, from, whole }: { id: string; from: string; whole: boolean }) {

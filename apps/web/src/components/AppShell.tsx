@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Bell, BellRing, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Tags, Users, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, Bell, BellRing, CircleDollarSign, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Tags, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -8,7 +8,7 @@ import logotipo from "@/assets/logotipo-clapi.svg";
 import { api, ApiError } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 import { ROLE_LABEL } from "@/lib/format";
-import { MeContext } from "@/lib/me";
+import { isOwnerRole, MeContext } from "@/lib/me";
 import type { Me } from "@/lib/types";
 import { Spinner } from "./ui";
 
@@ -20,6 +20,8 @@ interface NavItem {
   icon: LucideIcon;
   /** El dinero del negocio: solo lo ve el dueño (#30). */
   ownerOnly?: boolean;
+  /** Cómo va el sistema: solo el desarrollador. En el celular van en el menú de arriba, no en la barra. */
+  devOnly?: boolean;
 }
 
 const NAV: NavItem[] = [
@@ -32,6 +34,8 @@ const NAV: NavItem[] = [
   { href: "/gastos", label: "Gastos", icon: Receipt, ownerOnly: true },
   // Venta de productos: una línea de negocio aparte, con su inventario y su propio cierre.
   { href: "/almacen", label: "Almacén", icon: Store },
+  { href: "/salud", label: "Salud del sistema", icon: Activity, devOnly: true },
+  { href: "/costos", label: "Costos", icon: CircleDollarSign, devOnly: true },
 ];
 
 const isActive = (href: string, pathname: string) =>
@@ -110,7 +114,13 @@ function ClientMenu({ compact, me }: { compact?: boolean; me: Me | null }) {
           <button type="button" role="menuitem" onClick={() => (setOpen(false), router.push("/cuenta"))}>
             <KeyRound size={16} /> Cuenta
           </button>
-          {me?.role === "OWNER" && (
+          {me?.role === "DEV" &&
+            NAV.filter((item) => item.devOnly).map(({ href, label, icon: Icon }) => (
+              <button key={href} type="button" role="menuitem" onClick={() => (setOpen(false), router.push(href))}>
+                <Icon size={16} /> {label}
+              </button>
+            ))}
+          {isOwnerRole(me?.role) && (
             <button type="button" role="menuitem" onClick={() => (setOpen(false), router.push("/cuenta/usuarios"))}>
               <Users size={16} /> Usuarios
             </button>
@@ -179,7 +189,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const BADGES: Record<string, number> = { "/conversaciones": needsHelp, "/": urgent, "/recordatorios": reminders, "/almacen": restock };
   const badge = (href: string) => BADGES[href] ?? 0;
   // Sin saber aún el rol (error de red al entrar) se muestra lo de todos; la API decide de todas formas.
-  const nav = NAV.filter((item) => !item.ownerOnly || me?.role === "OWNER");
+  const nav = NAV.filter((item) => (!item.ownerOnly || isOwnerRole(me?.role)) && (!item.devOnly || me?.role === "DEV"));
 
   return (
     <div className="app">
@@ -223,7 +233,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               children
             ) : (
               <div className="shell">
-                {me?.role === "VIEWER" && <p className="notice readonly">Tu usuario es de solo lectura: puedes ver, pero no cambiar nada.</p>}
                 {children}
               </div>
             )}
@@ -232,7 +241,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Celular y tablet: barra inferior, al alcance del pulgar. La sección activa va en su cápsula violeta. */}
         <nav className="tabbar" aria-label="Principal">
-          {nav.map(({ href, label, short, icon: Icon }) => {
+          {nav.filter((item) => !item.devOnly).map(({ href, label, short, icon: Icon }) => {
             const active = isActive(href, pathname);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined}>

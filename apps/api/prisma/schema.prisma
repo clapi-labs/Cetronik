@@ -14,6 +14,8 @@ model Tenant {
   whatsappNumberId String? // número de WhatsApp asignado desde el portal
   priceListLoaded  Boolean         @default(false) // ya se cargó la lista de precios inicial (después solo la cambia el dueño)
   createdAt        DateTime        @default(now())
+  templateCost      Int? // pesos por plantilla de WhatsApp (Costos)
+  serverMonthlyCost Int? // pesos al mes del servidor (Costos)
   customers        Customer[]
   orders           Order[]
   users            User[]
@@ -59,9 +61,8 @@ model User {
 }
 
 enum UserRole {
-  OWNER // dueño: todo, incluida la contabilidad y los usuarios
-  OPERATOR // operador: el día a día (equipos, chats, avisos, vender), sin la contabilidad
-  VIEWER // solo lectura: ve lo mismo que el operador y no cambia nada
+  OWNER // dueño: todo lo del negocio
+  DEV // desarrollador: lo del dueño más Salud del sistema y Costos; no se asigna desde el portal
 }
 
 // Cada inicio de sesión (un dispositivo): se listan en Cuenta y se pueden cerrar de a uno. Al cerrar sesión el token
@@ -305,6 +306,7 @@ model Message {
   reactionIn     String? // emoji con el que reaccionó el cliente
   reactionOut    String? // emoji con el que reaccionó el taller
   reactionOutPending Boolean      @default(false) // falta mandarle esa reacción (o que se quitó)
+  sentAsTemplate String? // plantilla de Meta con la que salió (es lo que se cobra); vacío = texto libre
 
   @@index([conversationId, createdAt])
   @@index([status, scheduledAt])

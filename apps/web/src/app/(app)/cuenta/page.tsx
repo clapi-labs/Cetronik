@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import Link from "next/link";
 import { dateTime, formText, ROLE_LABEL } from "@/lib/format";
-import { useMe } from "@/lib/me";
+import { isOwnerRole, useMe } from "@/lib/me";
 import { useApi } from "@/lib/useApi";
 import { ErrorBox } from "@/components/ui";
 
@@ -16,7 +16,7 @@ interface DeviceSession {
   current: boolean;
 }
 
-const MIN_LENGTH = 12;
+const MIN_LENGTH = 9;
 
 export default function CuentaPage() {
   const router = useRouter();
@@ -79,7 +79,7 @@ export default function CuentaPage() {
       </header>
 
       <div className="stack">
-        {me?.role === "OWNER" && (
+        {isOwnerRole(me?.role) && (
           <div className="card stack">
             <h2>Usuarios</h2>
             <p className="muted" style={{ fontSize: "0.9rem" }}>

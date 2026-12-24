@@ -17,7 +17,9 @@ function StatusMark({ m }: { m: ChatMessage }) {
   if (m.status === "QUEUED") {
     const later = new Date(m.scheduledAt).getTime() - Date.now() > 60_000;
     const when = later ? `${new Date(m.scheduledAt).toLocaleDateString("es-CO", { timeZone: TZ, weekday: "short" })} ${messageTime(m.scheduledAt)}` : null;
-    return <span className="meta wait"><Clock size={11} /> {when ? `Se enviará ${when}` : "En cola"}</span>;
+    // Recién escrito: como en WhatsApp, la hora con un reloj hasta que salen los chulos.
+    if (!when) return <span className="meta">{messageTime(m.createdAt)} <Clock size={12} aria-label="Enviando" /></span>;
+    return <span className="meta wait"><Clock size={11} /> Se enviará {when}</span>;
   }
   const label = m.status === "SENT" ? "Enviado" : m.status === "READ" ? "Leído" : "Entregado";
   return (

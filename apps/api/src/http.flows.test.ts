@@ -115,7 +115,7 @@ describe("autenticación: variantes", () => {
 
   it.each([
     ["contraseña actual equivocada", { current: "otra-clave-cualquiera", next: "nueva-clave-larga-2027" }, /actual no es correcta/],
-    ["nueva muy corta", { current: PASS, next: "corta1" }, /al menos 12/],
+    ["nueva muy corta", { current: PASS, next: "corta1" }, /al menos 9/],
     ["nueva con el nombre del negocio", { current: PASS, next: "cetronik-2027-nueva" }, /usuario ni el nombre/],
     ["nueva igual a la actual", { current: PASS, next: PASS }, /distinta de la actual/],
     ["nueva repetitiva", { current: PASS, next: "aaaaaaaaaaaaaaab" }, /repite/],
@@ -978,12 +978,9 @@ describe("registrar un equipo desde el portal (POST /orders)", () => {
     expect((await prisma.order.findFirstOrThrow({ where: { id: r.json().id } })).fault).toBe("<b>no enciende</b> <script>x</script>");
   });
 
-  it("sin sesión → 401; de solo lectura → 403; cada negocio registra en el suyo", async () => {
+  it("sin sesión → 401; cada negocio registra en el suyo", async () => {
     expect((await call(null, "POST", "/orders", body())).statusCode).toBe(401);
     const b = await biz("reg-role");
-    await prisma.user.updateMany({ where: { tenantId: b.tenantId }, data: { role: "VIEWER" } });
-    expect((await call(b, "POST", "/orders", body())).statusCode).toBe(403);
-    await prisma.user.updateMany({ where: { tenantId: b.tenantId }, data: { role: "OPERATOR" } });
     const r = await call(b, "POST", "/orders", body());
     expect(r.statusCode).toBe(201);
     expect((await prisma.order.findFirstOrThrow({ where: { id: r.json().id } })).tenantId).toBe(b.tenantId);
@@ -1115,10 +1112,6 @@ describe("costos del equipo (repuestos): internos, para ver la ganancia real", (
     expect((await call(other, "DELETE", `/orders/${id}/costs/${c.id}`)).statusCode).toBe(404);
     expect((await call(null, "POST", `/orders/${id}/costs`, { concept: "x", amount: 1000 })).statusCode).toBe(401);
     expect((await call(a, "GET", `/orders/${id}`)).json().costTotal).toBe(20000);
-    await prisma.user.updateMany({ where: { tenantId: a.tenantId }, data: { role: "VIEWER" } });
-    expect((await call(a, "POST", `/orders/${id}/costs`, { concept: "x", amount: 1000 })).statusCode).toBe(403);
-    expect((await call(a, "DELETE", `/orders/${id}/costs/${c.id}`)).statusCode).toBe(403);
-    expect((await call(a, "GET", `/orders/${id}`)).json().costTotal).toBe(20000); // ver sí puede
   });
 
   it("dos toques a la vez en «quitar» no dejan historial doble", async () => {
@@ -1357,8 +1350,6 @@ describe("todo el flujo del equipo desde el portal", () => {
       expect((await call(other, m, url, body)).statusCode, `${m} ${url} de otro negocio`).toBe(404);
       expect((await call(null, m, url, body)).statusCode, `${m} ${url} sin sesión`).toBe(401);
     }
-    await prisma.user.updateMany({ where: { tenantId: a.tenantId }, data: { role: "VIEWER" } });
-    for (const [m, url, body] of attempts) expect((await call(a, m, url, body)).statusCode, `${m} ${url} solo lectura`).toBe(403);
     expect(await status(id)).toBe("RECEIVED");
   });
 });

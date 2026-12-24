@@ -78,21 +78,11 @@ describe("lista de precios", () => {
     expect((await listPriceItems(prisma, tid)).at(-1)?.device).toBe("Plancha de ropa");
   });
 
-  it("rutas: todos la ven; solo el dueño la cambia", async () => {
+  it("rutas: hay que entrar para verla", async () => {
     expect((await app.inject({ method: "GET", url: "/price-list" })).statusCode).toBe(401);
     const owner = await login("OWNER");
     const list = (await owner.call("GET", "/price-list")).json<Item[]>();
     expect(list).toHaveLength(19);
-
-    for (const role of ["OPERATOR", "VIEWER"] as const) {
-      const other = await login(role, owner.tenantId);
-      expect((await other.call("GET", "/price-list")).json<Item[]>()).toHaveLength(19);
-      const denied = await other.call("PATCH", `/price-list/${list[0]!.id}`, { price: 1 });
-      expect(denied.statusCode, role).toBe(403);
-      expect((await other.call("POST", "/price-list", { device: "X", service: "Y", price: 1 })).statusCode, role).toBe(403);
-      expect((await other.call("DELETE", `/price-list/${list[0]!.id}`)).statusCode, role).toBe(403);
-      expect((await other.call("POST", "/price-list/adjust", { percent: 10 })).statusCode, role).toBe(403);
-    }
   });
 
   it("rutas: agregar, cambiar, borrar y subir precios", async () => {

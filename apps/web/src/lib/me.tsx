@@ -8,10 +8,10 @@ export const MeContext = createContext<Me | null>(null);
 export const useMe = () => useContext(MeContext);
 
 /** ¿Puede ver el dinero del negocio y los usuarios? Mientras no se sabe, no se muestra. */
-export const useIsOwner = () => useMe()?.role === "OWNER";
+export const useIsOwner = () => isOwnerRole(useMe()?.role);
 
-/** ¿Puede cambiar datos? (el de solo lectura no) */
-export const useCanEdit = () => {
-  const me = useMe();
-  return !!me && me.role !== "VIEWER";
-};
+/** El desarrollador puede todo lo del dueño. */
+export const isOwnerRole = (role: string | undefined) => role === "OWNER" || role === "DEV";
+
+/** ¿Puede cambiar datos? Cualquiera que haya entrado; mientras no se sabe quién es, no. */
+export const useCanEdit = () => !!useMe();

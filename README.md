@@ -16,7 +16,7 @@ npm run dev -w @cetronik/api    # API en http://127.0.0.1:4010
 npm run dev -w @cetronik/web    # Portal en http://localhost:3000
 ```
 
-El usuario del portal es `cetronik`. Con `--demo` se crea además un negocio de demostración aparte (usuario `demo`, con su propia contraseña `DEMO_PASSWORD`) para ver el portal con datos sin mezclarlos con los reales; no se puede crear en producción. Las contraseñas deben tener 12 caracteres o más y no contener el usuario ni «cetronik». Volver a correr el seed no cambia contraseñas existentes: para eso, `--reset-password` (usuario `cetronik`) o `--reset-demo` (usuario `demo`).
+El usuario del portal es `cetronik`. Con `--demo` se crea además un negocio de demostración aparte (usuario `demo`, con su propia contraseña `DEMO_PASSWORD`) para ver el portal con datos sin mezclarlos con los reales; no se puede crear en producción. Las contraseñas deben tener 9 caracteres o más y no contener el usuario ni «cetronik». Volver a correr el seed no cambia contraseñas existentes: para eso, `--reset-password` (usuario `cetronik`) o `--reset-demo` (usuario `demo`).
 
 La contraseña se cambia desde el portal (menú del negocio → *Cuenta*), donde también se puede cerrar la sesión en todos los dispositivos. Tras 5 intentos fallidos el usuario queda bloqueado unos minutos.
 
@@ -30,7 +30,7 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 
 - **Recordatorios** (`/recordatorios`): se envían solos al chat del cliente en horario de atención (cotización sin respuesta, equipo sin retirar a los 30 y 60 días). La pantalla muestra lo que sale hoy y después, lo ya enviado y, aparte, lo que necesita a alguien: confirmar un reciclaje, un aviso retenido porque alguien atiende ese chat o uno que no se pudo enviar. Cada aviso se puede posponer o no enviar. La burbuja del menú cuenta solo lo que necesita a alguien.
 
-- **Usuarios** (*Cuenta → Usuarios*, solo el dueño): cada persona entra con su usuario y rol (dueño, operador o solo lectura) y lo que hace queda a su nombre. El operador no ve la Contabilidad, los Gastos ni el cierre del Almacén.
+- **Usuarios** (*Cuenta → Usuarios*, solo el dueño): cada persona entra con su usuario y lo que hace queda a su nombre. Todas las cuentas son de dueño, salvo la del desarrollador (rol `DEV`, se asigna en la base), que además ve Salud del sistema y Costos.
 - **Lista de precios** (módulo **Precios** del menú principal, junto a Equipos y Chats): lo que se cobra por cada arreglo (empieza con la lista de Cetronik). Al registrar un equipo se tocan el equipo y el arreglo, y el precio se llena solo (se puede cambiar); «Hay que revisarlo» deja el precio para después. Solo el dueño cambia la lista, también subiendo o bajando un porcentaje cuando cambian los precios.
 - **Almacén** (`/almacen`): venta de productos de mostrador, con sus propias cuentas (aparte de las reparaciones). Se vende escaneando el código de barras (lector USB/Bluetooth o la cámara del celular), el inventario se descuenta solo y el *Cierre del mes* da ventas, costo de lo vendido y ganancia, en pantalla, Excel y PDF. Ver [docs/ALMACEN.md](docs/ALMACEN.md).
 

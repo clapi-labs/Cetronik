@@ -119,6 +119,27 @@ describe("envío por WhatsApp", () => {
     expect(await pending()).toBe(false);
   });
 
+  it("la cotización sale con botones para aprobar o rechazar, también sobre la foto", async () => {
+    const phone = "+573150000008";
+    await recordMessage(prisma, { tenantId, phone, role: "CUSTOMER", body: "Hola" });
+    const notice = async (template: string, body: string, kind?: "image") => {
+      const m = await recordMessage(prisma, { tenantId, phone, role: "BOT", template, body, kind });
+      if (kind) await prisma.messageMedia.create({ data: { messageId: m.id, mimeType: "image/jpeg", sizeBytes: 1, sha256: "x", data: new Uint8Array([1]) } });
+      return m.id;
+    };
+    const action = { buttons: [{ type: "reply", reply: { id: "APPROVE", title: "Aprobar" } }, { type: "reply", reply: { id: "REJECT", title: "Rechazar" } }] };
+    const api = fakeApi();
+
+    await run(api, await notice("quote", "El valor es $ 40.000"));
+    await run(api, await notice("reception_quote", "Recibimos tu equipo", "image"));
+    await run(api, await notice("quote", "x".repeat(1025)));
+    await run(api, await notice("delivered", "Gracias"));
+
+    expect(api.sent[0]!.payload).toEqual({ type: "interactive", interactive: { type: "button", body: { text: "El valor es $ 40.000" }, action } });
+    expect(api.sent[1]!.payload).toEqual({ type: "interactive", interactive: { type: "button", header: { type: "image", image: { id: "media.1" } }, body: { text: "Recibimos tu equipo" }, action } });
+    expect(api.sent.slice(2).map((m) => m.payload.type)).toEqual(["text", "text"]);
+  });
+
   it("un texto libre fuera de la ventana queda fallido", async () => {
     const message = await agent("+573150000003", "Hola");
     const api = fakeApi();
