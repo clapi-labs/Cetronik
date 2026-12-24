@@ -71,7 +71,7 @@ describe("bloqueo progresivo por usuario", () => {
 
 describe("política de contraseñas", () => {
   it.each([
-    ["corta", "abc123", /al menos 12/],
+    ["corta", "abc123", /al menos 9/],
     ["con el usuario", "mi-usuario-cetro-2027", /usuario/],
     ["con el negocio", "Taller-CETRONIK-2027", /negocio/],
     ["repetitiva", "abababababababab", /repite/],

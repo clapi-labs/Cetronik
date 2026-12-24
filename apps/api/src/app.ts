@@ -27,6 +27,7 @@ import { day, parseRange } from "./http/range.js";
 import { registerPriceListRoutes } from "./routes/priceList.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerUserRoutes } from "./routes/users.js";
+import { registerSystemRoutes } from "./routes/system.js";
 import { getThread, listConversations, reactToMessage, sendAgentMessage, sendShopLocation, updateConversation } from "./services/conversations.js";
 import { getMessageFile, sendAgentFile } from "./services/messageMedia.js";
 
@@ -82,7 +83,7 @@ export async function buildApp(
   // Permisos por rol (#30): se deciden aquí, por el patrón de la ruta, antes de cada endpoint.
   app.addHook("onRequest", async (req, reply) => {
     if (!req.session) return;
-    const reason = forbiddenReason(req.session.role, req.method, req.routeOptions.url);
+    const reason = forbiddenReason(req.session.role, req.routeOptions.url);
     if (reason) return reply.code(403).send({ error: reason });
   });
   // CSRF (R15): una petición que cambia datos debe venir del propio portal. Los navegadores envían
@@ -810,6 +811,7 @@ export async function buildApp(
   registerStoreRoutes(app, prisma, requireAuth);
   registerPriceListRoutes(app, prisma, requireAuth);
   registerUserRoutes(app, prisma, requireAuth);
+  registerSystemRoutes(app, prisma, requireAuth);
 
   return app;
 }

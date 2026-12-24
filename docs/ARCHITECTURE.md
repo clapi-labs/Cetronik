@@ -71,12 +71,11 @@ anulaciones y movimientos del inventario). Tres roles:
 | Rol | Puede |
 |---|---|
 | Dueño | Todo, incluidos la Contabilidad, los Gastos, el cierre del Almacén y los usuarios |
-| Operador | El día a día: equipos, chats, recordatorios, fotos, vender y el inventario. No ve el dinero del negocio |
-| Solo lectura | Ve lo mismo que el operador, sin cambiar nada (solo su contraseña y sus sesiones) |
+| Desarrollador | Todo lo del dueño, más Salud del sistema y Costos. No se asigna desde el portal (se pone en la base) |
 
 Los permisos se deciden en un solo lugar, `apps/api/src/auth/roles.ts`, por el patrón de la ruta y antes de cada
 endpoint; el rol se lee de la base en cada petición, así que cambiarlo o desactivar a alguien aplica al instante (y
-desactivar cierra sus sesiones). El dueño administra los usuarios en *Cuenta → Usuarios*: nadie se cambia el rol ni
+desactivar cierra sus sesiones). El dueño administra los usuarios en *Cuenta → Usuarios*: nadie
 se desactiva a sí mismo, así que siempre queda un dueño activo. El usuario que ya existía (`cetronik`) quedó como dueño.
 
 ## Almacén: venta de productos (portal)

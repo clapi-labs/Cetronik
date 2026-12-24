@@ -4,7 +4,7 @@ import { revokeOtherSessions } from "../auth/sessions.js";
 import { DomainError, NotFoundError } from "../errors.js";
 
 /**
- * Usuarios del negocio (#30): los crea, cambia y desactiva el dueño. Nadie se cambia el rol ni se desactiva a sí
+ * Usuarios del negocio (#30): los crea, cambia y desactiva el dueño. Nadie se desactiva a sí
  * mismo, así que siempre queda al menos un dueño activo (el que está haciendo el cambio).
  */
 
@@ -13,21 +13,20 @@ export const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 export interface NewUser {
   username: string;
   name: string;
-  role: UserRole;
   password: string;
 }
 
 export interface UserPatch {
   name?: string;
-  role?: UserRole;
   active?: boolean;
 }
 
 const clean = (v: string) => v.trim().replace(/\s+/g, " ");
 
-export async function listUsers(prisma: PrismaClient, tenantId: string) {
+/** La cuenta del desarrollador solo la ve y la cambia otro desarrollador: para los demás no existe. */
+export async function listUsers(prisma: PrismaClient, tenantId: string, actorRole: UserRole) {
   const rows = await prisma.user.findMany({
-    where: { tenantId },
+    where: { tenantId, ...(actorRole === "DEV" ? {} : { role: { not: "DEV" as const } }) },
     orderBy: [{ active: "desc" }, { createdAt: "asc" }],
     select: {
       id: true,
@@ -51,7 +50,7 @@ export async function createUser(prisma: PrismaClient, tenantId: string, input: 
   if (problem) throw new DomainError(problem);
   try {
     const user = await prisma.user.create({
-      data: { tenantId, username, name, role: input.role, passwordHash: await hashPassword(input.password) },
+      data: { tenantId, username, name, passwordHash: await hashPassword(input.password) },
     });
     return { id: user.id, username: user.username };
   } catch (e) {
@@ -63,13 +62,14 @@ export async function createUser(prisma: PrismaClient, tenantId: string, input: 
 async function otherUserOrThrow(tx: Prisma.TransactionClient, tenantId: string, actorId: string, id: string) {
   if (id === actorId) throw new DomainError("Tu propio usuario no se cambia aquí: tu contraseña y tus sesiones están en Cuenta");
   const user = await tx.user.findFirst({ where: { id, tenantId } });
-  if (!user) throw new NotFoundError("Usuario no encontrado");
+  const hidden = user?.role === "DEV" && (await tx.user.findUnique({ where: { id: actorId }, select: { role: true } }))?.role !== "DEV";
+  if (!user || hidden) throw new NotFoundError("Usuario no encontrado");
   return user;
 }
 
 export async function updateUser(prisma: PrismaClient, tenantId: string, actorId: string, id: string, patch: UserPatch) {
   return prisma.$transaction(async (tx) => {
-    // Un dueño a la vez: dos dueños que se quitan el rol al mismo tiempo no dejan el negocio sin dueño.
+    // Un cambio a la vez: dos dueños que se desactivan al mismo tiempo no dejan el negocio sin dueño.
     await tx.$queryRaw`SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext(${`users:${tenantId}`}))`;
     const user = await otherUserOrThrow(tx, tenantId, actorId, id);
     const data: Prisma.UserUpdateInput = {};
@@ -78,9 +78,8 @@ export async function updateUser(prisma: PrismaClient, tenantId: string, actorId
       if (!name) throw new DomainError("Escribe el nombre de la persona");
       data.name = name;
     }
-    if (patch.role !== undefined) data.role = patch.role;
     if (patch.active !== undefined) data.active = patch.active;
-    const losesOwner = user.role === "OWNER" && user.active && (patch.role !== undefined && patch.role !== "OWNER" || patch.active === false);
+    const losesOwner = user.role === "OWNER" && user.active && patch.active === false;
     if (losesOwner) {
       const owners = await tx.user.count({ where: { tenantId, role: "OWNER", active: true, id: { not: id } } });
       if (owners === 0) throw new DomainError("El negocio debe tener al menos un dueño activo");

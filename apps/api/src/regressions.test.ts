@@ -186,7 +186,7 @@ describe("limpieza y dobles toques", () => {
     const t = await tenant();
     const hash = await hashPassword("una clave bien larga 2026");
     const owner = await prisma.user.create({ data: { tenantId: t, username: `jefe_${suffix}`, role: "OWNER", passwordHash: hash } });
-    const user = await prisma.user.create({ data: { tenantId: t, username: `bloq_${suffix}`, role: "OPERATOR", passwordHash: hash } });
+    const user = await prisma.user.create({ data: { tenantId: t, username: `bloq_${suffix}`, passwordHash: hash } });
     const throttle = new LoginThrottle(prisma);
     for (let i = 0; i < 6; i++) await throttle.fail(user.username);
     expect(await throttle.retryAfter(user.username)).toBeGreaterThan(0);

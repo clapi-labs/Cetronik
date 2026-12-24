@@ -76,7 +76,9 @@ export const saleLabel = (n: number) => `V-${String(n).padStart(4, "0")}`;
 /** Pesos escritos por la persona ("$ 12.500", "12500") a entero; NaN si no hay dígitos. */
 export const parsePesos = (s: string) => (/\d/.test(s) ? Number(s.replace(/\D/g, "")) : NaN);
 
-export const ROLE_LABEL: Record<"OWNER" | "OPERATOR" | "VIEWER", string> = { OWNER: "Dueño", OPERATOR: "Operador", VIEWER: "Solo lectura" };
+export const ROLE_LABEL: Record<"OWNER" | "DEV", string> = { OWNER: "Dueño", DEV: "Desarrollador" };
 
 /** Nombre de quien hizo algo desde el portal, o null si fue el bot o el sistema. */
 export const whoName = (w: { name: string | null; username: string } | null | undefined) => (w ? (w.name ?? w.username) : null);
+
+export const sizeLabel = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toLocaleString("es-CO", { maximumFractionDigits: 1 })} MB`);

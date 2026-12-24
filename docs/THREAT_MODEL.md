@@ -22,7 +22,7 @@ Revisión del 2026-12-02 (issue #6), hecha sobre `docs/ARCHITECTURE.md`, `apps/a
 
 ## Puntos de entrada
 
-1. **Portal** (Next.js → `/api/*` → Fastify). Lo usan una o varias personas, cada una con su usuario y su rol (dueño, operador o solo lectura), con una cookie de sesión firmada ligada a una sesión guardada en la base. *Implementado.*
+1. **Portal** (Next.js → `/api/*` → Fastify). Lo usan una o varias personas, cada una con su usuario y su rol (dueño o desarrollador), con una cookie de sesión firmada ligada a una sesión guardada en la base. *Implementado.*
 2. **Webhook de Telegram**: ya no existe. El bot salió del proyecto (2026-12-21) y la ruta `/webhooks/telegram` responde 404.
 3. **Webhook de WhatsApp**: respuestas de los clientes y botones Aprobar / Rechazar. *Pendiente (fase 2).*
 4. **Trabajos programados.** Corren dentro del proceso de la API: recordatorios vencidos, reintento de archivos de WhatsApp, vigilante de la base (solo logs) y conservación de datos. El reciclaje se confirma desde el portal (autenticado por la sesión). *Parcial.*

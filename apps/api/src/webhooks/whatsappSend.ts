@@ -11,7 +11,16 @@ export type WhatsAppPayload = {
   | { type: "document"; document: { id: string; filename: string; caption?: string } }
   | { type: "location"; location: { latitude: number; longitude: number; name?: string; address?: string } }
   | { type: "reaction"; reaction: { message_id: string; emoji: string } }
+  | { type: "interactive"; interactive: ButtonMessage }
 );
+
+/** Texto (y foto opcional) con botones que el cliente toca en vez de escribir. */
+export interface ButtonMessage {
+  type: "button";
+  header?: { type: "image"; image: { id: string } };
+  body: { text: string };
+  action: { buttons: { type: "reply"; reply: { id: string; title: string } }[] };
+}
 
 export type SendResult =
   | { ok: true; id: string }

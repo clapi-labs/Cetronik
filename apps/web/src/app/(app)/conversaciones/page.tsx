@@ -146,12 +146,14 @@ function Chats() {
     const id = setTimeout(() => void loadList(), 300);
     return () => clearTimeout(id);
   }, [query, loadList]);
+  // Con un mensaje saliendo se mira cada segundo, para que el reloj cambie a enviado enseguida.
+  const sending = !!thread?.messages.some((m) => m.role !== "CUSTOMER" && m.status === "QUEUED" && new Date(m.scheduledAt).getTime() - Date.now() <= 60_000);
   useEffect(() => {
     if (!selectedId) return;
     void loadThread(selectedId);
-    const id = setInterval(() => !document.hidden && void loadThread(selectedId), 5_000);
+    const id = setInterval(() => !document.hidden && void loadThread(selectedId), sending ? 1_000 : 5_000);
     return () => clearInterval(id);
-  }, [selectedId, loadThread]);
+  }, [selectedId, loadThread, sending]);
 
   // «Abrir chat» (detalle de un equipo, avisos) llega con ?tel=<celular>: se abre ese chat apenas carga la bandeja, una
   // sola vez. Se lee con useSearchParams: window.location todavía tiene la dirección anterior al entrar por un enlace.

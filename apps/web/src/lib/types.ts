@@ -253,7 +253,7 @@ export interface StoreReport {
 
 // ---------- Usuarios y roles (#30) ----------
 
-export type Role = "OWNER" | "OPERATOR" | "VIEWER";
+export type Role = "OWNER" | "DEV";
 
 /** Quien hizo algo desde el portal (historial del equipo, ventas, inventario). */
 export interface Who {
@@ -286,4 +286,21 @@ export interface PriceItem {
   price: number;
   depositPct: number | null;
   updatedAt: string;
+}
+
+/** Salud del sistema (solo el desarrollador). */
+export interface SystemHealth {
+  checkedAt: string;
+  database: { up: boolean; sizeBytes: number };
+  server: { uptimeSeconds: number; memoryBytes: number };
+  whatsapp: { configured: boolean; lastReceivedAt: string | null; lastSentAt: string | null; stuck: number; failed24h: number };
+}
+
+/** Consumo y costos del mes (solo el desarrollador). */
+export interface SystemUsage {
+  month: string;
+  messages: { sent: number; templates: number; free: number; received: number; byTemplate: { name: string; count: number }[] };
+  storageBytes: number;
+  rates: { templateCost: number | null; serverMonthlyCost: number | null };
+  costs: { whatsapp: number | null; server: number | null; total: number };
 }

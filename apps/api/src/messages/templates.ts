@@ -53,7 +53,7 @@ export function receptionPriceMessage(c: MessageContext, p: { total: number; acc
   }
   return {
     template: "reception_quote",
-    body: head + `El valor de la reparación es *${money(p.total)}*. ¿Deseas aprobarla? Responde *Aprobar* o *Rechazar*. Si tienes dudas, escríbenos y te atendemos.`,
+    body: head + `El valor de la reparación es *${money(p.total)}*. ¿Deseas aprobarla? Toca *Aprobar* o *Rechazar*. Si tienes dudas, escríbenos y te atendemos.`,
   };
 }
 
@@ -62,7 +62,7 @@ export function quoteMessage(c: MessageContext, q: { laborCost: number; partsCos
     `${hello(c)}, ya revisamos tu ${device(c)} (*${c.code}*).`,
     q.version > 1 ? `El valor actualizado de la reparación es *${money(q.total)}*.` : `El valor de la reparación es *${money(q.total)}*.`,
     ``,
-    `¿Deseas aprobarla? Responde *Aprobar* o *Rechazar*. Si la apruebas, cuéntanos si prefieres pagar ahora o al recoger tu equipo. Si tienes dudas, escríbenos y te atendemos.`,
+    `¿Deseas aprobarla? Toca *Aprobar* o *Rechazar*. Si la apruebas, cuéntanos si prefieres pagar ahora o al recoger tu equipo. Si tienes dudas, escríbenos y te atendemos.`,
   ];
   return { template: q.version > 1 ? "quote_updated" : "quote", body: lines.join("\n") };
 }
@@ -72,7 +72,7 @@ export function quoteReminderMessage(c: MessageContext): BuiltMessage {
     template: "quote_reminder",
     body:
       `${hello(c)}, te recordamos que tienes pendiente la cotización de tu ${device(c)} (*${c.code}*). ` +
-      `Responde *Aprobar* o *Rechazar* para continuar.`,
+      `Toca *Aprobar* o *Rechazar* para continuar.`,
   };
 }
 
