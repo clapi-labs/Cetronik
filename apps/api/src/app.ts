@@ -28,6 +28,8 @@ import { registerPriceListRoutes } from "./routes/priceList.js";
 import { registerStoreRoutes } from "./routes/store.js";
 import { registerUserRoutes } from "./routes/users.js";
 import { registerSystemRoutes } from "./routes/system.js";
+import { registerPushRoutes } from "./routes/push.js";
+import { newOrderPush, notify } from "./services/push.js";
 import { getThread, listConversations, reactToMessage, sendAgentMessage, sendShopLocation, updateConversation } from "./services/conversations.js";
 import { getMessageFile, sendAgentFile } from "./services/messageMedia.js";
 
@@ -304,6 +306,8 @@ export async function buildApp(
       ...(b.consent === true ? { consent: { channel: "VERBAL_LOCAL" as const } } : {}),
       actorId: s.uid,
     });
+    // A los demás dispositivos; sin esperar: un aviso lento no frena el registro.
+    void notify(prisma, s.tid, newOrderPush({ id: order.id, code: order.code, deviceType: b.deviceType }, s.name), { exceptSessionId: s.sid, log: (m) => app.log.warn(m) });
     return reply.code(201).send({ id: order.id, code: order.code });
   });
 
@@ -812,6 +816,7 @@ export async function buildApp(
   registerPriceListRoutes(app, prisma, requireAuth);
   registerUserRoutes(app, prisma, requireAuth);
   registerSystemRoutes(app, prisma, requireAuth);
+  registerPushRoutes(app, prisma, requireAuth);
 
   return app;
 }

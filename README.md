@@ -34,6 +34,10 @@ Pruebas: `npm test` (necesita la base de datos levantada).
 - **Lista de precios** (módulo **Precios** del menú principal, junto a Equipos y Chats): lo que se cobra por cada arreglo (empieza con la lista de Cetronik). Al registrar un equipo se tocan el equipo y el arreglo, y el precio se llena solo (se puede cambiar); «Hay que revisarlo» deja el precio para después. Solo el dueño cambia la lista, también subiendo o bajando un porcentaje cuando cambian los precios.
 - **Almacén** (`/almacen`): venta de productos de mostrador, con sus propias cuentas (aparte de las reparaciones). Se vende escaneando el código de barras (lector USB/Bluetooth o la cámara del celular), el inventario se descuenta solo y el *Cierre del mes* da ventas, costo de lo vendido y ganancia, en pantalla, Excel y PDF. Ver [docs/ALMACEN.md](docs/ALMACEN.md).
 
+## App instalable y notificaciones
+
+El portal se instala como app desde el navegador (en iPhone: Safari → Compartir → «Agregar a inicio»). En **Cuenta** se activan las notificaciones de cada dispositivo; hay un botón para enviar una de prueba. Avisan cuando un cliente escribe, aprueba o rechaza una cotización, un mensaje no sale o alguien registra un equipo desde otro dispositivo. No cuestan nada (Web Push estándar) y las llaves se crean solas en la base. Si un dispositivo pasa 14 días sin abrir la app, su sesión vence y deja de recibirlas hasta que vuelva a entrar.
+
 ## Pruebas
 
 - `npm test` (API, ~800 pruebas contra la base local): reglas puras (códigos, celulares, horario, estados, recordatorios, urgencia, textos), flujos completos (ruta feliz, rechazo, sin reparación, sobrecosto, negociación, abonos, fines de semana, reciclaje, concurrencia), chats y HTTP (sesión, validaciones, aislamiento entre negocios).

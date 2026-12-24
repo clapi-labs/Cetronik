@@ -13,6 +13,8 @@ export default {
   },
   async headers() {
     return [
+      // El navegador debe ver siempre la última versión del service worker.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       {
         source: "/:path*",
         headers: [

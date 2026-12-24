@@ -7,6 +7,7 @@ import { dateTime, formText, ROLE_LABEL } from "@/lib/format";
 import { isOwnerRole, useMe } from "@/lib/me";
 import { useApi } from "@/lib/useApi";
 import { ErrorBox } from "@/components/ui";
+import { AppSetup } from "@/components/AppSetup";
 
 interface DeviceSession {
   id: string;
@@ -83,11 +84,12 @@ export default function CuentaPage() {
           <div className="card stack">
             <h2>Usuarios</h2>
             <p className="muted" style={{ fontSize: "0.9rem" }}>
-              Da acceso a otras personas con su propio usuario: lo que hagan queda a su nombre, y el operador no ve la Contabilidad.
+              Da acceso a otras personas con su propio usuario: lo que hagan queda a su nombre.
             </p>
             <Link href="/cuenta/usuarios" className="btn ghost">Ver y agregar usuarios</Link>
           </div>
         )}
+        <AppSetup />
         <form className="card stack" onSubmit={changePassword}>
           <h2>Cambiar contraseña</h2>
           {error && <div className="error" role="alert">{error}</div>}

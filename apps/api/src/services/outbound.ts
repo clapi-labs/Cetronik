@@ -124,7 +124,7 @@ export async function dispatchOutbound(
   prisma: PrismaClient,
   api: WhatsAppSendApi,
   now: Date = new Date(),
-  opts: { tenantId?: string; log?: (message: string) => void } = {},
+  opts: { tenantId?: string; log?: (message: string) => void; onFail?: (tenantId: string, phone: string) => void } = {},
 ): Promise<void> {
   await dispatchReactions(prisma, api, opts);
   const due = await prisma.message.findMany({
@@ -154,6 +154,7 @@ export async function dispatchOutbound(
   for (const m of due) {
     const fail = async (why: string) => {
       opts.log?.(`WhatsApp: no se envió el mensaje ${m.id}: ${why}`);
+      opts.onFail?.(m.conversation!.tenantId, m.conversation!.phone);
       await prisma.message.updateMany({ where: { id: m.id, status: "QUEUED" }, data: { status: "FAILED" } });
     };
     if (now.getTime() - m.scheduledAt.getTime() > MAX_DELAY) {

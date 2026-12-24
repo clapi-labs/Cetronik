@@ -2,10 +2,11 @@ import type { PrismaClient } from "@prisma/client";
 import { normalizePhone } from "../domain/phone.js";
 import type { WhatsAppInbound, WhatsAppStatus } from "../webhooks/routes.js";
 import type { WhatsAppMediaApi } from "../webhooks/whatsappMedia.js";
-import { recordMessage, type MessageKind } from "./conversations.js";
+import { previewOf, recordMessage, type MessageKind } from "./conversations.js";
 import { cleanFileName, fetchPendingMedia } from "./messageMedia.js";
 import { quoteAnswerReason } from "./orders.js";
 import { noteQuoteAnswer, readQuoteAnswer } from "./quotes.js";
+import { inboundPush, type PushMessage } from "./push.js";
 
 /** Lo que dice el mensaje. Lo que no se puede mostrar queda dicho con palabras, para que nunca se pierda. */
 function contentOf(msg: WhatsAppInbound): { body: string; kind?: MessageKind } {
@@ -32,7 +33,7 @@ export async function receiveWhatsApp(
   prisma: PrismaClient,
   msg: WhatsAppInbound,
   ctx: { tenantId: string },
-  opts: { media?: WhatsAppMediaApi | null; log?: (m: string) => void } = {},
+  opts: { media?: WhatsAppMediaApi | null; log?: (m: string) => void; notify?: (push: PushMessage) => void } = {},
 ): Promise<{ download: Promise<unknown> }> {
   // Un número que no pasa las reglas de un celular (por ejemplo, un fijo colombiano) igual se recibe tal como llegó.
   const phone = normalizePhone(msg.from, { bare: true }) ?? `+${msg.from}`;
@@ -93,6 +94,11 @@ export async function receiveWhatsApp(
     await tx.conversation.update({ where: { tenantId_phone: { tenantId, phone } }, data: { botPaused: true } });
     return saved;
   });
+
+  if (opts.notify) {
+    const name = customer ? (await prisma.customer.findUnique({ where: { id: customer.id }, select: { fullName: true } }))?.fullName : undefined;
+    opts.notify(inboundPush({ phone, name, text: previewOf(message), answer: answered && answer ? { answer, code: answered.code } : null }));
+  }
 
   const download =
     msg.media && opts.media

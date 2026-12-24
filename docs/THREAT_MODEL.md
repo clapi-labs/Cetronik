@@ -83,6 +83,12 @@ Prioridades: **Crítica** se resuelve antes de exponer el componente a internet;
 - Las entradas del portal se validan con zod, con límites de largo y de montos.
 - Cabeceras `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` y `Cache-Control: no-store` en la API.
 
+## Notificaciones
+
+- El aviso lleva el nombre del cliente y el comienzo de su mensaje, y se ve en la pantalla bloqueada del dispositivo que las activó. El contenido viaja cifrado hasta ese dispositivo.
+- Solo se aceptan direcciones de los servicios de avisos de Google, Mozilla, Apple y Microsoft, para que nadie ponga al servidor a escribir a otra parte.
+- La llave privada de firma está en la base (`Setting`); quien lea la base o un respaldo sin cifrar podría enviar avisos a los dispositivos suscritos.
+
 ## Siguientes pasos
 
 1. **Antes de exponer los webhooks (fase 1 y 2):** R1, R2, R3, R13 y R14. Van en #8, y la revisión de código queda en #11.

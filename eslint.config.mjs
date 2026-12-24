@@ -58,6 +58,8 @@ export default tseslint.config(
       "security/detect-non-literal-fs-filename": "off",
     },
   },
+  // El service worker del portal corre en el navegador, fuera de la página.
+  { files: ["apps/web/public/sw.js"], languageOptions: { globals: globals.serviceworker } },
   // Archivos de configuración (Node).
   { files: ["**/*.mjs"], languageOptions: { globals: globals.node } },
   // Scripts de arranque en consola: aquí sí se imprime.

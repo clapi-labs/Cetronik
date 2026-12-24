@@ -11,6 +11,7 @@ import { fetchPendingMedia } from "./services/messageMedia.js";
 import { createWhatsAppMediaApi } from "./webhooks/whatsappMedia.js";
 import { createWhatsAppSendApi } from "./webhooks/whatsappSend.js";
 import { dispatchOutbound } from "./services/outbound.js";
+import { failedPush, notify } from "./services/push.js";
 
 const config = loadConfig();
 const prisma = new PrismaClient();
@@ -23,7 +24,7 @@ if (webhookConfig.whatsappAppSecret && !whatsappMedia) app.log.warn("Falta WHATS
 await registerWebhooks(app, prisma, webhookConfig, {
   // Un cliente escribe: se guarda en Chats para que lo atienda una persona. El sistema no le contesta nada.
   whatsappMessage: async (msg, ctx) => {
-    await receiveWhatsApp(prisma, msg, ctx, { media: whatsappMedia, log: (m) => app.log.warn(m) });
+    await receiveWhatsApp(prisma, msg, ctx, { media: whatsappMedia, log: (m) => app.log.warn(m), notify: (push) => void notify(prisma, ctx.tenantId, push, { log: (m) => app.log.warn(m) }) });
   },
   whatsappStatus: (st, ctx) => receiveWhatsAppStatus(prisma, st, ctx),
 });
@@ -46,7 +47,10 @@ const sendTimer = whatsappSend
   ? setInterval(() => {
       if (sending) return;
       sending = true;
-      void dispatchOutbound(prisma, whatsappSend, new Date(), { log: (m) => app.log.warn(m) })
+      void dispatchOutbound(prisma, whatsappSend, new Date(), {
+        log: (m) => app.log.warn(m),
+        onFail: (tenantId, phone) => void notify(prisma, tenantId, failedPush(phone), { log: (m) => app.log.warn(m) }),
+      })
         .catch((e: unknown) => app.log.error(e))
         .finally(() => (sending = false));
     }, 2_000)

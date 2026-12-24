@@ -11,6 +11,7 @@ import { ROLE_LABEL } from "@/lib/format";
 import { isOwnerRole, MeContext } from "@/lib/me";
 import type { Me } from "@/lib/types";
 import { Spinner } from "./ui";
+import { AppBridge, AppSetup } from "./AppSetup";
 
 interface NavItem {
   href: string;
@@ -229,10 +230,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className={`main no-scrollbar${flush ? " flush" : ""}`}>
           <MeContext value={me}>
+            <AppBridge />
             {flush ? (
               children
             ) : (
               <div className="shell">
+                {pathname === "/" && <AppSetup dismissible />}
                 {children}
               </div>
             )}

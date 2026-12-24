@@ -1,9 +1,9 @@
 {
   "apps/api/package.json": {
-    "mtime": 1797900992.6578927,
-    "seen": 1797901074.993537,
-    "ast_hash": "bf63a3dbdc7c2d5ffaff0c5adf66e643",
-    "semantic_hash": "bf63a3dbdc7c2d5ffaff0c5adf66e643"
+    "mtime": 1798085899.4509306,
+    "seen": 1798086744.0371547,
+    "ast_hash": "c40270b2fffe6e04779f67198e2ea783",
+    "semantic_hash": ""
   },
   "apps/api/src/domain/businessHours.ts": {
     "mtime": 1796243058.956225,
@@ -54,9 +54,9 @@
     "semantic_hash": "036feef3aae82c752ffe20b08cabb3c1"
   },
   "README.md": {
-    "mtime": 1798080796.7881713,
-    "seen": 1798080890.499355,
-    "ast_hash": "07048b134861259eec051a3fc2aa6533",
+    "mtime": 1798086703.362093,
+    "seen": 1798086744.0371547,
+    "ast_hash": "e2e82f35fd423c3c961df90fcbf89659",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -66,9 +66,9 @@
     "semantic_hash": "6b5b70f9bff885bd584092b095a5b530"
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1798080796.7891674,
-    "seen": 1798080890.499355,
-    "ast_hash": "782c7bfb49a33544876ba6ac1be99f8d",
+    "mtime": 1798086703.3628402,
+    "seen": 1798086744.0371547,
+    "ast_hash": "ad1492e8adbd9e6c033e8e3c5b0bf7ca",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
@@ -108,9 +108,9 @@
     "semantic_hash": "6910cc9ae89e88d9b7e8b0144a629cf1"
   },
   "apps/api/src/app.ts": {
-    "mtime": 1798080788.5847127,
-    "seen": 1798080890.499355,
-    "ast_hash": "3c45fa4a726144a310a71e2b95d42c9f",
+    "mtime": 1798085963.9800053,
+    "seen": 1798086744.0371547,
+    "ast_hash": "a0cb45eb4f6bf69293497c12318c1764",
     "semantic_hash": ""
   },
   "apps/api/src/auth/password.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": "a41c985f5316ecb5c7c5f0e6cee71a0c"
   },
   "apps/api/src/index.ts": {
-    "mtime": 1798063798.4222593,
-    "seen": 1798063866.4451272,
-    "ast_hash": "72e1f8b1c6192d8b78313cc15a3b0df7",
+    "mtime": 1798085900.0377567,
+    "seen": 1798086744.0371547,
+    "ast_hash": "5747deee441546a72e27f6b9455b8862",
     "semantic_hash": ""
   },
   "apps/api/src/seed.ts": {
@@ -150,10 +150,10 @@
     "semantic_hash": "f90ee2b43556c32677f2892a0d94073c"
   },
   "apps/web/next.config.mjs": {
-    "mtime": 1797833345.783904,
-    "seen": 1797833722.1524458,
-    "ast_hash": "29d9c838ea840f75395379187325014a",
-    "semantic_hash": "29d9c838ea840f75395379187325014a"
+    "mtime": 1798085900.0758097,
+    "seen": 1798086744.0371547,
+    "ast_hash": "6f807b9e150950cc6789acf12a5ca0ee",
+    "semantic_hash": ""
   },
   "apps/web/package.json": {
     "mtime": 1796248803.1819208,
@@ -204,9 +204,9 @@
     "semantic_hash": "cfded2ecffd5b2a4835b4cb1c2c69976"
   },
   "apps/web/src/components/AppShell.tsx": {
-    "mtime": 1798080788.68945,
-    "seen": 1798080890.499355,
-    "ast_hash": "8c62fd9660b101cdbfa65dbc0c818ad6",
+    "mtime": 1798085900.0628097,
+    "seen": 1798086744.0371547,
+    "ast_hash": "aa3ee5245162deed5b9d675a8bbef98d",
     "semantic_hash": ""
   },
   "apps/web/src/components/DailyChart.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": "283a9f94a9316cdf9e2eee41a93e2f85"
   },
   "docs/e2e-check.py": {
-    "mtime": 1798053567.4031627,
-    "seen": 1798053612.6599383,
-    "ast_hash": "faec33204d33d9ed68e3b6aafdf9f920",
+    "mtime": 1798081539.8076012,
+    "seen": 1798086744.0371547,
+    "ast_hash": "417256525ee63e1dc0badff8a8bb478a",
     "semantic_hash": ""
   },
   "docs/responsive-check.py": {
@@ -354,10 +354,10 @@
     "semantic_hash": "1ecd77ec5fe889426b619002c48c2b12"
   },
   "eslint.config.mjs": {
-    "mtime": 1796263629.0765412,
-    "seen": 1796957746.666509,
-    "ast_hash": "da94405cd27fd92fe9b5051d42d2a067",
-    "semantic_hash": "da94405cd27fd92fe9b5051d42d2a067"
+    "mtime": 1798086052.689957,
+    "seen": 1798086744.0371547,
+    "ast_hash": "47a221bcad5019c8fbb0385da5cbdc40",
+    "semantic_hash": ""
   },
   "scripts/check-licenses.mjs": {
     "mtime": 1796264326.78049,
@@ -438,16 +438,16 @@
     "semantic_hash": "320714005fdf7095d9a04a7279733826"
   },
   "apps/web/src/app/(app)/cuenta/page.tsx": {
-    "mtime": 1798080147.4379482,
-    "seen": 1798080147.7197015,
-    "ast_hash": "48026edfbbeb1e2ad07644953349e2b0",
+    "mtime": 1798086695.6785069,
+    "seen": 1798086744.0371547,
+    "ast_hash": "a71549f1d21fb4b507fa3a3c8f7b8629",
     "semantic_hash": ""
   },
   "apps/web/src/proxy.ts": {
-    "mtime": 1796274384.7597768,
-    "seen": 1796957746.666509,
-    "ast_hash": "d92827d3550099606e20e59e8204aefa",
-    "semantic_hash": "d92827d3550099606e20e59e8204aefa"
+    "mtime": 1798085900.0758097,
+    "seen": 1798086744.0371547,
+    "ast_hash": "84aa492259310c53c45ae2bf0ec1146d",
+    "semantic_hash": ""
   },
   "docs/ops/db-roles.sql": {
     "mtime": 1796847944.592253,
@@ -492,9 +492,9 @@
     "semantic_hash": "da0ee2526e8d4a60ff6cc095292a999d"
   },
   "docs/THREAT_MODEL.md": {
-    "mtime": 1798080796.7891674,
-    "seen": 1798080890.499355,
-    "ast_hash": "637fa3d4c598828a19c64c3d93281e8c",
+    "mtime": 1798086703.3628402,
+    "seen": 1798086744.0371547,
+    "ast_hash": "ac9044893944cf85fef4f77147a82ed3",
     "semantic_hash": ""
   },
   "docs/WEBHOOKS_SECURITY.md": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/services/inbound.ts": {
-    "mtime": 1798047268.508788,
-    "seen": 1798047444.994013,
-    "ast_hash": "9d7cfba4ca7f3989c95d0221958c651f",
+    "mtime": 1798085900.0037234,
+    "seen": 1798086744.0371547,
+    "ast_hash": "e596827cd6a35f1b3356a8301631e84e",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261221010000_message_media/migration.sql": {
@@ -1152,9 +1152,9 @@
     "semantic_hash": ""
   },
   "apps/api/src/services/outbound.ts": {
-    "mtime": 1798079984.0512064,
-    "seen": 1798080147.7197015,
-    "ast_hash": "d26542d92be521ac183c72a3ae25f227",
+    "mtime": 1798085900.0177307,
+    "seen": 1798086744.0371547,
+    "ast_hash": "17730514d3137113947cd1aa67ac15bf",
     "semantic_hash": ""
   },
   "apps/api/src/webhooks/whatsappSend.ts": {
@@ -1209,6 +1209,48 @@
     "mtime": 1798080788.4262805,
     "seen": 1798080890.499355,
     "ast_hash": "8aa264f356c18c4e1f55f52ffc6fab04",
+    "semantic_hash": ""
+  },
+  "apps/api/prisma/migrations/20261224010000_push_notifications/migration.sql": {
+    "mtime": 1798085899.828941,
+    "seen": 1798086744.0371547,
+    "ast_hash": "2f70916d402d38de37185ae1dea1e7ea",
+    "semantic_hash": ""
+  },
+  "apps/api/src/push.test.ts": {
+    "mtime": 1798085932.5335982,
+    "seen": 1798086744.0371547,
+    "ast_hash": "d164933bb49639baa82cbdabbac26096",
+    "semantic_hash": ""
+  },
+  "apps/api/src/routes/push.ts": {
+    "mtime": 1798085932.51803,
+    "seen": 1798086744.0371547,
+    "ast_hash": "6a72d9a87e7263aae6445b7df1a7c15c",
+    "semantic_hash": ""
+  },
+  "apps/api/src/services/push.ts": {
+    "mtime": 1798086052.688959,
+    "seen": 1798086744.0371547,
+    "ast_hash": "3af831388fe40a92b16377d028562e27",
+    "semantic_hash": ""
+  },
+  "apps/web/public/sw.js": {
+    "mtime": 1798086052.689957,
+    "seen": 1798086744.0371547,
+    "ast_hash": "a3615574f3aed55077a36ae2aec92f17",
+    "semantic_hash": ""
+  },
+  "apps/web/src/components/AppSetup.tsx": {
+    "mtime": 1798086052.688959,
+    "seen": 1798086744.0371547,
+    "ast_hash": "bc15414e9f363a49563490633ee8ea32",
+    "semantic_hash": ""
+  },
+  "apps/web/src/lib/push.ts": {
+    "mtime": 1798085964.0165427,
+    "seen": 1798086744.0371547,
+    "ast_hash": "c8c0d3ce0c95a3c50d111aeb21d708d8",
     "semantic_hash": ""
   }
 }
