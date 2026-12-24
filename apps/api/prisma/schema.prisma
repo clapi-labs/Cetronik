@@ -77,8 +77,29 @@ model UserSession {
   lastSeenAt DateTime  @default(now())
   expiresAt  DateTime
   revokedAt  DateTime?
+  pushSubscriptions PushSubscription[]
 
   @@index([userId, revokedAt])
+}
+
+// Un dispositivo que activó las notificaciones. Al cerrar o vencer su sesión deja de recibirlas.
+model PushSubscription {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  endpoint  String      @unique
+  p256dh    String
+  auth      String
+  origin    String
+  createdAt DateTime    @default(now())
+
+  @@index([sessionId])
+}
+
+// Ajustes que el servidor crea solo (llaves de las notificaciones).
+model Setting {
+  key   String @id
+  value Json
 }
 
 // El cliente se registra solo con nombre completo y celular.

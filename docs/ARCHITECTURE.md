@@ -85,6 +85,10 @@ anulaciones y cierre del mes (ventas, costo de lo vendido y ganancia). Sus tabla
 `ProductSale`, `ProductSaleItem`) y rutas (`/store/*`) no tocan órdenes, pagos ni gastos. Detalle en
 [ALMACEN.md](ALMACEN.md).
 
+## Notificaciones al dispositivo
+
+`services/push.ts` envía por Web Push a las suscripciones (`PushSubscription`) cuya sesión sigue abierta y es del negocio. El service worker (`apps/web/public/sw.js`) no guarda nada en caché: solo muestra el aviso y abre la pantalla. Un fallo de envío nunca frena el mensaje o el registro que lo provocó.
+
 ## Fases
 
 1. **Base (en curso; falta conectar WhatsApp):** dominio, modelo de datos y flujo del equipo (recepción, búsqueda, cotización, etapas, abono y fecha límite).
