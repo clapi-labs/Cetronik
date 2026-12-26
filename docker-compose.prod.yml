@@ -62,6 +62,8 @@ services:
       WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
       WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-}
       WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      # "manual" (una persona envía desde «Por enviar») o "api" (envía el sistema).
+      WHATSAPP_MODE: ${WHATSAPP_MODE:-manual}
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [internal]

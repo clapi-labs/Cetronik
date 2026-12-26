@@ -1,5 +1,5 @@
 /**
- * Regla de color del portal: verde WhatsApp (`btn wa`) = al tocarlo se le envía una plantilla al cliente; azul = no se le envía nada.
+ * Regla de color del portal: verde WhatsApp (`btn wa`) = es un mensaje para el cliente (se envía o queda listo para enviar); azul = no le llega nada.
  * Lucide no trae el logo de WhatsApp, por eso va dibujado.
  */
 export function WhatsAppIcon({ size = 18 }: { size?: number }) {

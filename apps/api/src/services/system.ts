@@ -6,7 +6,7 @@ import { dbIsUp } from "./watchdog.js";
 /** Un mensaje en cola que ya debió salir hace más de esto indica que algo no está enviando. */
 const STUCK_AFTER = 5 * 60_000;
 
-export async function systemHealth(prisma: PrismaClient, tenantId: string, opts: { whatsappToken: boolean; now?: Date }) {
+export async function systemHealth(prisma: PrismaClient, tenantId: string, opts: { whatsappToken: boolean; manual?: boolean; now?: Date }) {
   const now = opts.now ?? new Date();
   const ofTenant = { conversation: { tenantId } };
   const [up, size, tenant, lastIn, lastOut, stuck, failed] = await Promise.all([
@@ -26,7 +26,8 @@ export async function systemHealth(prisma: PrismaClient, tenantId: string, opts:
       configured: opts.whatsappToken && !!tenant.whatsappNumberId,
       lastReceivedAt: lastIn?.createdAt ?? null,
       lastSentAt: lastOut?.sentAt ?? null,
-      stuck,
+      // En modo manual lo que está en cola espera a una persona: no es una falla.
+      stuck: opts.manual ? 0 : stuck,
       failed24h: failed,
     },
   };

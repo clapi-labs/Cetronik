@@ -1,5 +1,5 @@
 "use client";
-import { Activity, BarChart3, Bell, BellRing, CircleDollarSign, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Store, Tags, Users, type LucideIcon } from "lucide-react";
+import { Activity, BarChart3, Bell, BellRing, CircleDollarSign, KeyRound, LayoutGrid, LogOut, MessagesSquare, Receipt, Send, Store, Tags, Users, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,11 +23,14 @@ interface NavItem {
   ownerOnly?: boolean;
   /** Cómo va el sistema: solo el desarrollador. En el celular van en el menú de arriba, no en la barra. */
   devOnly?: boolean;
+  /** Solo en ese modo de WhatsApp: «Por enviar» (manual) o «Chats» (api). */
+  mode?: "manual" | "api";
 }
 
 const NAV: NavItem[] = [
   { href: "/", label: "Equipos", icon: LayoutGrid },
-  { href: "/conversaciones", label: "Chats", icon: MessagesSquare },
+  { href: "/por-enviar", label: "Por enviar", short: "Enviar", icon: Send, mode: "manual" },
+  { href: "/conversaciones", label: "Chats", icon: MessagesSquare, mode: "api" },
   { href: "/recordatorios", label: "Recordatorios", short: "Avisos", icon: BellRing },
   // Lo que se cobra por cada arreglo: se usa al registrar equipos; solo el dueño lo cambia.
   { href: "/precios", label: "Lista de precios", short: "Precios", icon: Tags },
@@ -142,6 +145,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<Me | null>(null);
   const [online, setOnline] = useState(true);
   const [needsHelp, setNeedsHelp] = useState(0);
+  const [toSend, setToSend] = useState(0);
+  const mode = me?.whatsapp === "api" ? "api" : "manual";
   const [urgent, setUrgent] = useState(0);
   const [reminders, setReminders] = useState(0);
   const [restock, setRestock] = useState(0);
@@ -155,18 +160,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       });
   }, [router]);
 
-  // Cada pocos segundos: cuántos chats piden ayuda y si el servidor responde.
+  // Cada pocos segundos: cuántos mensajes o chats esperan y si el servidor responde.
   useEffect(() => {
     if (!ready) return;
     let alive = true;
     const tick = () =>
       Promise.all([
-        api<{ count: number }>("/conversations/needs-help"),
+        api<{ count: number }>(mode === "api" ? "/conversations/needs-help" : "/outbox/count"),
         api<{ count: number }>("/orders/urgent"),
         api<{ count: number }>("/reminders/count"),
         api<{ count: number }>("/store/low-stock"),
       ])
-        .then(([chats, orders, recs, low]) => alive && (setNeedsHelp(chats.count), setUrgent(orders.count), setReminders(recs.count), setRestock(low.count), setOnline(true)))
+        .then(([waiting, orders, recs, low]) => alive && ((mode === "api" ? setNeedsHelp : setToSend)(waiting.count), setUrgent(orders.count), setReminders(recs.count), setRestock(low.count), setOnline(true)))
         .catch((e) => {
           if (!alive) return;
           if (e instanceof ApiError && e.status === 401) router.replace("/login");
@@ -182,15 +187,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [ready, router]);
+  }, [ready, router, mode]);
 
   if (!ready) return <Spinner />;
 
   const flush = pathname.startsWith("/conversaciones"); // el chat usa toda la pantalla
-  const BADGES: Record<string, number> = { "/conversaciones": needsHelp, "/": urgent, "/recordatorios": reminders, "/almacen": restock };
+  const BADGES: Record<string, number> = { "/por-enviar": toSend, "/conversaciones": needsHelp, "/": urgent, "/recordatorios": reminders, "/almacen": restock };
   const badge = (href: string) => BADGES[href] ?? 0;
+  const bell =
+    mode === "api"
+      ? { href: "/conversaciones", count: needsHelp, label: needsHelp > 0 ? `Notificaciones: ${needsHelp} chat(s) piden ayuda` : "Notificaciones" }
+      : { href: "/por-enviar", count: toSend, label: toSend > 0 ? `Notificaciones: ${toSend} mensaje(s) por enviar` : "Notificaciones" };
   // Sin saber aún el rol (error de red al entrar) se muestra lo de todos; la API decide de todas formas.
-  const nav = NAV.filter((item) => (!item.ownerOnly || isOwnerRole(me?.role)) && (!item.devOnly || me?.role === "DEV"));
+  const nav = NAV.filter((item) => (!item.mode || item.mode === mode) && (!item.ownerOnly || isOwnerRole(me?.role)) && (!item.devOnly || me?.role === "DEV"));
 
   return (
     <div className="app">
@@ -220,9 +229,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <Signature left />
           <div className="head-right">
             <LiveStatus online={online} />
-            <Link href="/conversaciones" className="hbtn" aria-label={needsHelp > 0 ? `Notificaciones: ${needsHelp} chat(s) piden ayuda` : "Notificaciones"}>
+            <Link href={bell.href} className="hbtn" aria-label={bell.label}>
               <Bell size={19} />
-              {needsHelp > 0 && <span className="pill">{needsHelp}</span>}
+              {bell.count > 0 && <span className="pill">{bell.count}</span>}
             </Link>
             <ClientMenu compact me={me} />
           </div>

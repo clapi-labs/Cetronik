@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { BadgeCheck, ChevronDown, Clock, MessageSquare, PackageCheck, Pencil, Send, Undo2, Wrench } from "lucide-react";
 import { api } from "@/lib/api";
-import { formText, money } from "@/lib/format";
-import { useCanEdit } from "@/lib/me";
+import { formText, money, waLink } from "@/lib/format";
+import { useCanEdit, useManualWhatsApp } from "@/lib/me";
 import { MoneyInput } from "@/components/MoneyInput";
 import { WhatsAppIcon } from "@/components/WhatsApp";
 import type { OrderDetail } from "@/lib/types";
@@ -12,8 +12,11 @@ import type { OrderDetail } from "@/lib/types";
 type Panel = "quote" | "prepaid" | "paid" | "later" | "reject" | "return" | "ready" | "deliver";
 
 const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
-/** Va junto a cada botón verde: esa acción pone una plantilla en la cola de WhatsApp del cliente. */
-const NOTICE = "Al tocar el botón verde se le envía un mensaje al cliente por WhatsApp.";
+/** Va junto a cada botón verde: esa acción prepara un mensaje para el cliente. */
+const NOTICE = {
+  manual: "Al tocar el botón verde queda listo el mensaje: arriba aparece el botón para enviarlo desde tu WhatsApp.",
+  api: "Al tocar el botón verde se le envía un mensaje al cliente por WhatsApp.",
+};
 
 /** Lo que falta por cobrar al entregar: el precio acordado menos lo ya pagado (abono). */
 export const balanceOf = (o: OrderDetail) => (o.finalPrice ? Math.max(0, o.finalPrice - o.payments.reduce((sum, p) => sum + p.amount, 0)) : 0);
@@ -24,6 +27,8 @@ export const balanceOf = (o: OrderDetail) => (o.finalPrice ? Math.max(0, o.final
  */
 export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () => Promise<void> | void }) {
   const canEdit = useCanEdit();
+  const manual = useManualWhatsApp();
+  const notice = NOTICE[manual ? "manual" : "api"];
   const [panel, setPanel] = useState<Panel | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -125,7 +130,11 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
             {waiting && <button className="btn" onClick={() => open("deliver")}><PackageCheck size={18} aria-hidden /> Entregar al cliente</button>}
           </div>
           {answer && o.status === "QUOTE_SENT" && (
-            <Link className="step-more" href={`/conversaciones?tel=${encodeURIComponent(o.customer.phone)}`}><MessageSquare size={18} aria-hidden /> Escribirle en el chat</Link>
+            manual ? (
+              <a className="step-more" {...waLink(o.customer.phone)}><MessageSquare size={18} aria-hidden /> Escribirle por WhatsApp</a>
+            ) : (
+              <Link className="step-more" href={`/conversaciones?tel=${encodeURIComponent(o.customer.phone)}`}><MessageSquare size={18} aria-hidden /> Escribirle en el chat</Link>
+            )
           )}
           {/* Lo menos frecuente queda recogido: a la vista solo está el paso normal. */}
           {!waiting && (
@@ -156,7 +165,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
             Nota para ustedes (opcional, el cliente no la ve)
             <input className="input" name="notes" maxLength={300} />
           </label>
-          <p className="muted" style={{ fontSize: "0.88rem" }}>{NOTICE} Si responde «Aprobar» o «Rechazar», su chat se pinta de verde o rojo.</p>
+          <p className="muted" style={{ fontSize: "0.88rem" }}>{notice}{manual ? "" : " Si responde «Aprobar» o «Rechazar», su chat se pinta de verde o rojo."}</p>
           <div className="row" style={{ gap: 8 }}>
             <button className="btn wa" disabled={busy || total <= 0}><WhatsAppIcon /> {busy ? "Guardando…" : "Guardar y avisar"}</button>
             <Cancel />
@@ -205,7 +214,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "reject" && (
         <form className="stack" onSubmit={reject}>
-          <p>El cliente no aceptó el precio. El equipo queda listo para devolverlo sin reparar. {NOTICE}</p>
+          <p>El cliente no aceptó el precio. El equipo queda listo para devolverlo sin reparar. {notice}</p>
           <label className="field">
             Lo que dijo el cliente (opcional)
             <input className="input" name="reason" maxLength={300} />
@@ -219,7 +228,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "return" && (
         <form className="stack" onSubmit={giveBack}>
-          <p>El equipo se devuelve sin repararlo y queda listo para que lo recojan. {NOTICE}</p>
+          <p>El equipo se devuelve sin repararlo y queda listo para que lo recojan. {notice}</p>
           <label className="field">
             Motivo
             <input className="input" name="reason" required minLength={2} maxLength={300} autoFocus />
@@ -233,7 +242,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "ready" && (
         <Confirm
-          text={`El equipo queda listo para recoger. ${NOTICE}${balance ? ` El saldo por pagar es ${money(balance)}.` : ""} Empiezan los recordatorios de retiro.`}
+          text={`El equipo queda listo para recoger. ${notice}${balance ? ` El saldo por pagar es ${money(balance)}.` : ""} Empiezan los recordatorios de retiro.`}
           label="Listo, avisar al cliente"
           onYes={() => run("status", { to: "READY" })}
         />
@@ -241,7 +250,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
 
       {panel === "deliver" && (
         <Confirm
-          text={`Se registra la entrega.${o.status === "READY" && balance ? ` Se cobra el saldo de ${money(balance)}.` : ""} ${NOTICE}`}
+          text={`Se registra la entrega.${o.status === "READY" && balance ? ` Se cobra el saldo de ${money(balance)}.` : ""} ${notice}`}
           label="Entregar y avisar"
           onYes={() => run("status", { to: "DELIVERED" })}
         />

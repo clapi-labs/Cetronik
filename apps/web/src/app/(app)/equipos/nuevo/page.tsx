@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent,
 import { Camera, CalendarDays, ChevronDown, Images, PackageOpen, Search, UserRound, Wallet, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { addDays, dayLabel, money, todayBogota } from "@/lib/format";
-import { useCanEdit } from "@/lib/me";
+import { useCanEdit, useManualWhatsApp } from "@/lib/me";
 import { useApi } from "@/lib/useApi";
 import type { PriceItem } from "@/lib/types";
 import { MAX_PHOTOS, preparePhoto } from "@/components/Photos";
@@ -68,6 +68,7 @@ function More({ icon, title, summary, open, onToggle, children }: { icon: ReactN
 export default function NuevoEquipoPage() {
   const router = useRouter();
   const canEdit = useCanEdit();
+  const manual = useManualWhatsApp();
   const today = useMemo(() => todayBogota(), []);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -426,7 +427,7 @@ export default function NuevoEquipoPage() {
 
           <section className="card" aria-labelledby="q-photos">
             <h2 className="q" id="q-photos">Fotos <span className="muted">(opcional, hasta {MAX_PHOTOS})</span></h2>
-            <p className="muted" style={{ fontSize: "0.88rem", margin: "-4px 0 12px" }}>Se le envían al cliente junto con el aviso.</p>
+            <p className="muted" style={{ fontSize: "0.88rem", margin: "-4px 0 12px" }}>{manual ? "Quedan en el equipo. Desde el aviso puedes compartirlas con el cliente." : "Se le envían al cliente junto con el aviso."}</p>
             {photos.length > 0 && (
               <div className="photo-grid" style={{ marginBottom: 12 }}>
                 {photos.map((p, i) => (

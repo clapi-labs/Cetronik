@@ -297,15 +297,24 @@ def run(viewport, label):
             page.wait_for_selector(".crow")
             expect(page.locator(".crow.help")).to_have_count(0)
 
-        @step(S("Chats: «Abrir chat» desde un equipo abre el chat de ese cliente"))
+        @step(S("Por enviar: el botón abre el chat del cliente con el texto, lo da por enviado y se puede devolver"))
         def _():
-            page.goto(f"{BASE}/")
-            page.locator("a.order").first.click()
-            link = page.locator("a:has-text('Abrir chat')")
-            digits = re.sub(r"\D", "", link.get_attribute("href").split("tel=")[1].replace("%2B", ""))[-10:]
-            link.click()
-            page.wait_for_selector(".thread-head .num")
-            assert re.sub(r"\D", "", page.locator(".thread-head .num").inner_text())[-10:] == digits
+            page.goto(f"{BASE}/por-enviar")
+            page.wait_for_selector(".outbox")
+            axe_check(page, "por enviar")
+            before = page.locator(".outbox").count()
+            first = page.locator(".outbox").first
+            link = first.locator("a:has-text('Enviar por WhatsApp')")
+            href = link.get_attribute("href")
+            assert re.match(r"https://wa\.me/57\d{10}\?text=Hola", href), href
+            # Sin salir a internet: la pestaña de WhatsApp se responde aquí mismo.
+            page.context.route("https://wa.me/**", lambda route: route.fulfill(body="ok", content_type="text/plain"))
+            with page.context.expect_page() as popup:
+                link.click()
+            popup.value.close()
+            expect(page.locator(".outbox")).to_have_count(before - 1)
+            page.locator(".outbox-sent").first.get_by_role("button", name="No lo envié").click()
+            expect(page.locator(".outbox")).to_have_count(before)
             page.goto(f"{BASE}/conversaciones")
             page.wait_for_selector(".crow")
 
@@ -462,7 +471,6 @@ def run(viewport, label):
             expect(page.locator("h2", has_text="Necesitan a alguien")).to_be_visible()
             needs = page.locator(".rmd.needs", has_text="Confirmar reciclaje")
             expect(needs).to_have_count(1)
-            assert page.locator("a:has-text('WhatsApp')").count() == 0  # ya no se abre WhatsApp desde aquí
             page.locator(".rmd:not(.needs)").first.get_by_role("button", name="Ver mensaje").click()
             expect(page.locator(".rmd .bubble").first).to_be_visible()
             needs.get_by_role("button", name="Reciclar").click()
@@ -479,7 +487,7 @@ def run(viewport, label):
             page.locator(".order").first.click()
             page.wait_for_selector("input[aria-label='Elegir fotos del equipo']", state="attached")
             axe_check(page, "detalle del equipo")
-            for path, wait, name in [("/conversaciones", "h1", "Chats"), ("/recordatorios", "h1", "Recordatorios"), ("/contabilidad", ".kpi-main", "Contabilidad"), ("/gastos", "h1", "Gastos")]:
+            for path, wait, name in [("/por-enviar", "h1", "Por enviar"), ("/conversaciones", "h1", "Chats"), ("/recordatorios", "h1", "Recordatorios"), ("/contabilidad", ".kpi-main", "Contabilidad"), ("/gastos", "h1", "Gastos")]:
                 page.goto(f"{BASE}{path}")
                 page.wait_for_selector(wait)
                 page.wait_for_timeout(500)
@@ -703,8 +711,8 @@ def run(viewport, label):
         @step(S("la barra de navegación lleva a cada sección"))
         def _():
             nav = ".tabbar" if viewport["width"] < 1024 else ".rail"
-            short = {"Recordatorios": "Avisos", "Contabilidad": "Cuentas"} if nav == ".tabbar" else {}  # nombres cortos en la barra del celular
-            for label, path in [("Equipos", "/"), ("Chats", "/conversaciones"), ("Recordatorios", "/recordatorios"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos"), ("Almacén", "/almacen")]:
+            short = {"Por enviar": "Enviar", "Recordatorios": "Avisos", "Contabilidad": "Cuentas"} if nav == ".tabbar" else {}  # nombres cortos en la barra del celular
+            for label, path in [("Equipos", "/"), ("Por enviar", "/por-enviar"), ("Recordatorios", "/recordatorios"), ("Contabilidad", "/contabilidad"), ("Gastos", "/gastos"), ("Almacén", "/almacen")]:
                 shown = short.get(label, label)
                 page.click(f"{nav} a:has-text('{shown}')")
                 page.wait_for_timeout(400)

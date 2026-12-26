@@ -97,7 +97,7 @@ describe("recordatorios: envío automático", () => {
   it("al vencer se envía solo: aviso en el chat del cliente, evento, y pasa a Enviados", async () => {
     const t = await tenant("envio");
     const o = await t.quoted();
-    await t.quoteReminders(o.id, [-3, -2, -1, 2]);
+    await t.quoteReminders(o.id, [-3, -2, -1, 10]); // 10: el envío simulado cae en la siguiente ventana de atención (hasta 3 días después)
     expect(await t.dispatch()).toBe(1);
     const sent = await prisma.reminder.findMany({ where: { orderId: o.id, sentAt: { not: null } }, include: { message: true } });
     expect(sent).toHaveLength(1);

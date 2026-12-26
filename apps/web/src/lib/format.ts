@@ -49,7 +49,20 @@ export const STAGES: { id: Stage; label: string; statuses: Status[] }[] = [
   { id: "pickup", label: "Para retirar", statuses: ["READY", "RETURN_READY"] },
 ];
 
-export const waLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")}`;
+/**
+ * Atributos del enlace que abre el chat de ese celular; con `text`, el mensaje queda escrito para tocar «enviar».
+ * El número del negocio está en WhatsApp **Business**: en Android se pide esa aplicación por su nombre (si no está
+ * instalada, Android ofrece instalarla, y nunca sale desde el WhatsApp personal). En iPhone y computador no se puede
+ * elegir: se usa `wa.me` y abre el WhatsApp que tenga el equipo.
+ */
+export function waLink(phone: string, text?: string, userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent) {
+  const digits = phone.replace(/\D/g, "");
+  const query = text ? `text=${encodeURIComponent(text)}` : "";
+  if (/Android/i.test(userAgent)) {
+    return { href: `intent://send?phone=${digits}${query ? `&${query}` : ""}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end` };
+  }
+  return { href: `https://wa.me/${digits}${query ? `?${query}` : ""}`, target: "_blank", rel: "noopener noreferrer" };
+}
 export const phoneLabel = (p: string) => p.replace(/^\+57(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3");
 
 /** "vie 5 dic" para un día AAAA-MM-DD. */

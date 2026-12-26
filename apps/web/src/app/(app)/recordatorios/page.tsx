@@ -4,10 +4,12 @@ import { useApi } from "@/lib/useApi";
 import type { ReminderView, RemindersResponse } from "@/lib/types";
 import { ErrorBox, Spinner } from "@/components/ui";
 import { dayGroup, ReminderCard } from "@/components/Reminders";
+import { useManualWhatsApp } from "@/lib/me";
 
 const GROUPS = ["Hoy", "Mañana", "Esta semana", "Más adelante"] as const;
 
 export default function RecordatoriosPage() {
+  const manual = useManualWhatsApp();
   const [view, setView] = useState<ReminderView>("next");
   const { data, error, loading, reload } = useApi<RemindersResponse>(`/reminders?view=${view}`);
   const items = data?.items ?? [];
@@ -19,20 +21,20 @@ export default function RecordatoriosPage() {
     <>
       <header className="topbar">
         <h1>Recordatorios</h1>
-        <p className="sub">Se envían solos por WhatsApp, de lunes a viernes de 9:30 a 6:00</p>
+        <p className="sub">{manual ? "Cuando toca, el mensaje queda en «Por enviar» para que lo mandes" : "Se envían solos por WhatsApp, de lunes a viernes de 9:30 a 6:00"}</p>
       </header>
 
       <div className="stack">
         {data && (
           <div className="rmd-sum">
-            <div><b>{data.counts.today}</b><span>salen hoy</span></div>
+            <div><b>{data.counts.today}</b><span>{manual ? "para hoy" : "salen hoy"}</span></div>
             <div className={data.counts.needs ? "warn" : ""}><b>{data.counts.needs}</b><span>necesitan a alguien</span></div>
-            <div><b>{data.counts.sentWeek}</b><span>enviados en 7 días</span></div>
+            <div><b>{data.counts.sentWeek}</b><span>{manual ? "preparados en 7 días" : "enviados en 7 días"}</span></div>
           </div>
         )}
 
         <div className="chips" role="group" aria-label="Ver recordatorios">
-          <button className="chip" aria-pressed={view === "next"} onClick={() => setView("next")}>Por enviar</button>
+          <button className="chip" aria-pressed={view === "next"} onClick={() => setView("next")}>{manual ? "Programados" : "Por enviar"}</button>
           <button className="chip" aria-pressed={view === "sent"} onClick={() => setView("sent")}>Enviados</button>
         </div>
 

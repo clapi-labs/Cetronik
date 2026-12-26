@@ -33,7 +33,8 @@ Internet ──443──▶ Caddy ──┬── /webhooks/*  ──▶ api:401
    DATABASE_URL=postgresql://cetronik_owner:<POSTGRES_PASSWORD>@db:5432/cetronik?sslmode=require         # ver paso 6: pasa a cetronik_app
    SESSION_SECRET=…                    # node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
    SITE_ADDRESS=app.tu-dominio.co      # Caddy saca y renueva el certificado HTTPS solo
-   # WHATSAPP_APP_SECRET= WHATSAPP_VERIFY_TOKEN= WHATSAPP_ACCESS_TOKEN=   # cuando se conecte WhatsApp (issues #3-#5)
+   # WHATSAPP_MODE=manual                                                  # "manual" (por defecto): los envía una persona desde «Por enviar»; "api": los envía el sistema
+   # WHATSAPP_APP_SECRET= WHATSAPP_VERIFY_TOKEN= WHATSAPP_ACCESS_TOKEN=   # solo con "api" (issues #3-#5)
    IMAGE_TAG=2026-12-08                # etiqueta de las imágenes (ver «Actualizar»)
    ```
 

@@ -5,10 +5,10 @@ import type { SessionPayload } from "../auth/session.js";
 import { systemHealth, systemUsage } from "../services/system.js";
 
 /** Solo el desarrollador llega aquí: lo decide `forbiddenReason` (auth/roles.ts) para todo /system. */
-export function registerSystemRoutes(app: FastifyInstance, prisma: PrismaClient, requireAuth: (req: FastifyRequest) => SessionPayload) {
+export function registerSystemRoutes(app: FastifyInstance, prisma: PrismaClient, requireAuth: (req: FastifyRequest) => SessionPayload, opts: { manual: boolean }) {
   const rate = z.number().int().min(0).max(100_000_000).nullable();
 
-  app.get("/system/health", async (req) => systemHealth(prisma, requireAuth(req).tid, { whatsappToken: !!process.env.WHATSAPP_ACCESS_TOKEN }));
+  app.get("/system/health", async (req) => systemHealth(prisma, requireAuth(req).tid, { whatsappToken: !!process.env.WHATSAPP_ACCESS_TOKEN, manual: opts.manual }));
 
   app.get("/system/usage", async (req) => systemUsage(prisma, requireAuth(req).tid));
 

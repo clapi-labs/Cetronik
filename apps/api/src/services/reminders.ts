@@ -36,7 +36,7 @@ const INCLUDE = {
       quotes: { orderBy: { version: "desc" }, take: 1, select: { total: true } },
     },
   },
-  message: { select: { status: true, body: true, scheduledAt: true, sentAt: true } },
+  message: { select: { id: true, status: true, body: true, scheduledAt: true, sentAt: true } },
 } satisfies Prisma.ReminderInclude;
 
 type Row = Prisma.ReminderGetPayload<{ include: typeof INCLUDE }>;
@@ -54,7 +54,7 @@ export interface ReminderItem {
   step: { n: number; of: number } | null;
   /** El texto que le llega al cliente: el que salió o, si todavía no sale, el que se enviará. */
   text: string | null;
-  message: { status: string; scheduledAt: Date; sentAt: Date | null } | null;
+  message: { id: string; status: string; scheduledAt: Date; sentAt: Date | null } | null;
   order: { id: string; code: string; status: string; deviceType: string; brand: string | null; amount: number | null };
   customer: { fullName: string; phone: string };
 }
@@ -103,7 +103,7 @@ function toItem(r: Row, now: Date, steps: Map<string, { n: number; of: number }>
     resolvedAt: r.resolvedAt,
     step: steps.get(r.id) ?? null,
     text: r.message?.body ?? messageFor(r.kind, ctxOf(r.order))?.body ?? null,
-    message: r.message ? { status: r.message.status, scheduledAt: r.message.scheduledAt, sentAt: r.message.sentAt } : null,
+    message: r.message ? { id: r.message.id, status: r.message.status, scheduledAt: r.message.scheduledAt, sentAt: r.message.sentAt } : null,
     order: {
       id: r.order.id,
       code: r.order.code,
@@ -226,7 +226,7 @@ export async function countNeedsReminders(prisma: PrismaClient, tenantId: string
 export async function dispatchDueReminders(
   prisma: PrismaClient,
   now = new Date(),
-  opts: { log?: (m: string) => void; tenantId?: string } = {},
+  opts: { log?: (m: string) => void; tenantId?: string; onQueued?: (tenantId: string) => void } = {},
 ): Promise<number> {
   if (!isWithinBusinessHours(now)) return 0;
   const due = await prisma.reminder.findMany({
@@ -239,6 +239,7 @@ export async function dispatchDueReminders(
   for (const r of due) byOrder.set(r.orderId, [...(byOrder.get(r.orderId) ?? []), r]);
 
   let sent = 0;
+  const notified = new Set<string>();
   for (const rows of byOrder.values()) {
     // Del retiro, solo cuenta el más avanzado que haya vencido (el aviso final reemplaza al de 30 días).
     const pickup = rows.filter((r) => r.kind !== "QUOTE_DAILY");
@@ -262,6 +263,8 @@ export async function dispatchDueReminders(
           const claimed = await tx.reminder.updateMany({ where: { id: latest.id, sentAt: null, cancelledAt: null }, data: { sentAt: now } });
           if (claimed.count === 0) return false;
           const built = messageFor(kind, { customerName: order.customer.fullName, code: order.code, deviceType: order.deviceType, brand: order.brand })!;
+          // Un recordatorio anterior igual que nadie ha enviado queda reemplazado: el cliente no recibe dos.
+          await tx.message.updateMany({ where: { orderId: order.id, direction: "OUT", template: built.template, status: { in: ["QUEUED", "HELD"] } }, data: { status: "CANCELLED" } });
           const message = await queueCustomerNotice(tx, {
             tenantId: order.tenantId,
             customerId: order.customerId,
@@ -275,13 +278,17 @@ export async function dispatchDueReminders(
           await tx.orderEvent.create({ data: { orderId: order.id, type: "REMINDER_SENT", note: `Recordatorio enviado: ${LABEL[kind]}`, at: now } });
           return true;
         });
-        if (queued) sent++;
+        if (queued) {
+          sent++;
+          notified.add(latest.order.tenantId);
+        }
       } catch (e) {
         // Un recordatorio con problemas no frena a los demás: se reintenta en la siguiente vuelta.
         opts.log?.(`No se pudo enviar el recordatorio ${latest.id} (${order.code}): ${e instanceof Error ? e.message : String(e)}`);
       }
     }
   }
+  for (const tenantId of notified) opts.onQueued?.(tenantId);
   return sent;
 }
 
