@@ -12,6 +12,9 @@ const schema = z.object({
   // IPs (separadas por coma) del proxy en el que se confía para leer X-Forwarded-For, p. ej. el servidor de Next.
   // Sin esto la API ve siempre la IP del proxy y el límite de intentos por IP se vuelve global.
   TRUST_PROXY: z.string().optional(),
+  // Cómo salen los avisos. "manual": el número sigue en la app de WhatsApp Business y una persona los envía desde el
+  // portal («Por enviar»). "api": los envía el sistema por la API de Meta y se atiende en Chats.
+  WHATSAPP_MODE: z.enum(["manual", "api"]).default("manual"),
 });
 
 export type Config = z.infer<typeof schema>;

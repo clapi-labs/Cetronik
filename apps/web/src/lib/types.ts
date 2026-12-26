@@ -40,6 +40,7 @@ export interface OrderPhoto {
 
 export interface OrderDetail {
   reminders: ReminderItem[];
+  outbox: OutboxItem[];
   id: string;
   code: string;
   status: Status;
@@ -175,7 +176,7 @@ export interface ReminderItem {
   step: { n: number; of: number } | null;
   /** El texto que le llega (o le llegará) al cliente. */
   text: string | null;
-  message: { status: string; scheduledAt: string; sentAt: string | null } | null;
+  message: { id: string; status: string; scheduledAt: string; sentAt: string | null } | null;
   order: { id: string; code: string; status: Status; deviceType: string; brand: string | null; amount: number | null };
   customer: { fullName: string; phone: string };
 }
@@ -266,6 +267,26 @@ export interface Me {
   name: string;
   role: Role;
   business: string;
+  /** "manual": los avisos los envía una persona desde «Por enviar»; "api": los envía el sistema y se atiende en Chats. */
+  whatsapp: "manual" | "api";
+}
+
+/** Un aviso que una persona envía desde su WhatsApp. */
+export interface OutboxItem {
+  id: string;
+  text: string;
+  phone: string;
+  name: string | null;
+  photo: boolean;
+  createdAt: string;
+  sentAt: string | null;
+  order: { id: string; code: string; deviceType: string; brand: string | null } | null;
+}
+
+export interface OutboxResponse {
+  pending: OutboxItem[];
+  /** Los enviados a mano en las últimas 24 horas. */
+  sent: OutboxItem[];
 }
 
 export interface PortalUser {

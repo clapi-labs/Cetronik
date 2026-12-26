@@ -29,6 +29,8 @@ import { registerStoreRoutes } from "./routes/store.js";
 import { registerUserRoutes } from "./routes/users.js";
 import { registerSystemRoutes } from "./routes/system.js";
 import { registerPushRoutes } from "./routes/push.js";
+import { registerOutboxRoutes } from "./routes/outbox.js";
+import { listOutbox } from "./services/outbox.js";
 import { newOrderPush, notify } from "./services/push.js";
 import { getThread, listConversations, reactToMessage, sendAgentMessage, sendShopLocation, updateConversation } from "./services/conversations.js";
 import { getMessageFile, sendAgentFile } from "./services/messageMedia.js";
@@ -57,7 +59,7 @@ function tooManyAttempts(reply: FastifyReply, wait: number) {
 
 export async function buildApp(
   prisma: PrismaClient,
-  config: Pick<Config, "SESSION_SECRET" | "NODE_ENV"> & Partial<Pick<Config, "TRUST_PROXY">>,
+  config: Pick<Config, "SESSION_SECRET" | "NODE_ENV"> & Partial<Pick<Config, "TRUST_PROXY" | "WHATSAPP_MODE">>,
 ): Promise<FastifyInstance> {
   const trustProxy = config.TRUST_PROXY?.split(",").map((ip) => ip.trim()).filter(Boolean);
   const app = Fastify({
@@ -71,6 +73,7 @@ export async function buildApp(
     trustProxy: trustProxy?.length ? trustProxy : false,
   });
   const throttle = new LoginThrottle(prisma);
+  const whatsappMode = config.WHATSAPP_MODE ?? "manual";
   await app.register(cookie);
   await app.register(rateLimit, { global: false });
 
@@ -233,7 +236,7 @@ export async function buildApp(
       await extendSession(prisma, s.sid);
       setSessionCookie(reply, who, s.sid);
     }
-    return { username: user.username, name: s.name, role: s.role, business: tenant.name };
+    return { username: user.username, name: s.name, role: s.role, business: tenant.name, whatsapp: whatsappMode };
   });
 
   // Dispositivos con la sesión abierta (Cuenta), para reconocerlos y cerrar los que no sean propios.
@@ -541,7 +544,8 @@ export async function buildApp(
     if (!order) return reply.code(404).send({ error: "Orden no encontrada" });
     // Lo gastado en el equipo (repuestos y demás): es interno, nunca le llega al cliente.
     const costs = await listCosts(prisma, s.tid, order.id);
-    return { ...order, costs, costTotal: totalCost(costs), photos: await listPhotos(prisma, s.tid, order.id), reminders: await listOrderReminders(prisma, s.tid, order.id), ...urgencyFields(order) };
+    const outbox = whatsappMode === "manual" ? (await listOutbox(prisma, s.tid, { orderId: order.id })).pending : [];
+    return { ...order, outbox, costs, costTotal: totalCost(costs), photos: await listPhotos(prisma, s.tid, order.id), reminders: await listOrderReminders(prisma, s.tid, order.id), ...urgencyFields(order) };
   });
 
   // ---------- Fotos de los equipos ----------
@@ -815,8 +819,9 @@ export async function buildApp(
   registerStoreRoutes(app, prisma, requireAuth);
   registerPriceListRoutes(app, prisma, requireAuth);
   registerUserRoutes(app, prisma, requireAuth);
-  registerSystemRoutes(app, prisma, requireAuth);
+  registerSystemRoutes(app, prisma, requireAuth, { manual: whatsappMode === "manual" });
   registerPushRoutes(app, prisma, requireAuth);
+  registerOutboxRoutes(app, prisma, requireAuth);
 
   return app;
 }

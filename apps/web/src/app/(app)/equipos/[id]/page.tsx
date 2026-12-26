@@ -12,6 +12,9 @@ import { OrderActions, DepositEditor, balanceOf } from "@/components/OrderAction
 import { OrderCosts } from "@/components/OrderCosts";
 import { Photos } from "@/components/Photos";
 import { ReminderCard } from "@/components/Reminders";
+import { OutboxCard } from "@/components/SendWhatsApp";
+import { useManualWhatsApp } from "@/lib/me";
+import { waLink } from "@/lib/format";
 import { OrderSteps } from "@/components/Stepper";
 
 const QUOTE_STATUS: Record<string, string> = {
@@ -24,6 +27,7 @@ const QUOTE_STATUS: Record<string, string> = {
 export default function EquipoPage() {
   const { id } = useParams<{ id: string }>();
   const { data: o, error, loading, reload } = useApi<OrderDetail>(`/orders/${id}`);
+  const manual = useManualWhatsApp();
   const [day, setDay] = useState("");
   const [saving, setSaving] = useState(false);
   const [urgencyError, setUrgencyError] = useState<string | null>(null);
@@ -97,6 +101,13 @@ export default function EquipoPage() {
             {o.neededBy && <div><UrgencyBadge neededBy={o.neededBy} urgency={o.urgency} /></div>}
           </section>
 
+          {o.outbox.length > 0 && (
+            <section className="stack" aria-labelledby="outbox-title">
+              <h2 className="rmd-h" id="outbox-title">Por enviar al cliente</h2>
+              {o.outbox.map((m) => <OutboxCard key={m.id} m={m} onChanged={reload} compact />)}
+            </section>
+          )}
+
           <OrderActions o={o} onChanged={reload} />
 
           <section className="card" aria-label="Paso a paso">
@@ -135,7 +146,11 @@ export default function EquipoPage() {
             <p style={{ fontWeight: 650 }}>{o.customer.fullName}</p>
             <p className="muted num" style={{ fontSize: "0.88rem" }}>{phoneLabel(o.customer.phone)}</p>
             <div className="row" style={{ marginTop: 10, gap: 8 }}>
-              <Link className="btn small" href={`/conversaciones?tel=${encodeURIComponent(o.customer.phone)}`}><MessageSquare size={14} aria-hidden /> Abrir chat</Link>
+              {manual ? (
+                <a className="btn small" {...waLink(o.customer.phone)}><MessageSquare size={14} aria-hidden /> WhatsApp</a>
+              ) : (
+                <Link className="btn small" href={`/conversaciones?tel=${encodeURIComponent(o.customer.phone)}`}><MessageSquare size={14} aria-hidden /> Abrir chat</Link>
+              )}
               <a className="btn small ghost" href={`tel:${o.customer.phone}`}><Phone size={14} aria-hidden /> Llamar</a>
             </div>
             {o.deliveredByName && (

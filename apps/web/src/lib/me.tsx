@@ -7,6 +7,9 @@ export const MeContext = createContext<Me | null>(null);
 
 export const useMe = () => useContext(MeContext);
 
+/** ¿Los avisos los envía una persona desde su WhatsApp? Es lo normal; solo cambia con WHATSAPP_MODE=api. */
+export const useManualWhatsApp = () => useMe()?.whatsapp !== "api";
+
 /** ¿Puede ver el dinero del negocio y los usuarios? Mientras no se sabe, no se muestra. */
 export const useIsOwner = () => isOwnerRole(useMe()?.role);
 

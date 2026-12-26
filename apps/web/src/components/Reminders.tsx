@@ -6,10 +6,12 @@ import { api } from "@/lib/api";
 import { dateTime, todayBogota } from "@/lib/format";
 import type { ReminderItem, ReminderKind, ReminderNeed } from "@/lib/types";
 import { Tape } from "@/components/ui";
+import { SendButton, WaText } from "@/components/SendWhatsApp";
+import { useManualWhatsApp } from "@/lib/me";
 
 /**
- * Un recordatorio. El sistema los envía solo; aquí solo se actúa sobre lo que necesita a una persona (confirmar el
- * reciclaje, un aviso retenido o uno que no se pudo entregar) y, en el menú ⋯, posponer o no enviar uno pendiente.
+ * Un recordatorio. El sistema los prepara solo; aquí se actúa sobre lo que necesita a una persona (enviarlo en modo
+ * manual, confirmar el reciclaje, un aviso retenido o uno que no se pudo entregar) y, en el menú ⋯, posponer o no enviar.
  * Lo usan la pestaña Recordatorios y el detalle del equipo (`compact`).
  */
 
@@ -49,7 +51,8 @@ export function dayGroup(iso: string): "Hoy" | "Mañana" | "Esta semana" | "Más
   return diff <= 0 ? "Hoy" : diff === 1 ? "Mañana" : diff < 7 ? "Esta semana" : "Más adelante";
 }
 
-function statusLine(r: ReminderItem): { text: string; tone?: "warn" | "ok" } {
+function statusLine(r: ReminderItem, toSend: boolean): { text: string; tone?: "warn" | "ok" } {
+  if (toSend) return { text: "Listo para enviar", tone: "warn" };
   if (r.state === "NEEDS") {
     if (r.need === "RECYCLE") return { text: `Venció ${whenLabel(r.dueAt)}`, tone: "warn" };
     if (r.need === "HELD") return { text: `Retenido desde ${whenLabel(r.sentAt!)}`, tone: "warn" };
@@ -59,13 +62,9 @@ function statusLine(r: ReminderItem): { text: string; tone?: "warn" | "ok" } {
   if (r.state === "CANCELLED") return { text: `No se envió · ${whenLabel(r.cancelledAt!)}` };
   if (r.kind === "AUTO_RECYCLE") return { text: `Reciclado ${whenLabel(r.sentAt!)}`, tone: "ok" };
   const st = r.message ? (MSG_STATUS[r.message.status] ?? r.message.status) : "enviado";
+  if (r.message?.status === "CANCELLED") return { text: `No se envió · ${whenLabel(r.sentAt!)}` };
   if (r.resolvedAt) return { text: `Resuelto a mano ${whenLabel(r.resolvedAt)}`, tone: "ok" };
   return { text: `Enviado ${whenLabel(r.sentAt!)} · ${st}`, tone: r.message?.status === "QUEUED" ? undefined : "ok" };
-}
-
-/** El texto de WhatsApp con sus negritas (*así*). */
-function WaText({ text }: { text: string }) {
-  return <>{text.split(/(\*[^*\n]+\*)/).map((p, k) => (p.startsWith("*") && p.endsWith("*") && p.length > 2 ? <strong key={k}>{p.slice(1, -1)}</strong> : p))}</>;
 }
 
 export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderItem; onChanged: () => void | Promise<void>; compact?: boolean }) {
@@ -104,9 +103,12 @@ export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderIte
     }
   }
 
-  const need = r.need ? NEED[r.need] : null;
+  const manual = useManualWhatsApp();
+  /** En modo manual el aviso ya está preparado y falta que alguien lo mande. */
+  const toSend = manual && (r.message?.status === "QUEUED" || r.message?.status === "HELD");
+  const need = r.need && !(toSend && r.need === "HELD") ? NEED[r.need] : null;
   const pending = r.state === "SCHEDULED" || r.need === "RECYCLE";
-  const line = statusLine(r);
+  const line = statusLine(r, toSend);
   const device = [r.order.deviceType, r.order.brand].filter(Boolean).join(" ");
 
   return (
@@ -151,6 +153,12 @@ export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderIte
 
       {error && <div className="error" role="alert">{error}</div>}
 
+      {toSend && !compact && r.message && r.text && (
+        <div className="outbox-acts">
+          <SendButton id={r.message.id} phone={r.customer.phone} text={r.text} onSent={onChanged} />
+        </div>
+      )}
+
       {need && (
         <div className="rmd-need">
           <div><b>{need.title}.</b> {need.why}</div>
@@ -191,7 +199,7 @@ export function ReminderCard({ r, onChanged, compact = false }: { r: ReminderIte
                 <div className="bubble">
                   <WaText text={r.text} />
                   <div className="meta">
-                    {r.need === "HELD" ? (<><CirclePause size={11} aria-hidden /> retenido</>) : r.sentAt ? (<>{whenLabel(r.sentAt)} <CheckCheck size={12} aria-hidden /></>) : r.state === "CANCELLED" ? "no se envió" : "se enviará"}
+                    {toSend ? "por enviar" : r.need === "HELD" ? (<><CirclePause size={11} aria-hidden /> retenido</>) : r.sentAt ? (<>{whenLabel(r.sentAt)} <CheckCheck size={12} aria-hidden /></>) : r.state === "CANCELLED" ? "no se envió" : "se enviará"}
                   </div>
                 </div>
               </div>

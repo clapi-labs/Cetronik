@@ -626,6 +626,14 @@ button.quote { cursor: pointer; }
 .rmd-need a.btn { text-decoration: none; }
 .rmd-toggle { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; min-width: 44px; border: 0; background: none; padding: 0; color: var(--brand); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .rmd-chat { background: var(--chat); border-radius: 12px; padding: 10px; }
+/* «Por enviar»: el mensaje como le llegará y el botón que abre su chat. */
+.outbox, .outbox-sent { display: grid; gap: 10px; min-width: 0; }
+.outbox .who { display: grid; min-width: 0; }
+.outbox .who .title, .outbox-sent .title { font-weight: 650; }
+.outbox .who .meta, .outbox-sent .muted { color: var(--ink-3); font-size: 0.84rem; }
+.outbox-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.outbox-acts a.btn { text-decoration: none; }
+.outbox-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.84rem; }
 .rmd-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .rmd-sum > div { background: var(--surface); border-radius: 14px; padding: 10px 12px; box-shadow: 0 0 0 1px var(--brand-soft); display: grid; min-width: 0; }
 .rmd-sum b { font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--brand); }

@@ -16,7 +16,7 @@ let tenantId: string;
 let n = 0;
 
 beforeAll(async () => {
-  app = await buildApp(prisma, { SESSION_SECRET: "s".repeat(40), NODE_ENV: "test" });
+  app = await buildApp(prisma, { SESSION_SECRET: "s".repeat(40), NODE_ENV: "test", WHATSAPP_MODE: "api" });
   tenantId = (await prisma.tenant.create({ data: { name: `sys-${suffix}`, whatsappNumberId: `8${Date.now()}` } })).id;
 });
 afterAll(async () => {
@@ -69,6 +69,8 @@ describe("cuenta del desarrollador", () => {
     expect(health.database.sizeBytes).toBeGreaterThan(0);
     expect(health.whatsapp).toMatchObject({ stuck: 1, lastReceivedAt: inbound.createdAt.toISOString() });
     expect((await systemHealth(prisma, tenantId, { whatsappToken: true })).whatsapp.configured).toBe(true);
+    // En modo manual lo que está en cola espera a una persona: no cuenta como atascado.
+    expect((await systemHealth(prisma, tenantId, { whatsappToken: true, manual: true })).whatsapp.stuck).toBe(0);
 
     expect((await systemUsage(prisma, tenantId)).costs).toEqual({ whatsapp: null, server: null, total: 0 });
     const saved = await dev.call("PUT", "/system/costs", { templateCost: 50, serverMonthlyCost: 20000 });

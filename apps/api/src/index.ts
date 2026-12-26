@@ -11,7 +11,8 @@ import { fetchPendingMedia } from "./services/messageMedia.js";
 import { createWhatsAppMediaApi } from "./webhooks/whatsappMedia.js";
 import { createWhatsAppSendApi } from "./webhooks/whatsappSend.js";
 import { dispatchOutbound } from "./services/outbound.js";
-import { failedPush, notify } from "./services/push.js";
+import { failedPush, notify, outboxPush } from "./services/push.js";
+import { countOutbox } from "./services/outbox.js";
 
 const config = loadConfig();
 const prisma = new PrismaClient();
@@ -29,9 +30,20 @@ await registerWebhooks(app, prisma, webhookConfig, {
   whatsappStatus: (st, ctx) => receiveWhatsAppStatus(prisma, st, ctx),
 });
 
+const manual = config.WHATSAPP_MODE === "manual";
+const pushOutbox = async (tenantId: string) => {
+  const count = await countOutbox(prisma, tenantId);
+  if (count) await notify(prisma, tenantId, outboxPush(count), { log: (m) => app.log.warn(m) });
+};
+
 // Recordatorios al cliente: cada minuto, en horario de atención, se envían los vencidos (services/reminders.ts).
 const remindersTimer = setInterval(
-  () => void dispatchDueReminders(prisma, new Date(), { log: (m) => app.log.warn(m) }).catch((e: unknown) => app.log.error(e)),
+  () =>
+    void dispatchDueReminders(prisma, new Date(), {
+      log: (m) => app.log.warn(m),
+      // En modo manual hay que avisarle a una persona que tiene mensajes por enviar.
+      onQueued: manual ? (tenantId) => void pushOutbox(tenantId) : undefined,
+    }).catch((e: unknown) => app.log.error(e)),
   60_000,
 );
 
@@ -40,8 +52,8 @@ const mediaTimer = whatsappMedia
   ? setInterval(() => void fetchPendingMedia(prisma, whatsappMedia, { log: (m) => app.log.warn(m) }).catch((e: unknown) => app.log.error(e)), 60_000)
   : null;
 
-// Mensajes en cola (avisos y chat): salen cada 2 segundos. Sin token no se envía nada (p. ej. en localhost).
-const whatsappSend = mediaToken ? createWhatsAppSendApi(mediaToken) : null;
+// Mensajes en cola (avisos y chat): salen cada 2 segundos. En modo manual o sin token no se envía nada.
+const whatsappSend = mediaToken && !manual ? createWhatsAppSendApi(mediaToken) : null;
 let sending = false;
 const sendTimer = whatsappSend
   ? setInterval(() => {

@@ -42,6 +42,13 @@ export const failedPush = (phone: string): PushMessage => ({
   tag: `fallo-${phone}`,
 });
 
+export const outboxPush = (count: number): PushMessage => ({
+  title: "Tienes mensajes por enviar",
+  body: count === 1 ? "Hay 1 mensaje listo para enviar por WhatsApp." : `Hay ${count} mensajes listos para enviar por WhatsApp.`,
+  url: "/por-enviar",
+  tag: "por-enviar",
+});
+
 export const newOrderPush = (o: { id: string; code: string; deviceType: string }, by: string): PushMessage => ({
   title: `Equipo nuevo ${o.code}`,
   body: clip(`${by} registró: ${o.deviceType}.`),
