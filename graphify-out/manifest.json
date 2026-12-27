@@ -156,10 +156,10 @@
     "semantic_hash": "6f807b9e150950cc6789acf12a5ca0ee"
   },
   "apps/web/package.json": {
-    "mtime": 1796248803.1819208,
-    "seen": 1796957746.666509,
-    "ast_hash": "69369e5671fb441e4541f6b3157a9754",
-    "semantic_hash": "69369e5671fb441e4541f6b3157a9754"
+    "mtime": 1798343951.331747,
+    "seen": 1798344554.8998601,
+    "ast_hash": "172a1abdde0cb754f0d7b7dabc1ae14c",
+    "semantic_hash": ""
   },
   "apps/web/src/app/(app)/contabilidad/page.tsx": {
     "mtime": 1797565166.41883,
