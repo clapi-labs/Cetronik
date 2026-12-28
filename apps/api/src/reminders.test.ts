@@ -226,6 +226,22 @@ describe("recordatorios: acciones", () => {
     await expect(completeReminder(prisma, t.id, recycle.id)).rejects.toThrow("ya se confirmó");
   });
 
+  it("no se recicla si el último aviso no ha salido o salió hace menos de 24 horas", async () => {
+    const t = await tenant("aviso60");
+    const o = await t.waiting();
+    await prisma.reminder.updateMany({ where: { orderId: o.id }, data: { dueAt: new Date(Date.now() - DAY) } });
+    await t.dispatch(); // deja el último aviso «por enviar»
+    const recycle = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "AUTO_RECYCLE" } });
+    await expect(completeReminder(prisma, t.id, recycle.id)).rejects.toThrow("Por enviar");
+
+    const final = await prisma.reminder.findFirstOrThrow({ where: { orderId: o.id, kind: "PICKUP_FINAL_60D" } });
+    const sentAt = new Date();
+    await prisma.message.update({ where: { id: final.messageId! }, data: { status: "SENT", sentAt } });
+    await expect(completeReminder(prisma, t.id, recycle.id, sentAt)).rejects.toThrow("menos de 24 horas");
+    await completeReminder(prisma, t.id, recycle.id, new Date(sentAt.getTime() + DAY));
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).status).toBe("RECYCLED");
+  });
+
   it("dos toques a la vez en el de reciclaje reciclan una sola vez", async () => {
     const t = await tenant("carrerarec");
     const o = await t.waiting();

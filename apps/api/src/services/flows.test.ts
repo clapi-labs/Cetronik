@@ -162,10 +162,10 @@ describe("flujo C: sin reparación desde la revisión", () => {
     await answerQuote(prisma, o.id, { kind: "APPROVE" });
     const r = await changeStatus(prisma, o.id, "RETURN_READY", { returnReason: "Repuesto agotado" });
     expect(r.status).toBe("RETURN_READY");
-    expect(r.finalPrice).toBe(50000);
+    expect(r.finalPrice).toBeNull();
     await changeStatus(prisma, o.id, "DELIVERED");
-    // quedó un precio aprobado: se cobra el saldo completo (decisión del negocio: Daniel lo ve en el portal)
-    expect(await paid(o.id)).toBe(50000);
+    // Aunque había aceptado el precio, no se reparó: no se cobra (decisión del negocio, 2026-12-28).
+    expect(await paid(o.id)).toBe(0);
   });
 });
 

@@ -410,7 +410,12 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
 
   if (isAwaitingPickup(to)) {
     data.finishedAt = now;
-    if (to === "RETURN_READY") data.returnReason = opts.returnReason ?? order.returnReason ?? null;
+    if (to === "RETURN_READY") {
+      data.returnReason = opts.returnReason ?? order.returnReason ?? null;
+      // Sin reparar no hay precio que cobrar, aunque se hubiera aceptado uno. Lo cotizado queda en el historial.
+      data.finalPrice = null;
+      data.payNow = null;
+    }
   }
   if (to === "DELIVERED") data.deliveredAt = now;
   if (to === "RECYCLED") data.recycledAt = now;
@@ -420,9 +425,9 @@ export async function transition(tx: Tx, orderId: string, to: OrderStatus, opts:
     data: { orderId, type: "STATUS_CHANGE", fromStatus: from, toStatus: to, note: opts.note ?? null, actorId: opts.actorId },
   });
 
-  // Al entregar se cobra el saldo: precio acordado menos lo ya pagado (abono). La revisión no se cobra,
-  // así que un equipo devuelto sin cotización aprobada no genera ingreso.
-  if (to === "DELIVERED" && order.finalPrice) {
+  // Al entregar un equipo reparado se cobra el saldo: precio acordado menos lo ya pagado (abono).
+  // Uno devuelto sin reparar no genera ingreso (la revisión tampoco se cobra).
+  if (to === "DELIVERED" && from === "READY" && order.finalPrice) {
     const paid = await tx.payment.aggregate({ where: { orderId }, _sum: { amount: true } });
     const balance = order.finalPrice - (paid._sum.amount ?? 0);
     if (balance > 0) await tx.payment.create({ data: { orderId, kind: "BALANCE", amount: balance, paidAt: now } });

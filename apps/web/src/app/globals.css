@@ -146,6 +146,7 @@ a.card:active { background: var(--sunken); }
 .step-hint { margin-bottom: 14px; line-height: 1.45; }
 .step-main { display: grid; gap: 10px; }
 .step-main.two { grid-template-columns: 1fr 1fr; }
+.step-main .btn.wide { grid-column: 1 / -1; }
 .step-main .btn { min-height: 54px; font-size: 1.02rem; padding: 10px 12px; }
 .step-more { width: 100%; min-height: 48px; margin-top: 6px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .card.next-step h2 { display: inline-block; color: var(--brand); padding-bottom: 4px; border-bottom: 2px solid var(--brand); margin-bottom: 12px; }

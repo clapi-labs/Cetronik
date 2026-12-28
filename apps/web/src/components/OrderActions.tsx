@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { BadgeCheck, ChevronDown, Clock, MessageSquare, PackageCheck, Pencil, Send, Undo2, Wrench } from "lucide-react";
+import { BadgeCheck, ChevronDown, Clock, MessageSquare, PackageCheck, Pencil, Send, Undo2, Wrench, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { formText, money, waLink } from "@/lib/format";
 import { useCanEdit, useManualWhatsApp } from "@/lib/me";
@@ -92,7 +92,7 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
         ? `El cliente aprobó ${money(last!.total)}. Falta el pago: escríbele y, cuando quede claro, márcalo aquí.`
         : answer === "REJECTED"
           ? "El cliente no aceptó el precio. Escríbele y, cuando quede claro, devuelve el equipo."
-          : `Esperando que el cliente responda${last ? ` al precio de ${money(last.total)}` : ""}. Si ya te respondió, marca cómo paga.`,
+          : `Esperando que el cliente responda${last ? ` al precio de ${money(last.total)}` : ""}. Si ya te respondió, márcalo aquí.`,
     IN_REPAIR: last ? "El cliente aceptó. Cuando termines el arreglo, toca «Ya está reparado»." : "La reparación ya está pagada. Cuando termines el arreglo, toca «Ya está reparado».",
     READY: "Está listo. Cuando el cliente venga por él, toca «Entregar al cliente».",
     RETURN_READY: "No se reparó. Cuando el cliente venga por él, toca «Entregar al cliente».",
@@ -123,6 +123,8 @@ export function OrderActions({ o, onChanged }: { o: OrderDetail; onChanged: () =
               <>
                 <button className="btn" onClick={() => open("paid")}><BadgeCheck size={18} aria-hidden /> Ya pagó</button>
                 <button className="btn ghost" onClick={() => open("later")}><Clock size={18} aria-hidden /> Paga al recoger</button>
+                {/* En modo manual nadie más anota el «no»: sin este botón el aviso diría que no se pudo reparar. */}
+                <button className="btn ghost wide" onClick={() => open("reject")}><X size={18} aria-hidden /> No aceptó el precio</button>
               </>
             )}
             {answer === "REJECTED" && o.status === "QUOTE_SENT" && <button className="btn" onClick={() => open("reject")}><Undo2 size={18} aria-hidden /> Devolver sin reparar</button>}
