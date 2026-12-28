@@ -66,9 +66,9 @@
     "semantic_hash": "6b5b70f9bff885bd584092b095a5b530"
   },
   "docs/ARCHITECTURE.md": {
-    "mtime": 1798251119.0725584,
-    "seen": 1798251183.4963577,
-    "ast_hash": "abe9fb7dc4c08f03babb1bb9a8d9ae2f",
+    "mtime": 1798490844.6425338,
+    "seen": 1798491340.9684975,
+    "ast_hash": "90ba15b5a35d2c00058547bfae671485",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261202204334_init/migration.sql": {
@@ -84,10 +84,10 @@
     "semantic_hash": "bcaf40c151d0263b2d03cd9bb7135314"
   },
   "apps/api/src/services/orders.ts": {
-    "mtime": 1798047268.3878117,
-    "seen": 1798250938.1461234,
-    "ast_hash": "dd868e379a694e5a45ac88c434183d1c",
-    "semantic_hash": "dd868e379a694e5a45ac88c434183d1c"
+    "mtime": 1798490844.6415296,
+    "seen": 1798491340.9684975,
+    "ast_hash": "8c4a6cb4ed5a2ddf21d3511c206c8b1f",
+    "semantic_hash": ""
   },
   "apps/api/src/services/quotes.ts": {
     "mtime": 1798047268.432927,
@@ -330,10 +330,10 @@
     "semantic_hash": "c7786a4d79549c3444e6cdbbedb5ec3e"
   },
   "apps/api/src/services/flows.test.ts": {
-    "mtime": 1797961213.7411253,
-    "seen": 1797962591.4916275,
-    "ast_hash": "283a9f94a9316cdf9e2eee41a93e2f85",
-    "semantic_hash": "283a9f94a9316cdf9e2eee41a93e2f85"
+    "mtime": 1798490844.6425338,
+    "seen": 1798491340.9684975,
+    "ast_hash": "2a1ac98ca87be9fb91cb507dcf10bdd8",
+    "semantic_hash": ""
   },
   "docs/e2e-check.py": {
     "mtime": 1798250180.5835412,
@@ -588,16 +588,16 @@
     "semantic_hash": "32f9d2163772f70cdaa2d6e4391e1efd"
   },
   "apps/api/src/reminders.test.ts": {
-    "mtime": 1798250299.1787767,
-    "seen": 1798250938.1461234,
-    "ast_hash": "3ba7185cf4d60421e6df8a1a5ee352c1",
-    "semantic_hash": "3ba7185cf4d60421e6df8a1a5ee352c1"
+    "mtime": 1798490114.0927277,
+    "seen": 1798491340.9684975,
+    "ast_hash": "a27b2360103542907a2cb3cfe8531c61",
+    "semantic_hash": ""
   },
   "apps/api/src/services/reminders.ts": {
-    "mtime": 1798250260.0492465,
-    "seen": 1798250938.1461234,
-    "ast_hash": "8946c2a8903244071666f0dad344a469",
-    "semantic_hash": "8946c2a8903244071666f0dad344a469"
+    "mtime": 1798490102.2668495,
+    "seen": 1798491340.9684975,
+    "ast_hash": "faf8d6cbd494911cc5010936394535d7",
+    "semantic_hash": ""
   },
   "apps/web/src/app/(app)/recordatorios/page.tsx": {
     "mtime": 1798250180.4040055,
@@ -948,9 +948,9 @@
     "semantic_hash": "7ef4bd784921a5a5ce6a0b329ba57ebd"
   },
   "apps/web/src/components/OrderActions.tsx": {
-    "mtime": 1798251119.0725584,
-    "seen": 1798251183.4963577,
-    "ast_hash": "7a41132e3aca7f202728a3c61cf718bd",
+    "mtime": 1798490114.0927277,
+    "seen": 1798491340.9684975,
+    "ast_hash": "31958d56b81d3904b6002b06bc6b1b57",
     "semantic_hash": ""
   },
   "apps/api/prisma/migrations/20261217010000_pickup_daily_reminder/migration.sql": {
