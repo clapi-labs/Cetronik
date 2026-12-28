@@ -322,6 +322,25 @@ const LABEL: Record<ReminderKind, string> = {
   AUTO_RECYCLE: "reciclaje del equipo",
 };
 
+/**
+ * El último aviso le da al cliente 24 horas. Preparado no es enviado (en modo manual lo manda una persona), así que no
+ * se recicla mientras siga por enviar ni antes de un día de haber salido. Si no se pudo entregar o alguien decidió no
+ * mandarlo (por ejemplo, llamó), no frena.
+ */
+async function assertFinalNoticeGiven(tx: Prisma.TransactionClient, orderId: string, now: Date) {
+  const final = await tx.reminder.findFirst({
+    where: { orderId, kind: "PICKUP_FINAL_60D", messageId: { not: null } },
+    orderBy: { dueAt: "desc" },
+    select: { message: { select: { status: true, sentAt: true } } },
+  });
+  const message = final?.message;
+  if (!message || message.status === "FAILED" || message.status === "CANCELLED") return;
+  if (message.status === "QUEUED" || message.status === "HELD") throw new DomainError("Primero envíale al cliente el último aviso: está en «Por enviar»");
+  if (message.sentAt && now.getTime() - message.sentAt.getTime() < DAY_MS) {
+    throw new DomainError("El último aviso salió hace menos de 24 horas: hay que darle ese plazo al cliente");
+  }
+}
+
 /** Confirma el reciclaje: el equipo pasa a «reciclado». Los demás recordatorios los envía el sistema. */
 export async function completeReminder(prisma: PrismaClient, tenantId: string, id: string, now = new Date(), actorId?: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
@@ -330,6 +349,7 @@ export async function completeReminder(prisma: PrismaClient, tenantId: string, i
     if (r.dueAt > now) throw new DomainError("Todavía no se cumple el plazo del aviso final");
     // Mismo orden de bloqueo que cualquier cambio de etapa (equipo y luego recordatorios): así no se traban entre sí.
     await lockOrder(tx, r.orderId);
+    await assertFinalNoticeGiven(tx, r.orderId, now);
     const closed = await tx.reminder.updateMany({
       where: { orderId: r.orderId, kind: r.kind, sentAt: null, cancelledAt: null, dueAt: { lte: r.dueAt } },
       data: { sentAt: now },
