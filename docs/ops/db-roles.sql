@@ -54,8 +54,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cetronik_
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO cetronik_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO cetronik_readonly;
 
--- El historial de migraciones no es asunto de la app ni de los reportes.
-SELECT 'REVOKE ALL ON TABLE public."_prisma_migrations" FROM cetronik_app, cetronik_readonly'
+-- El historial de migraciones no es asunto de la app. Sí lo lee el usuario de solo lectura: pg_dump (los respaldos) necesita
+-- poder leer TODAS las tablas, y un respaldo sin el historial no se podría usar con `prisma migrate deploy` al restaurar.
+SELECT 'REVOKE ALL ON TABLE public."_prisma_migrations" FROM cetronik_app'
 WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 
 -- pg-boss (cola de trabajos) crea sus tablas en su propio esquema al arrancar: ese esquema es de la app.

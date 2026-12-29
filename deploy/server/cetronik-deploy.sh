@@ -68,7 +68,9 @@ case "$action" in
     IMAGE_TAG="$tag" compose up -d --remove-orphans
     if wait_healthy; then
       sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$tag/" .env.prod
-      docker image prune -af --filter "until=168h" >/dev/null 2>&1 || true
+      # Limpieza: de las imágenes de Cetronik solo se conservan la nueva y la anterior (para volver atrás).
+      docker images --format '{{.Repository}}:{{.Tag}}' | grep -E "^${REGISTRY}/cetronik-" | grep -vE ":(${tag}|${previous:-sin-version-anterior})$" | xargs -r docker rmi >/dev/null 2>&1 || true
+      docker image prune -f >/dev/null 2>&1 || true
       echo "Desplegado $tag"
     else
       echo "🔴 $tag no quedó sano. Estado:" >&2
