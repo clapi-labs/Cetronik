@@ -46,6 +46,25 @@ Todo el negocio vive en una base Postgres: clientes, cotizaciones, pagos, el alm
    Con el `docker-compose.prod.yml`, `pg_dump` puede correr en el contenedor de la base:
    `docker compose -f docker-compose.prod.yml exec -T db …`, o con el cliente `postgresql-client-16` instalado en el servidor apuntando a la red interna.
 
+## En producción (Hetzner)
+
+El servidor no tiene `pg_dump`: `deploy/server/cetronik-backup.sh` corre `backup.sh` y `restore-test.sh` dentro de un contenedor
+`postgres:16` conectado a la red interna. Se instala una vez con `sudo bash deploy/server/setup-backups.sh`, que deja:
+
+| Qué | Dónde |
+|---|---|
+| Comando | `/usr/local/sbin/cetronik-backup backup` y `cetronik-backup restore-test` |
+| Clave de cifrado | `/etc/cetronik/clave-respaldo` (600). **Cópiala fuera del servidor**: sin ella los respaldos no se abren |
+| Contraseñas (solo lectura y dueño) | `/etc/cetronik/pgpass` (600) |
+| Respaldos | `/var/respaldos/cetronik/daily` y `weekly` (7 diarios y 4 semanales) |
+| Programación | `/etc/cron.d/cetronik-respaldos`: respaldo a las 07:00 UTC (02:00 Colombia) y prueba de restauración los lunes 08:00 UTC |
+| Registro | `/var/log/cetronik-respaldo.log` |
+
+El respaldo usa `cetronik_readonly`, que necesita leer también `_prisma_migrations` (`docs/ops/db-roles.sql` se lo concede).
+**Lo que falta y no se puede automatizar sin credenciales:** una copia **fuera del servidor** (`BACKUP_SYNC_CMD` en
+`/etc/cetronik/respaldo.env`, p. ej. un Storage Box o un bucket) y el aviso externo `BACKUP_PING_URL`. Mientras no existan, un
+disco perdido se lleva también los respaldos.
+
 ## Retención
 
 7 respaldos diarios y 4 semanales (los domingos) por defecto (`KEEP_DAILY`, `KEEP_WEEKLY`). Con eso un respaldo no vive más de ~4 semanas: **los datos de un cliente anonimizado (#10, `docs/PRIVACIDAD.md`) desaparecen también de los respaldos en ese plazo.** Si se alarga la retención, hay que documentar el nuevo plazo en la política de privacidad.

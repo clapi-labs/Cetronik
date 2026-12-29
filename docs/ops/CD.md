@@ -38,7 +38,7 @@ Los secretos de la aplicación (`.env.prod`) **nunca** pasan por GitHub: viven s
 
 ## Lo que el CD no hace (y hay que vigilar)
 
-- **No sustituye los respaldos programados** (`docs/ops/BACKUPS.md`, issue #17). El volcado previo queda en `/var/backups/cetronik` (últimos 10) y solo cubre el momento del despliegue.
+- **No sustituye los respaldos programados** (`docs/ops/BACKUPS.md`, sección «En producción»). El volcado previo queda en `/var/backups/cetronik` (últimos 10) y solo cubre el momento del despliegue.
 - **La vuelta atrás no deshace migraciones.** Si la versión nueva aplicó una migración y luego falla la salud, el código anterior corre sobre el esquema nuevo. Las migraciones se escriben solo para añadir; el CI bloquea las que borran datos salvo con la etiqueta `migracion-destructiva-ok`. Si hay que deshacer de verdad, se restaura el volcado previo.
 - **GitHub no permite aquí** exigir el CI en la rama ni aprobar despliegues (repositorio privado en plan gratuito). Lo que sí garantiza el CD es que **solo despliega commits con CI verde**. Conviene que nadie haga push directo a `main`: todo cambio por pull request.
 - **Variables nuevas del servidor** (p. ej. un secreto nuevo) se agregan a mano en `/opt/cetronik/.env.prod` **antes** de mergear el cambio que las necesita.
